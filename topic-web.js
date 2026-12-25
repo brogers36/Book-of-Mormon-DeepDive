@@ -383,6 +383,7 @@
       render(q, 'new');
       if (canvas.scrollIntoView) { try { canvas.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
     }
+    window.v26OpenWeb = openWeb;
     function openSearch(q) {
       if (typeof tab === 'function') tab('search');
       var si = $('searchInput');

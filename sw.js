@@ -1,5 +1,5 @@
 /* DeepDive offline cache: pre-cache the app shell so the first load can work offline. */
-const CACHE = 'deepdive-v30';
+const CACHE = 'deepdive-v31';
 const CORE = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const CORE = [
   './locale-paths-es.js',
   './locale-es-complete.js',
   './path-state.js',
+  './verse-search.js',
   './topic-web.js',
   './manifest.webmanifest',
   './icon.svg',
