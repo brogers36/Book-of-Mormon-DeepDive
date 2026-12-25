@@ -123,6 +123,34 @@ test('a related word form such as anxiety still connects', () => {
   assert.ok(web.matches.some(m => /related form/i.test(m.why)), 'reason should name the related form');
 });
 
+test('a connection reason gives its scripture reference when it has one', () => {
+  assert.equal(TopicWeb.referenceFromText('Includes Alma 32:21.'), 'Alma 32:21');
+  assert.equal(TopicWeb.referenceFromText('Reads the same passage context, Moroni 7.'), 'Moroni 7');
+  assert.equal(TopicWeb.referenceFromText('A passage it studies (3 Nephi 13) discusses “anxious”.'), '3 Nephi 13');
+  assert.equal(TopicWeb.referenceFromText('Mosíah 18 relaciona el convenio bautismal con llevar las cargas.'), 'Mosiah 18');
+  assert.equal(TopicWeb.referenceFromText('Contains 2 references from Alma.'), null);
+  assert.equal(TopicWeb.referenceFromText('Connected through “Charity and Love”: The community of 4 Nephi connects shared goods with the love of God.'), null);
+  assert.equal(TopicWeb.referenceFromText('Its study guide mentions “grace”.'), null);
+});
+
+test('every match with a reference in its reason gets that reference', () => {
+  const web = TopicWeb.build('Alma 32:21', data);
+  assert.equal(web.matches[0].ref, 'Alma 32:21');
+  const faith = TopicWeb.build('Faith', data);
+  const withRef = faith.matches.filter(m => m.ref);
+  assert.ok(withRef.length >= 1, 'Faith should have a connection with a reference');
+  const withoutRef = faith.matches.filter(m => !m.ref);
+  assert.ok(withoutRef.every(m => !/\b\d+:\d+|\b(Alma|Moroni|Mosiah|3 Nephi|1 Nephi) \d+\b/.test(m.why)));
+});
+
+test('the verse link goes to the Church site for the chapter and verse', () => {
+  assert.equal(TopicWeb.verseUrl('Alma 32:21', 'eng'), 'https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/32?lang=eng&id=p21#p21');
+  assert.equal(TopicWeb.verseUrl('Moroni 7', 'eng'), 'https://www.churchofjesuschrist.org/study/scriptures/bofm/moro/7?lang=eng');
+  assert.equal(TopicWeb.verseUrl('3 Nephi 13', 'spa'), 'https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/13?lang=spa');
+  assert.equal(TopicWeb.verseUrl('Unknown 1', 'eng'), '');
+  assert.equal(TopicWeb.verseUrl('', 'eng'), '');
+});
+
 test('an unknown term gives an empty web instead of an error', () => {
   const web = TopicWeb.build('zzzzqqq', data);
   assert.equal(web.kind, 'custom');

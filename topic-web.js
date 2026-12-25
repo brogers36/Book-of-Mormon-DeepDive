@@ -35,6 +35,29 @@
     if (!m) return null;
     return { book: m[1], chapter: Number(m[2]), verses: m[3] ? m[3].replace(/\s+/g, '') : null, chapterKey: m[1] + ' ' + m[2] };
   }
+  var SLUGS = { '1 Nephi': '1-ne', '2 Nephi': '2-ne', '3 Nephi': '3-ne', '4 Nephi': '4-ne', 'Words of Mormon': 'w-of-m', 'Jacob': 'jacob', 'Enos': 'enos', 'Jarom': 'jarom', 'Omni': 'omni', 'Mosiah': 'mosiah', 'Alma': 'alma', 'Helaman': 'hel', 'Mormon': 'morm', 'Ether': 'ether', 'Moroni': 'moro' };
+  var REF_NAMES = 'palabras de morm[o\u00f3]n|words of mormon|[1-4]\\s*nefi|[1-4]\\s*nephi|en[o\u00f3]s|jarom|omni|jacob|mos[i\u00ed]ah|alma|helam[a\u00e1]n|morm[o\u00f3]n|[e\u00e9]ther|moroni';
+  var REF_TEXT = new RegExp('(^|[^A-Za-z0-9\\u00c0-\\u024f])(' + REF_NAMES + ')\\s+(\\d+)(?:\\s*:\\s*(\\d+(?:\\s*[-\\u2013]\\s*\\d+)?))?', 'i');
+  var BOOK_CANON = { 'palabras de mormon': 'Words of Mormon', 'words of mormon': 'Words of Mormon', '1 nefi': '1 Nephi', '2 nefi': '2 Nephi', '3 nefi': '3 Nephi', '4 nefi': '4 Nephi', '1 nephi': '1 Nephi', '2 nephi': '2 Nephi', '3 nephi': '3 Nephi', '4 nephi': '4 Nephi', 'enos': 'Enos', 'jarom': 'Jarom', 'omni': 'Omni', 'jacob': 'Jacob', 'mosiah': 'Mosiah', 'alma': 'Alma', 'helaman': 'Helaman', 'mormon': 'Mormon', 'ether': 'Ether', 'moroni': 'Moroni' };
+  /* Find the first chapter or verse reference shown in a reason, in English or Spanish. */
+  function referenceFromText(text) {
+    var m = clean(text).match(REF_TEXT);
+    if (!m) return null;
+    var book = BOOK_CANON[normalize(m[2])];
+    if (!book) return null;
+    var ref = book + ' ' + m[3];
+    if (m[4]) ref += ':' + m[4].replace(/\s+/g, '');
+    return ref;
+  }
+  function verseUrl(ref, lang) {
+    var m = clean(ref || '').match(/^(.+?)\s+(\d+)(?::\s*(\d+))?/);
+    if (!m) return '';
+    var slug = SLUGS[m[1]];
+    if (!slug) return '';
+    var base = 'https://www.churchofjesuschrist.org/study/scriptures/bofm/' + slug + '/' + m[2] + '?lang=' + (lang === 'spa' ? 'spa' : 'eng');
+    if (!m[3]) return base;
+    return base + '&id=p' + m[3] + '#p' + m[3];
+  }
   function matchPages(pages, phrase) {
     var q = clean(phrase).toLowerCase();
     if (!q || !Array.isArray(pages)) return { count: 0, first: [] };
@@ -244,6 +267,8 @@
       return a.topic < b.topic ? -1 : 1;
     }).slice(0, 6);
 
+    matches.forEach(function (m) { m.ref = referenceFromText(m.why); });
+
     return {
       focus: focus,
       kind: exact ? 'builtin' : 'custom',
@@ -253,7 +278,7 @@
     };
   }
 
-  return { build: build, parseReference: parseReference, matchPages: matchPages, normalize: normalize, tokensOf: tokensOf };
+  return { build: build, parseReference: parseReference, referenceFromText: referenceFromText, verseUrl: verseUrl, matchPages: matchPages, normalize: normalize, tokensOf: tokensOf };
 });
 
 /* ------------------------------------------------------------------ */
@@ -280,15 +305,32 @@
 
     /* Small styles for the new controls. */
     var style = document.createElement('style');
-    style.textContent = '.v26-builder{margin:14px 0 2px}.v26-builder label{display:block;font-size:13px;font-weight:650;color:#c6d2ee;margin:0 0 6px}.v26-builder .flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.v26-builder input{flex:1;min-width:200px}.v26-fulltext{font-size:13.5px;color:#c8d9f6;margin:10px 0 0}.v26-study-web{margin:10px 0 4px}body.v11-light .v26-builder label{color:#3d5068}body.v11-light .v26-fulltext{color:#38526b}';
+    style.textContent = [
+      '.v26-builder{margin:14px 0 2px}.v26-builder label{display:block;font-size:13px;font-weight:650;color:#c6d2ee;margin:0 0 6px}.v26-builder .flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.v26-builder input{flex:1;min-width:200px}.v26-study-web{margin:10px 0 4px}',
+      '.v26-examples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;font-size:12.5px}.v26-try{color:#9fb0e6;font-weight:700}.v26-examples button{background:#172a46;border:1px solid #48627c;color:#cfe6ff;border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}.v26-examples button:hover{border-color:#8fb0dc;background:#22395b}',
+      '#v9MapDetails h3{margin:0 0 4px;font:700 24px Georgia,serif;color:#ffe7ac}.v26-titlebar{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:4px}.v26-titlebar h3{margin:0}.v26-badge{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#12203a;background:#f0c878;border-radius:999px;padding:3px 9px}.v26-badge.custom{background:#8fd8e8}.v26-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.v26-chip{font-size:12.5px;font-weight:650;color:#cfe0f7;background:#122a44;border:1px solid #3f5a7c;border-radius:999px;padding:3px 10px}',
+      '.v26-back{background:transparent;border:1px solid #48627c;color:#cfe0f7;border-radius:999px;padding:5px 12px;font-size:13px;margin:0 0 10px;cursor:pointer}.v26-back:hover{border-color:#8fb0dc;background:#22395b}',
+      '.v26-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}.v26-conn{display:flex;gap:8px;align-items:stretch}.v26-conn a.v26-verse{flex:1;margin:0}.v26-follow{flex:0 0 44px;min-width:44px;border-radius:12px;border:1px solid #48627c;background:#1a3249;color:#ffe1a5;font-size:17px;cursor:pointer;line-height:1}.v26-follow:hover{border-color:#8fb0dc;background:#25405f}',
+      '.v9-related{display:block;width:100%;text-align:left;margin:0;background:#1a3249;border:1px solid #48627c;border-radius:12px;padding:12px 14px;color:#e9efff;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s}.v9-related:hover,.v9-related:focus-visible{border-color:#8fb0dc;background:#20395a}.v26-body{display:flex;gap:10px;align-items:flex-start}.v26-dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;margin-top:6px}.v26-text{min-width:0}.v9-related strong{display:block;color:#fff3d6;font-size:15px}.v9-related span{display:block;font-size:13px;color:#d4e1e8;margin-top:4px}.v26-open{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#ffe1a5;margin-top:6px}',
+      '.v26-empty{border:1px dashed #48627c;border-radius:12px;padding:14px;background:#16293f;color:#d4e1e8;font-size:13.5px;margin:4px 0 10px}.v26-empty p{margin:0 0 8px}.v26-actions{margin-top:14px}',
+      '.star-pick{transform-box:fill-box;transform-origin:center;animation:v26in .45s cubic-bezier(.2,.9,.3,1.15) both}.star-core-group{transform-box:fill-box;transform-origin:center;transition:transform .18s ease}.star-pick:hover .star-core-group,.star-pick:focus-visible .star-core-group{transform:scale(1.16)}.star-orbit{transform-box:fill-box;transform-origin:center;animation:v26spin 28s linear infinite}.v26-edge-glow{animation:v26fade .9s ease-out both}',
+      '@keyframes v26in{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}@keyframes v26fade{from{opacity:0}to{opacity:1}}@keyframes v26spin{to{transform:rotate(360deg)}}',
+      '@media(prefers-reduced-motion:reduce){.star-pick,.v26-edge-glow,.star-orbit{animation:none!important}}',
+      'body.v11-light .v26-builder label{color:#3d5068}body.v11-light .v26-chip{background:#e7eef8;border-color:#c4d0e4;color:#2a3b55}body.v11-light .v26-badge.custom{background:#bfe8f2;color:#12313c}body.v11-light .v26-back{color:#22364f;border-color:#c4d0e4}body.v11-light .v9-related,body.v11-light .v26-follow{background:#eef3fa;color:#22364f;border-color:#c4d0e4}body.v11-light .v9-related strong,body.v11-light .v9-related span,body.v11-light a.v26-verse strong,body.v11-light a.v26-verse span{color:#22364f}body.v11-light .v26-open{color:#7a4e0e}body.v11-light #v9MapDetails h3{color:#7a4e0e}body.v11-light .v26-empty{background:#f2f6fb;border-color:#c4d0e4;color:#2a3b55}body.v11-light .v26-examples button{background:#eef3fa;border-color:#c4d0e4;color:#22364f}'
+    ].join('');
     document.head.appendChild(style);
 
     /* Typed-topic controls for the map. */
     var builder = document.createElement('div');
     builder.className = 'v26-builder';
-    builder.innerHTML = '<label for="v26TopicInput">' + L('Or type any topic, word, or reference', 'O escribe cualquier tema, palabra o referencia') + '</label><div class="flex"><input id="v26TopicInput" autocomplete="off" placeholder="' + L('For example: grace, Alma 32:21, poor', 'Por ejemplo: gracia, Alma 32:21, pobres') + '"><button type="button" class="primary" id="v26Build">' + L('Build the web \u2726', 'Crear la red \u2726') + '</button></div>';
+    var EXAMPLE_TERMS = ['grace', 'charity', 'poor', 'Alma 32:21'];
+    function exampleChips() {
+      return '<div class="v26-examples"><span class="v26-try">' + L('Try:', 'Prueba:') + '</span>' + EXAMPLE_TERMS.map(function (t) { return '<button type="button" data-v26-example="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+    }
+    builder.innerHTML = '<label for="v26TopicInput">' + L('Or type any topic, word, or reference', 'O escribe cualquier tema, palabra o referencia') + '</label><div class="flex"><input id="v26TopicInput" autocomplete="off" placeholder="' + L('For example: grace, Alma 32:21, poor', 'Por ejemplo: gracia, Alma 32:21, pobres') + '"><button type="button" class="primary" id="v26Build">' + L('Build the web \u2726', 'Crear la red \u2726') + '</button></div>' + exampleChips();
     if (select.parentNode) select.parentNode.insertBefore(builder, select.nextSibling);
     var input = $('v26TopicInput'), buildBtn = $('v26Build');
+    builder.querySelectorAll('[data-v26-example]').forEach(function (b) { b.onclick = function () { openWeb(b.getAttribute('data-v26-example')); }; });
 
     /* Button in the search tab: turn a full-text search into a web. */
     var searchBtn = $('searchBtn'), searchInput = $('searchInput');
@@ -317,7 +359,9 @@
       };
     }
 
-    var currentFocus = '';
+    var currentFocus = '', WEB_KEY = 'deepdive-web-topic', historyStack = [];
+    function remember(q) { try { localStorage.setItem(WEB_KEY, q); } catch (e) {} }
+    function recall() { try { return localStorage.getItem(WEB_KEY) || ''; } catch (e) { return ''; } }
     function getData() {
       return {
         topics: typeof TOPICS !== 'undefined' ? TOPICS : {},
@@ -336,7 +380,7 @@
     function openWeb(q) {
       if (typeof tab === 'function') tab('map');
       if (input) input.value = q;
-      render(q);
+      render(q, 'new');
       if (canvas.scrollIntoView) { try { canvas.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
     }
     function openSearch(q) {
@@ -362,54 +406,93 @@
 
     function drawAtlas(web) {
       var direct = web.matches.slice(0, 6);
-      var points = [{ topic: web.focus, x: 500, y: 340, tier: 0, color: '#ffe7a2' }];
+      var points = [{ topic: web.focus, x: 500, y: 338, tier: 0, color: '#ffe7a2', why: '' }];
       var taken = {};
       taken[key(web.focus)] = true;
       direct.forEach(function (item, i) {
         var a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, direct.length);
         taken[key(item.topic)] = true;
-        points.push({ topic: item.topic, x: 500 + 235 * Math.cos(a), y: 340 + 215 * Math.sin(a), tier: 1, parent: web.focus, color: palette[i % palette.length] });
+        points.push({ topic: item.topic, x: 500 + 240 * Math.cos(a), y: 338 + 212 * Math.sin(a), tier: 1, parent: web.focus, color: palette[i % palette.length], why: item.why });
       });
-      var outer = 0;
+      /* Place outer stars around their parent, pushing them apart so labels stay readable. */
+      var outer = 0, outerPoints = [];
+      function farEnough(x, y, min) {
+        for (var q = 0; q < outerPoints.length; q++) if (Math.sqrt((outerPoints[q].x - x) * (outerPoints[q].x - x) + (outerPoints[q].y - y) * (outerPoints[q].y - y)) < min) return false;
+        return true;
+      }
       points.filter(function (p) { return p.tier === 1; }).forEach(function (primary) {
         var rel = buildFor(primary.topic).matches.filter(function (x) { return !taken[key(x.topic)]; }).slice(0, 2);
         rel.forEach(function (item) {
           taken[key(item.topic)] = true;
-          var angle = Math.atan2(primary.y - 340, primary.x - 500) + (outer % 2 === 0 ? -0.18 : 0.18);
-          var radius = 170 + ((outer % 3) * 15);
-          var x = primary.x + radius * Math.cos(angle), y = primary.y + radius * Math.sin(angle);
-          x = Math.max(64, Math.min(936, x));
-          y = Math.max(58, Math.min(652, y));
-          points.push({ topic: item.topic, x: x, y: y, tier: 2, parent: primary.topic, color: primary.color });
+          var baseAngle = Math.atan2(primary.y - 338, primary.x - 500);
+          var offsets = [-0.24, 0.24, -0.55, 0.55, -0.9, 0.9, 0, 1.25, -1.25];
+          var placed = null;
+          for (var o = 0; o < offsets.length && !placed; o++) {
+            var angle = baseAngle + offsets[o];
+            var radius = 152 + ((outer % 3) * 20);
+            var x = primary.x + radius * Math.cos(angle);
+            var y = primary.y + radius * Math.sin(angle);
+            if (x < 72 || x > 928 || y < 80 || y > 632) continue;
+            if (!farEnough(x, y, 112)) continue;
+            placed = { x: x, y: y };
+          }
+          if (!placed) {
+            var fallback = baseAngle + (outer % 2 === 0 ? 0.45 : -0.45);
+            placed = { x: Math.max(72, Math.min(928, primary.x + 150 * Math.cos(fallback))), y: Math.max(80, Math.min(632, primary.y + 150 * Math.sin(fallback))) };
+          }
+          outerPoints.push(placed);
+          points.push({ topic: item.topic, x: placed.x, y: placed.y, tier: 2, parent: primary.topic, color: primary.color, why: item.why });
           outer++;
         });
       });
 
-      var out = '<svg viewBox="0 0 1000 720" role="img" aria-label="' + esc(L('Interactive connection web', 'Red de conexiones interactiva')) + '"><defs><radialGradient id="v16space"><stop stop-color="#49409e" stop-opacity=".38"/><stop offset="1" stop-color="#090f28" stop-opacity="0"/></radialGradient><filter id="v16blur"><feGaussianBlur stdDeviation="7"/></filter><radialGradient id="v16star"><stop stop-color="#fff"/><stop offset=".35" stop-color="#fff7d6"/><stop offset="1" stop-color="#80c9ff"/></radialGradient></defs><ellipse cx="500" cy="340" rx="450" ry="340" fill="url(#v16space)"/>';
+      function curve(p1, p2, bend) {
+        var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        return { cx: mx - (p2.y - p1.y) * bend, cy: my + (p2.x - p1.x) * bend };
+      }
+      function onCurve(p1, c, p2, t) {
+        var u = 1 - t;
+        return { x: u * u * p1.x + 2 * u * t * c.cx + t * t * p2.x, y: u * u * p1.y + 2 * u * t * c.cy + t * t * p2.y };
+      }
+      function f(n) { return n.toFixed(1); }
+
+      var out = '<svg viewBox="0 0 1000 720" role="img" aria-label="' + esc(L('Interactive connection web', 'Red de conexiones interactiva')) + '"><defs><radialGradient id="v16space"><stop stop-color="#49409e" stop-opacity=".38"/><stop offset="1" stop-color="#090f28" stop-opacity="0"/></radialGradient><filter id="v16blur"><feGaussianBlur stdDeviation="7"/></filter><filter id="v16soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="24"/></filter><radialGradient id="v16star"><stop stop-color="#fff"/><stop offset=".35" stop-color="#fff7d6"/><stop offset="1" stop-color="#80c9ff"/></radialGradient></defs><ellipse cx="500" cy="338" rx="460" ry="345" fill="url(#v16space)"/>';
       for (var i = 0; i < 270; i++) {
         var sx = (i * 173 + 47) % 1000, sy = (i * 239 + 81) % 720, sr = i % 17 === 0 ? 2.1 : i % 5 === 0 ? 1.3 : .65;
         out += '<circle cx="' + sx + '" cy="' + sy + '" r="' + sr + '" fill="' + palette[i % 7] + '" opacity="' + (.2 + (i % 6) * .1) + '"/>';
       }
+      points.filter(function (p) { return p.tier === 1; }).forEach(function (p) {
+        out += '<circle cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="96" fill="' + p.color + '" opacity=".07" filter="url(#v16soft)"/>';
+      });
+      var edgeIndex = 0;
       points.slice(1).forEach(function (p) {
         var parent = points.filter(function (q) { return q.topic === p.parent; })[0];
         if (!parent) return;
-        out += '<path d="M' + parent.x + ' ' + parent.y + ' L' + p.x + ' ' + p.y + '" stroke="' + p.color + '" stroke-width="11" opacity=".22" filter="url(#v16blur)"/><path class="star-path" d="M' + parent.x + ' ' + parent.y + ' L' + p.x + ' ' + p.y + '" stroke="' + p.color + '" stroke-width="' + (p.tier === 1 ? 2.1 : 1.3) + '" opacity="' + (p.tier === 1 ? .9 : .65) + '" fill="none"/>';
+        var c = curve(parent, p, (p.tier === 1 ? 0.085 : 0.11) * (edgeIndex % 2 === 0 ? 1 : -1));
+        var d = 'M' + f(parent.x) + ' ' + f(parent.y) + ' Q' + f(c.cx) + ' ' + f(c.cy) + ' ' + f(p.x) + ' ' + f(p.y);
+        var delay = 60 + edgeIndex * 45;
+        out += '<path class="v26-edge-glow" d="' + d + '" stroke="' + p.color + '" stroke-width="12" opacity=".2" fill="none" filter="url(#v16blur)" style="animation-delay:' + delay + 'ms"/><path class="star-path" d="' + d + '" stroke="' + p.color + '" stroke-width="' + (p.tier === 1 ? 2.2 : 1.4) + '" opacity="' + (p.tier === 1 ? .9 : .68) + '" fill="none"/>';
         var steps = p.tier === 1 ? 3 : 2;
         for (var j = 1; j <= steps; j++) {
-          var t = j / (steps + 1);
-          out += '<circle cx="' + (parent.x + (p.x - parent.x) * t) + '" cy="' + (parent.y + (p.y - parent.y) * t) + '" r="' + (p.tier === 1 ? 2.6 : 1.7) + '" fill="' + p.color + '" opacity=".9"/>';
+          var pt = onCurve(parent, c, p, j / (steps + 1));
+          out += '<circle cx="' + f(pt.x) + '" cy="' + f(pt.y) + '" r="' + (p.tier === 1 ? 2.7 : 1.8) + '" fill="' + p.color + '" opacity=".95"/>';
         }
+        edgeIndex++;
       });
-      points.forEach(function (p) {
-        var main = p.tier === 0, r = main ? 31 : p.tier === 1 ? 20 : 13, sz = main ? 17 : p.tier === 1 ? 13 : 11;
+      points.forEach(function (p, idx) {
+        var main = p.tier === 0, r = main ? 31 : p.tier === 1 ? 20 : 13, sz = main ? 18 : p.tier === 1 ? 13.5 : 11.5;
         var labelText = display(p.topic);
         var lines = wrapLabel(labelText, main ? 24 : 18);
-        out += '<g class="star-pick" role="button" tabindex="0" data-star-topic="' + esc(p.topic) + '" aria-label="' + esc(labelText) + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + (r + 17) + '" fill="' + p.color + '" opacity=".07"/><circle class="star-halo" cx="' + p.x + '" cy="' + p.y + '" r="' + r + '" fill="none" stroke="' + p.color + '" stroke-width="1.5" opacity=".8"/><circle cx="' + p.x + '" cy="' + p.y + '" r="' + (r * .75) + '" fill="' + p.color + '" opacity=".65" filter="url(#v16blur)"/><path d="M' + (p.x - r - 10) + ' ' + p.y + 'h' + (r * 2 + 20) + ' M' + p.x + ' ' + (p.y - r - 10) + 'v' + (r * 2 + 20) + '" stroke="' + p.color + '" stroke-width="' + (main ? 2 : 1) + '" opacity=".85"/><path d="M' + (p.x - r * .65) + ' ' + (p.y - r * .65) + 'l' + (r * 1.3) + ' ' + (r * 1.3) + ' M' + (p.x + r * .65) + ' ' + (p.y - r * .65) + 'l-' + (r * 1.3) + ' ' + (r * 1.3) + '" stroke="' + p.color + '" opacity=".45"/><circle class="star-core" cx="' + p.x + '" cy="' + p.y + '" r="' + (main ? 9 : p.tier === 1 ? 6 : 4) + '" fill="url(#v16star)"/><text class="star-label" x="' + p.x + '" y="' + (p.y + r + 26) + '" fill="' + (main ? '#ffe7ac' : p.color) + '" font-size="' + sz + '" font-weight="700" text-anchor="middle">' + lines.map(function (l, idx) { return '<tspan x="' + p.x + '" dy="' + (idx ? sz + 3 : 0) + '">' + esc(l) + '</tspan>'; }).join('') + '</text></g>';
+        var delay = main ? 0 : (p.tier === 1 ? 140 + idx * 45 : 260 + idx * 35);
+        var desc = main ? labelText : labelText + (p.why ? ': ' + p.why : '');
+        out += '<g class="star-pick" role="button" tabindex="0" data-star-topic="' + esc(p.topic) + '" aria-label="' + esc(desc) + '" style="animation-delay:' + delay + 'ms"><title>' + esc(desc) + '</title><circle cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="' + (r + 17) + '" fill="' + p.color + '" opacity=".07"/>';
+        if (main) out += '<circle class="star-orbit" cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="47" fill="none" stroke="#ffe7a2" stroke-width="1.1" stroke-dasharray="3 9" opacity=".6"/>';
+        out += '<g class="star-core-group"><circle class="star-halo" cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="' + r + '" fill="none" stroke="' + p.color + '" stroke-width="1.5" opacity=".8"/><circle cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="' + (r * .75) + '" fill="' + p.color + '" opacity=".65" filter="url(#v16blur)"/><path d="M' + f(p.x - r - 10) + ' ' + f(p.y) + 'h' + (r * 2 + 20) + ' M' + f(p.x) + ' ' + f(p.y - r - 10) + 'v' + (r * 2 + 20) + '" stroke="' + p.color + '" stroke-width="' + (main ? 2 : 1) + '" opacity=".85"/><path d="M' + f(p.x - r * .65) + ' ' + f(p.y - r * .65) + 'l' + f(r * 1.3) + ' ' + f(r * 1.3) + ' M' + f(p.x + r * .65) + ' ' + f(p.y - r * .65) + 'l-' + f(r * 1.3) + ' ' + f(r * 1.3) + '" stroke="' + p.color + '" opacity=".45"/><circle class="star-core" cx="' + f(p.x) + '" cy="' + f(p.y) + '" r="' + (main ? 9 : p.tier === 1 ? 6 : 4) + '" fill="url(#v16star)"/></g><text class="star-label" x="' + f(p.x) + '" y="' + f(p.y + r + 25) + '" fill="' + (main ? '#ffe7ac' : p.color) + '" font-size="' + sz + '" font-weight="700" text-anchor="middle">' + lines.map(function (l, idx2) { return '<tspan x="' + f(p.x) + '" dy="' + (idx2 ? sz + 3 : 0) + '">' + esc(l) + '</tspan>'; }).join('') + '</text></g>';
       });
       out += '</svg>';
       canvas.innerHTML = out;
       canvas.querySelectorAll('[data-star-topic]').forEach(function (node) {
-        var choose = function () { render(node.getAttribute('data-star-topic')); };
+        var choose = function () { render(node.getAttribute('data-star-topic'), 'push'); };
         node.onclick = choose;
         node.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } };
       });
@@ -425,27 +508,42 @@
       } else {
         overview = L('Connections are formed from shared words, study guides, scripture references and curated links. These are suggestions for study, not official claims.', 'Las conexiones se forman a partir de palabras compartidas, gu\u00edas de estudio, referencias de escritura y enlaces seleccionados. Son sugerencias de estudio, no afirmaciones oficiales.');
       }
-      var html = '<h3>' + esc(display(web.focus)) + '</h3>';
-      if (overview) html += '<p>' + esc(overview) + '</p>';
+      var count = web.matches.length;
+      var html = '';
+      if (historyStack.length) html += '<button type="button" id="v26Back" class="v26-back">\u2190 ' + L('Back', 'Volver') + '</button>';
+      html += '<div class="v26-titlebar"><h3>' + esc(display(web.focus)) + '</h3><span class="v26-badge' + (builtin ? '' : ' custom') + '">' + (builtin ? L('Study topic', 'Tema de estudio') : L('Built from your term', 'Creado desde tu t\u00e9rmino')) + '</span></div>';
+      var chips = '<span class="v26-chip">\u2726 ' + (esOn ? (count + (count === 1 ? ' conexi\u00f3n' : ' conexiones')) : (count + (count === 1 ? ' connection' : ' connections'))) + '</span>';
       if (web.fullText && web.fullText.count > 0) {
-        html += '<p class="v26-fulltext">' + (esOn ? ('El texto completo menciona \u00ab' + esc(web.focus) + '\u00bb en ' + web.fullText.count + (web.fullText.count === 1 ? ' p\u00e1gina.' : ' p\u00e1ginas.')) : ('The full text mentions \u201c' + esc(web.focus) + '\u201d on ' + web.fullText.count + (web.fullText.count === 1 ? ' page.' : ' pages.'))) + '</p>';
+        chips += '<span class="v26-chip">' + (esOn ? ('Texto completo: ' + web.fullText.count + (web.fullText.count === 1 ? ' p\u00e1gina' : ' p\u00e1ginas')) : ('Full text: ' + web.fullText.count + (web.fullText.count === 1 ? ' page' : ' pages'))) + '</span>';
       }
+      html += '<div class="v26-chips">' + chips + '</div>';
+      if (overview) html += '<p>' + esc(overview) + '</p>';
       html += '<h4>' + L('Connected constellations', 'Constelaciones relacionadas') + '</h4>';
-      if (web.matches.length) {
-        html += web.matches.map(function (x) {
-          return '<button type="button" class="v9-related" data-v26-related="' + esc(x.topic) + '"><strong>' + esc(display(x.topic)) + '</strong><span>' + esc(x.why) + '</span></button>';
-        }).join('');
+      if (count) {
+        html += '<div class="v26-list">' + web.matches.map(function (x, i) {
+          var body = '<div class="v26-body"><span class="v26-dot" style="background:' + palette[i % palette.length] + '"></span><div class="v26-text"><strong>' + esc(display(x.topic)) + '</strong><span>' + esc(x.why) + '</span></div></div>';
+          var href = x.ref ? api.verseUrl(x.ref, esOn ? 'spa' : 'eng') : '';
+          if (href) {
+            return '<div class="v26-conn"><a class="v9-related v26-verse" href="' + esc(href) + '" target="_blank" rel="noopener" data-v26-verse="' + esc(x.ref) + '">' + body + '<em class="v26-open">' + esc(L('Open ', 'Abrir ') + x.ref + ' \u2197') + '</em></a><button type="button" class="v26-follow" data-v26-related="' + esc(x.topic) + '" title="' + esc(L('Show the web for ', 'Ver la red de ') + display(x.topic)) + '" aria-label="' + esc(L('Show the web for ', 'Ver la red de ') + display(x.topic)) + '">\u2726</button></div>';
+          }
+          return '<button type="button" class="v9-related" data-v26-related="' + esc(x.topic) + '">' + body + '<em class="v26-open">' + esc(L('Explore topic \u2726', 'Explorar tema \u2726')) + '</em></button>';
+        }).join('') + '</div>';
       } else {
-        html += '<p class="muted">' + L('No matching study topic yet. Try one word, or search the full text below.', 'A\u00fan no hay un tema de estudio que coincida. Prueba con una palabra o busca en todo el texto abajo.') + '</p>';
+        html += '<div class="v26-empty"><p>' + L('No matching study topic yet. Try one word, or search the full text below.', 'A\u00fan no hay un tema de estudio que coincida. Prueba con una palabra o busca en todo el texto abajo.') + '</p>' + exampleChips() + '</div>';
       }
-      html += '<div class="flex"><button type="button" class="primary" id="v9StudySelected">' + L('Study this topic', 'Estudiar este tema') + '</button>';
+      html += '<div class="flex v26-actions"><button type="button" class="primary" id="v9StudySelected">' + L('Study this topic', 'Estudiar este tema') + '</button>';
       if (builtin) html += '<button type="button" id="v9AddSelected">' + L('Add to my study path', 'A\u00f1adir a mi ruta de estudio') + '</button>';
       html += '<button type="button" id="v26OpenSearch">' + L('Search the full text', 'Buscar en todo el texto') + '</button></div>';
       details.innerHTML = html;
 
       details.querySelectorAll('[data-v26-related]').forEach(function (b) {
-        b.onclick = function () { render(b.getAttribute('data-v26-related')); };
+        b.onclick = function () { render(b.getAttribute('data-v26-related'), 'push'); };
       });
+      details.querySelectorAll('[data-v26-example]').forEach(function (b) {
+        b.onclick = function () { openWeb(b.getAttribute('data-v26-example')); };
+      });
+      var back = $('v26Back');
+      if (back) back.onclick = function () { var prev = historyStack.pop(); if (prev) render(prev, 'keep'); };
       var studyBtn2 = $('v9StudySelected');
       if (studyBtn2) studyBtn2.onclick = function () {
         if (typeof tab === 'function') tab('explore');
@@ -464,18 +562,22 @@
       if (searchBtn2) searchBtn2.onclick = function () { openSearch(web.focus); };
     }
 
-    function render(focus) {
+    function render(focus, mode) {
       if (focus == null) focus = (input && input.value) || select.value || '';
       focus = String(focus).trim().replace(/\s+/g, ' ');
       if (!focus) return;
       var web = buildFor(focus);
       if (!web) return;
+      mode = mode || 'push';
+      if (mode === 'new') historyStack = [];
+      else if (mode !== 'keep' && currentFocus && currentFocus.toLowerCase() !== focus.toLowerCase()) historyStack.push(currentFocus);
       currentFocus = focus;
       try { if (typeof v9Focus !== 'undefined') v9Focus = focus; } catch (e) {}
       var builtinName = null;
       for (var i = 0; i < select.options.length; i++) if (select.options[i].value.toLowerCase() === focus.toLowerCase()) { builtinName = select.options[i].value; break; }
       if (builtinName) select.value = builtinName;
       if (input && input.value.trim() !== focus) input.value = focus;
+      remember(focus);
       drawAtlas(web);
       drawDetails(web);
     }
@@ -489,24 +591,25 @@
       if (ms) ms.textContent = L('Build connection web', 'Crear red de conexiones');
       var sw = $('v26StudyWeb');
       if (sw) sw.textContent = L('Build the connection web \u2726', 'Crear la red de conexiones \u2726');
+      builder.querySelectorAll('.v26-try').forEach(function (el) { el.textContent = L('Try:', 'Prueba:'); });
     }
 
     if (buildBtn) buildBtn.onclick = function () {
       var q = input ? input.value.trim() : '';
       if (!q) { if (input) input.focus(); return; }
-      render(q);
+      render(q, 'new');
     };
-    if (input) input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = input.value.trim(); if (q) render(q); } };
-    select.onchange = function () { if (input) input.value = select.value; render(select.value); };
-    window.v9Map = function () { render(currentFocus || (input && input.value) || select.value); };
+    if (input) input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = input.value.trim(); if (q) render(q, 'new'); } };
+    select.onchange = function () { if (input) input.value = select.value; render(select.value, 'new'); };
+    window.v9Map = function () { render(currentFocus || (input && input.value) || select.value, 'keep'); };
     document.getElementById('v12Language')?.addEventListener('click', function () {
       refreshText();
-      setTimeout(function () { refreshText(); render(currentFocus || select.value); }, 280);
+      setTimeout(function () { refreshText(); render(currentFocus || select.value, 'keep'); }, 280);
     });
 
-    var initial = (typeof v9Focus !== 'undefined' && v9Focus) || select.value || 'Caring for the Poor';
+    var initial = recall() || (typeof v9Focus !== 'undefined' && v9Focus) || select.value || 'Caring for the Poor';
     refreshText();
-    render(initial);
+    render(initial, 'new');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
