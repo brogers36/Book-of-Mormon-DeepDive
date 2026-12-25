@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = rel => readFileSync(join(root, rel), 'utf8');
+const sw = read('sw.js');
+const html = read('index.html');
+const manifest = JSON.parse(read('manifest.webmanifest'));
+
+function coreList() {
+  const m = sw.match(/CORE\s*=\s*(\[[^\]]*\])/);
+  assert.ok(m, 'sw.js must define a CORE list');
+  return JSON.parse(m[1].replace(/'/g, '"'));
+}
+function localPath(href) {
+  return href.split('?')[0].split('#')[0];
+}
+function existsInRepo(path) {
+  if (path === './' || path === './index.html') return existsSync(join(root, 'index.html'));
+  return existsSync(join(root, path.replace(/^\.\//, '')));
+}
+
+test('the offline cache covers every script, style, icon and manifest the page loads', () => {
+  const core = coreList();
+  const assets = new Set();
+  for (const m of html.matchAll(/<script[^>]+src="([^"]+)"/g)) assets.add(localPath(m[1]));
+  for (const m of html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)) assets.add(localPath(m[1]));
+  for (const m of html.matchAll(/<link[^>]+rel="(?:manifest|icon|apple-touch-icon)"[^>]+href="([^"]+)"/g)) assets.add(localPath(m[1]));
+  assert.ok(assets.size >= 8, 'expected to find the app shell assets in index.html');
+  for (const asset of assets) {
+    assert.ok(existsInRepo(asset), 'missing file: ' + asset);
+    assert.ok(core.includes(asset), 'asset is not in the service worker CORE list: ' + asset);
+  }
+});
+
+test('every cached file exists and the list has no duplicates', () => {
+  const core = coreList();
+  assert.equal(new Set(core).size, core.length, 'CORE has duplicate entries');
+  for (const path of core) assert.ok(existsInRepo(path), 'CORE lists a missing file: ' + path);
+  assert.ok(core.includes('./index.html'));
+});
+
+test('the manifest icons and start page are cached', () => {
+  const core = coreList();
+  for (const icon of manifest.icons) {
+    const src = localPath(icon.src);
+    assert.ok(existsInRepo(src), 'missing icon: ' + src);
+    assert.ok(core.includes(src), 'icon is not cached: ' + src);
+  }
+  assert.ok(core.includes(localPath(manifest.start_url)));
+});
+
+test('the offline fallback matches versioned URLs and the worker is registered', () => {
+  assert.match(sw, /ignoreSearch\s*:\s*true/, 'sw.js fallback needs ignoreSearch so ?v= URLs use the cached copy');
+  assert.match(html, /serviceWorker\.register\('\.\/sw\.js'\)/);
+});
+
+test('the cleanup stays done', () => {
+  assert.ok(!existsSync(join(root, 'index(10).html')), 'duplicate index(10).html should stay removed');
+  assert.ok(!/file_0000000044b481fdb60d381c5c10681b/.test(html), 'the large favicon image should not be referenced');
+  assert.match(html, /<link rel="icon"[^>]+href="\.\/icon\.svg/);
+});
+
+test('the PDF linked from search results is present', () => {
+  assert.ok(html.includes('book-of-mormon.pdf#page='));
+  assert.ok(existsSync(join(root, 'book-of-mormon.pdf')));
+});
