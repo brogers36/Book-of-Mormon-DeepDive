@@ -53,7 +53,7 @@ function labelBg(){
  const open=!bgMenu.classList.contains('hidden');buildBgMenu();
  if(open){placeBgMenu();const sel=bgMenu.querySelector('[aria-checked=true]')||bgMenu.querySelector('.dd-bg-opt');if(sel)sel.focus()}
 }
-function placeBgMenu(){const r=bgBtn.getBoundingClientRect();bgMenu.style.top=Math.round(r.bottom+8)+'px';bgMenu.style.right=Math.max(10,Math.round(window.innerWidth-r.right))+'px'}
+function placeBgMenu(){const r=bgBtn.getBoundingClientRect(),vw=document.documentElement.clientWidth||window.innerWidth,w=Math.min(310,Math.max(200,vw-20));let left=Math.round(r.right-w);left=Math.max(10,Math.min(left,vw-10-w));bgMenu.style.top=Math.round(r.bottom+8)+'px';bgMenu.style.left=left+'px';bgMenu.style.right='auto'}
 function openBgMenu(){if(!bgMenu.classList.contains('hidden'))return;bgMenu.classList.remove('hidden');bgBtn.setAttribute('aria-expanded','true');placeBgMenu();const sel=bgMenu.querySelector('[aria-checked=true]')||bgMenu.querySelector('.dd-bg-opt');if(sel)sel.focus()}
 function closeBgMenu(refocus){if(bgMenu.classList.contains('hidden'))return;bgMenu.classList.add('hidden');bgBtn.setAttribute('aria-expanded','false');if(refocus)bgBtn.focus()}
 bgBtn.onclick=()=>{if(bgMenu.classList.contains('hidden'))openBgMenu();else closeBgMenu(false)};
