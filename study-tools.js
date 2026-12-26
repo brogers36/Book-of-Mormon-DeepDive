@@ -57,10 +57,19 @@
   applyText(false);
 
   /* ---------------- Listen ---------------- */
-  const canSpeak = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+  /* Browsers have speechSynthesis. Android WebView does not, so the app uses
+     the native TextToSpeech plugin inside the Android package when it exists. */
+  const hasWebSpeech = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+  let capTTS = null;
+  try {
+    const cap = window.Capacitor;
+    if (!hasWebSpeech && cap && typeof cap.nativePromise === 'function' && Array.isArray(cap.PluginHeaders) &&
+        cap.PluginHeaders.some(h => h && h.name === 'TextToSpeech')) capTTS = cap;
+  } catch (e) { capTTS = null; }
+  const canSpeak = hasWebSpeech || !!capTTS;
   let voices = [], activeBtn = null, activeUtt = null;
   function loadVoices() {
-    if (!canSpeak) return;
+    if (!hasWebSpeech) return;
     try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
   }
   if (canSpeak) {
@@ -102,7 +111,13 @@
     if (!canSpeak) return;
     const had = activeBtn;
     activeUtt = null; activeBtn = null;
-    try { window.speechSynthesis.cancel(); } catch (e) {}
+    if (hasWebSpeech) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (capTTS) {
+      try {
+        const p = capTTS.nativePromise('TextToSpeech', 'stop', {});
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (e) {}
+    }
     if (had) setListenBtn(had, false);
   }
   function cardText(card) {
@@ -124,6 +139,25 @@
     if (!text) return;
     stopSpeech();
     const lang = looksSpanish(text) ? 'es-ES' : 'en-US';
+    if (!hasWebSpeech) {
+      if (!capTTS) return;
+      activeBtn = btn; setListenBtn(btn, true);
+      const finish = () => { if (activeBtn === btn) { activeBtn = null; setListenBtn(btn, false); } };
+      const run = (l, retry) => {
+        if (activeBtn !== btn) return;
+        let p;
+        try {
+          p = capTTS.nativePromise('TextToSpeech', 'speak', { text: text, lang: l, rate: 0.95, pitch: 1, volume: 1, queueStrategy: 0 });
+        } catch (e) { finish(); return; }
+        if (!p || typeof p.then !== 'function') { finish(); return; }
+        p.then(finish, () => {
+          if (retry && activeBtn === btn) run(l === 'en-US' ? 'en-GB' : 'en-US', false);
+          else finish();
+        });
+      };
+      run(lang, true);
+      return;
+    }
     let utt;
     try { utt = new window.SpeechSynthesisUtterance(text); } catch (e) { return; }
     utt.lang = lang; utt.rate = 0.95; utt.pitch = 1;
