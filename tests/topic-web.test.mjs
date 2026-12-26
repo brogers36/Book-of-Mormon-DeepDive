@@ -161,3 +161,15 @@ test('an unknown term gives an empty web instead of an error', () => {
 test('blank input returns null', () => {
   assert.equal(TopicWeb.build('   ', data), null);
 });
+
+test('the topic explorer builds any typed term from the connection web and the full text', () => {
+  const start = html.indexOf('function study(q){');
+  assert.notEqual(start, -1, 'study() not found in index.html');
+  const end = html.indexOf('function overlap', start);
+  const fn = html.slice(start, end);
+  assert.match(fn, /TopicWeb\.build\(q,/);
+  assert.match(fn, /VerseSearch\.search\(vi,q\)/);
+  assert.doesNotMatch(fn, /This is a custom topic\. Search the full text/);
+  const start2 = html.indexOf('function study(q){');
+  assert.ok(start2 > 0);
+});
