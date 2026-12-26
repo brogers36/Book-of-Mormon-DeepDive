@@ -13,10 +13,10 @@ const sw = readFileSync(join(root, 'sw.js'), 'utf8');
 const locale = readFileSync(join(root, 'locale-es-complete.js'), 'utf8');
 
 test('every context topic has sourced scripture and modern leader points', () => {
-  assert.ok(SC.TOPICS.length >= 15, 'expected at least 15 topics');
+  assert.ok(SC.TOPICS.length >= 17, 'expected at least 17 topics');
   const ids = SC.TOPICS.map(t => t.id);
   assert.equal(new Set(ids).size, ids.length, 'duplicate topic id');
-  for (const id of ['parties', 'nationalism', 'immigration', 'poverty', 'race', 'war', 'conspiracy', 'abortion', 'gender', 'elections', 'guns', 'economy', 'neighbors', 'creation', 'militarism']) {
+  for (const id of ['parties', 'nationalism', 'immigration', 'poverty', 'race', 'war', 'conspiracy', 'abortion', 'gender', 'elections', 'guns', 'economy', 'neighbors', 'creation', 'militarism', 'sharing', 'openborders']) {
     assert.ok(ids.includes(id), 'missing topic: ' + id);
   }
   for (const t of SC.TOPICS) {
@@ -55,7 +55,7 @@ test('the notes carry the verified core counterpoints', () => {
   assert.match(all, /not a political position/);
   assert.match(all, /Thou shalt love thy neighbor as thyself\. Thou shalt not steal/);
   assert.match(all, /Equal is a word that matters/);
-  assert.match(all, /blessed are the peacemakers/);
+  assert.match(all, /blessed are all the peacemakers/);
   assert.match(all, /We condemn violence and lawless behavior/);
   assert.match(all, /peacefully accept the results of elections/);
   assert.match(all, /stewards, caretakers, and guardians/);
@@ -83,14 +83,23 @@ test('politically loaded searches trigger the right context note', () => {
   assert.deepEqual(id('dominionism'), ['nationalism']);
   assert.deepEqual(id('take back our country'), ['nationalism', 'elections']);
   assert.deepEqual(id('stop the steal'), ['elections']);
-  assert.deepEqual(id('political violence'), ['war', 'elections']);
+  assert.deepEqual(id('political violence'), ['elections']);
+  assert.deepEqual(id('elections'), ['elections']);
+  assert.deepEqual(id('civil war'), ['elections']);
+  assert.deepEqual(id('war on terror'), ['militarism']);
+  assert.deepEqual(id('no poor among them'), ['sharing']);
+  assert.deepEqual(id('all things common'), ['sharing']);
+  assert.deepEqual(id('tax the rich'), ['sharing']);
+  assert.deepEqual(id('open borders'), ['openborders']);
+  assert.deepEqual(id('no one is illegal'), ['openborders']);
+  assert.deepEqual(id('undocumented immigrants'), ['openborders']);
   assert.deepEqual(id('government handouts'), ['economy']);
   assert.deepEqual(id('taxation is theft'), ['economy']);
   assert.deepEqual(id('socialism'), ['economy']);
   assert.deepEqual(id('reaganomics'), ['economy']);
   assert.deepEqual(id('woke'), ['neighbors']);
   assert.deepEqual(id('transgender'), ['neighbors']);
-  assert.deepEqual(id('culture war'), ['war', 'neighbors']);
+  assert.deepEqual(id('culture war'), ['neighbors']);
   assert.deepEqual(id('climate change'), ['creation']);
   assert.deepEqual(id('drill baby drill'), ['creation']);
   assert.deepEqual(id('peace through strength'), ['militarism']);
@@ -109,7 +118,7 @@ test('politically loaded searches trigger the right context note', () => {
 });
 
 test('ordinary scripture study words do not trigger a note', () => {
-  for (const q of ['charity', 'faith', 'goodly parents', 'pure love of Christ', 'atonement', 'baptism', 'prayer', 'reward', 'devote', 'forward', 'peace', 'creation', 'steward', 'neighbor', '']) {
+  for (const q of ['charity', 'faith', 'goodly parents', 'pure love of Christ', 'atonement', 'baptism', 'prayer', 'reward', 'devote', 'forward', 'peace', 'creation', 'steward', 'neighbor', 'consecration', 'temple', 'freedom', '']) {
     assert.deepEqual(SC.match(q), [], 'unexpected note for: ' + q);
   }
   assert.equal(SC.html('charity', 'eng'), '');
@@ -146,7 +155,7 @@ test('the new topics render their claim and counterpoints in both languages', ()
   const guns = SC.html('second amendment', 'eng');
   assert.match(guns, /Guns, militia, and the Second Amendment/);
   assert.match(guns, /Common political claim: God commands Christians to keep guns/);
-  assert.match(guns, /blessed are the peacemakers/);
+  assert.match(guns, /blessed are all the peacemakers/);
   const elections = SC.html('stolen election', 'eng');
   assert.match(elections, /Stolen elections and political violence/);
   assert.match(elections, /We condemn violence and lawless behavior/);
@@ -164,6 +173,35 @@ test('the new topics render their claim and counterpoints in both languages', ()
   assert.match(mil, /Love your enemies/);
 });
 
+test('left-leaning proof-texts get notes that also quote the law', () => {
+  const s = SC.html('no poor among them', 'eng');
+  assert.match(s, /class="context-note"/);
+  assert.match(s, /‘All things common’ and forced sharing/);
+  assert.match(s, /Common political claim: Scripture commands the state to take from the rich/);
+  assert.match(s, /did not envision communal ownership of property/);
+  assert.match(s, /class="context-reply"/);
+  const b = SC.html('open borders', 'eng');
+  assert.match(b, /‘Love the stranger’ and open borders/);
+  assert.match(b, /every nation has the right to enforce its laws and secure its borders/);
+  assert.match(b, /In short: /);
+  assert.equal(SC.spanish['‘All things common’ and forced sharing'], '«Todas las cosas en común» y el reparto forzado');
+  assert.equal(SC.spanish['In short: Scripture tells God\'s people to love the stranger, and it also tells them to obey the law.'], 'En resumen: Las Escrituras dicen al pueblo de Dios que ame al extranjero, y también que obedezca la ley.');
+  assert.equal(SC.spanish['Revelations in Context, ‘The Law’'], 'Revelaciones en contexto, «La ley»');
+  assert.match(SC.spanish['Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. Left-leaning movements do the same. These passages and statements from modern Church leaders say something different.'], /Los movimientos de izquierda hacen lo mismo/);
+});
+
+test('points with an English-only source keep the English link in Spanish mode', () => {
+  const es = SC.html('stolen election', 'spa');
+  assert.match(es, /religion-vs-violence\?lang=eng/);
+  assert.doesNotMatch(es, /religion-vs-violence\?lang=spa/);
+  assert.match(es, /dc\/134\?lang=spa&amp;id=p5#p5/);
+  const nat = SC.html('christian nation', 'spa');
+  assert.match(nat, /broadcasts\/miscellaneous-events\/2026\/09\/11oaks\?lang=eng/);
+  assert.doesNotMatch(nat, /11oaks\?lang=spa/);
+  assert.match(es, /religion-vs-violence\?lang=eng" data-keep-lang/);
+  assert.doesNotMatch(es, /dc\/134\?lang=spa&amp;id=p5#p5" data-keep-lang/);
+});
+
 test('the search page shows the context panel automatically and the offline cache includes it', () => {
   assert.ok(existsSync(join(root, 'search-context.js')));
   assert.match(html, /<script src="\.\/search-context\.js\?v=\d+" defer><\/script>/);
@@ -172,6 +210,7 @@ test('the search page shows the context panel automatically and the offline cach
   assert.match(html, /\.context-note\{/);
   assert.match(html, /\.context-claim\{/);
   assert.match(html, /\.context-reply\{/);
+  assert.match(html, /a\[href\*="churchofjesuschrist\.org"\]:not\(\[data-keep-lang\]\)/);
   assert.ok(sw.includes("'./search-context.js'"), 'search-context.js must be in the service worker CORE list');
   assert.match(locale, /SearchContext\.spanish/);
 });

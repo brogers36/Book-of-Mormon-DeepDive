@@ -12,7 +12,7 @@
   'use strict';
 
   var PANEL_TITLE = 'Scripture context check';
-  var PANEL_INTRO = 'Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. These passages and statements from modern Church leaders say something different.';
+  var PANEL_INTRO = 'Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. Left-leaning movements do the same. These passages and statements from modern Church leaders say something different.';
   var PANEL_FOOT = 'Each source is linked so you can read the full statement or passage.';
   var CLAIM_PREFIX = 'Common political claim: ';
   var REPLY_PREFIX = 'In short: ';
@@ -23,7 +23,7 @@
       label: 'Faithful voters and party loyalty',
       claim: 'God backs one political party, and faithful Christians should vote a straight ticket for it.',
       reply: 'Church leaders say no party is God\'s party, and members may belong to any party.',
-      triggers: ['republican', 'republicans', 'democrat', 'democrats', 'gop', 'political party', 'political parties', 'partisan', 'straight ticket', 'vote', 'votes', 'voting', 'voted', 'election', 'elections', 'candidate', 'candidates', 'one party', 'conservative', 'conservatives', 'conservatism', 'right wing', 'tea party', 'maga', 'make america great again', 'trump', 'trumpism', 'libertarian', 'libertarians', 'libertarianism', 'paleoconservative', 'paleoconservatives', 'alt right', "god's party", "god's candidate", 'chosen candidate', 'vote the bible', 'voting the bible', 'single issue voter', 'single issue voters', 'conservative christian', 'conservative christians'],
+      triggers: ['republican', 'republicans', 'democrat', 'democrats', 'gop', 'political party', 'political parties', 'partisan', 'straight ticket', 'vote', 'votes', 'voting', 'voted', 'candidate', 'candidates', 'one party', 'conservative', 'conservatives', 'conservatism', 'right wing', 'tea party', 'maga', 'make america great again', 'trump', 'trumpism', 'libertarian', 'libertarians', 'libertarianism', 'paleoconservative', 'paleoconservatives', 'alt right', "god's party", "god's candidate", 'chosen candidate', 'vote the bible', 'voting the bible', 'single issue voter', 'single issue voters', 'conservative christian', 'conservative christians'],
       intro: 'Scripture warns against mixing religious influence with partisan power, and Church leaders say no party is God\'s party. A verse that seems to bless one party or candidate must be read in that light.',
       es: {
         label: 'Votantes fieles y lealtad al partido',
@@ -38,7 +38,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/134?lang=eng&id=p9#p9',
           es: {
             source: 'Doctrina y Convenios 134:9',
-            text: 'No creemos que sea justo mezclar la influencia religiosa con el gobierno civil, de modo que se favorezca a una sociedad religiosa y se proscriba a otra en sus privilegios espirituales, negando a sus miembros sus derechos individuales como ciudadanos.'
+            text: 'No creemos que sea justo confundir influencias religiosas con el gobierno civil, mediante lo cual se ampara a una sociedad religiosa, mientras que a otra le son proscritos sus privilegios espirituales, y se niegan los derechos individuales de sus miembros como ciudadanos.'
           }
         },
         {
@@ -65,7 +65,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2021/04/51oaks?lang=eng',
           es: {
             source: 'Presidente Dallin H. Oaks, conferencia general de abril de 2021',
-            text: 'Nunca debemos afirmar que un Santo de los Últimos Días fiel no pueda pertenecer a un determinado partido ni votar por un determinado candidato.'
+            text: 'Nunca debemos afirmar que un fiel Santo de los Últimos Días no pueda pertenecer a un partido en particular o votar por un candidato determinado.'
           }
         },
         {
@@ -99,7 +99,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/98?lang=eng&id=p5#p5',
           es: {
             source: 'Doctrina y Convenios 98:5',
-            text: 'Y que la ley de la tierra que sea constitucional, que apoye ese principio de libertad para mantener los derechos y privilegios, pertenece a toda la humanidad y es justificable ante mí.'
+            text: 'Y la ley del país que es constitucional, que apoya ese principio de libertad en la preservación de derechos y privilegios, pertenece a toda la humanidad y es justificable ante mí.'
           }
         },
         {
@@ -108,13 +108,14 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng&id=p11#p11',
           es: {
             source: 'Artículos de Fe 1:11',
-            text: 'Reclamamos el privilegio de adorar a Dios Todopoderoso según los dictados de nuestra propia conciencia, y concedemos a todos los hombres el mismo privilegio: que adoren cómo, dónde o lo que deseen.'
+            text: 'Reclamamos el derecho de adorar a Dios Todopoderoso conforme a los dictados de nuestra propia conciencia, y concedemos a todos los hombres el mismo privilegio: que adoren cómo, dónde o lo que deseen.'
           }
         },
         {
           source: 'President Dallin H. Oaks, Washington National Cathedral address, September 2026',
-          text: 'Our loyalty is based on the Constitution and its principles and processes, not to particular officeholders.',
-          url: 'https://www.thechurchnews.com/leaders/2026/09/16/president-dallin-oaks-invites-understanding-solutions-washington-national-cathedral',
+          text: 'Our loyalty is based on the Constitution and its principles and processes, not to particular office holders.',
+          url: 'https://www.churchofjesuschrist.org/study/broadcasts/miscellaneous-events/2026/09/11oaks?lang=eng',
+          esUrl: 'https://www.churchofjesuschrist.org/study/broadcasts/miscellaneous-events/2026/09/11oaks?lang=eng',
           es: {
             source: 'Presidente Dallin H. Oaks, discurso en la Catedral Nacional de Washington, septiembre de 2026',
             text: 'Nuestra lealtad se basa en la Constitución y en sus principios y procesos, no en determinados funcionarios.'
@@ -126,7 +127,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2026/04/49oaks?lang=eng',
           es: {
             source: 'Presidente Dallin H. Oaks, conferencia general de abril de 2026',
-            text: 'Como seguidores de Cristo, debemos procurar vivir en paz y con amor con otros hijos de Dios que no comparten nuestros valores ni tienen las obligaciones del convenio que hemos asumido. En un gobierno democrático debemos buscar la «justicia para todos».'
+            text: 'Como seguidores de Cristo, debemos tratar de vivir en paz y amor con otros hijos de Dios que no comparten nuestros valores ni tienen las obligaciones por convenio que nosotros hemos asumido. En un gobierno democrático deberíamos procurar la equidad para todos.'
           }
         },
         {
@@ -135,13 +136,14 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/2-ne/26?lang=eng&id=p33#p33',
           es: {
             source: '2 Nefi 26:33',
-            text: 'Y a todos invita a venir a Él y participar de su bondad; y a ninguno de los que a Él vienen desecha, sea negro o blanco, esclavo o libre, varón o mujer; y se acuerda de los paganos; y todos son iguales ante Dios, tanto judíos como gentiles.'
+            text: 'Y él invita a todos ellos a que vengan a él y participen de su bondad; y a nadie de los que a él vienen desecha, sean negros o blancos, esclavos o libres, varones o mujeres; y se acuerda de los paganos; y todos son iguales ante Dios, tanto los judíos como los gentiles.'
           }
         },
         {
           source: 'President Dallin H. Oaks, Washington National Cathedral address, September 2026',
           text: 'More recently, I have come to understand better the distress of other minorities who feel that some of us are invoking constitutional rights like free exercise of religion and freedom of speech to deny or challenge their own core beliefs and their basic constitutional rights.',
-          url: 'https://www.thechurchnews.com/leaders/2026/09/16/president-dallin-oaks-invites-understanding-solutions-washington-national-cathedral',
+          url: 'https://www.churchofjesuschrist.org/study/broadcasts/miscellaneous-events/2026/09/11oaks?lang=eng',
+          esUrl: 'https://www.churchofjesuschrist.org/study/broadcasts/miscellaneous-events/2026/09/11oaks?lang=eng',
           es: {
             source: 'Presidente Dallin H. Oaks, discurso en la Catedral Nacional de Washington, septiembre de 2026',
             text: 'Más recientemente, he llegado a comprender mejor la angustia de otras minorías que sienten que algunos de nosotros invocamos derechos constitucionales como el libre ejercicio de la religión y la libertad de expresión para negar o cuestionar sus propias creencias fundamentales y sus derechos constitucionales básicos.'
@@ -169,7 +171,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/ot/lev/19?lang=eng&id=p34#p34',
           es: {
             source: 'Levítico 19:34',
-            text: 'Pero el extranjero que habitare con vosotros será como uno nacido entre vosotros, y lo amarás como a ti mismo, porque extranjeros fuisteis en la tierra de Egipto; yo soy Jehová vuestro Dios.'
+            text: 'Como a un natural de vosotros tendréis al extranjero que peregrine entre vosotros; y lo amarás como a ti mismo, porque extranjeros fuisteis en la tierra de Egipto. Yo, Jehová, vuestro Dios.'
           }
         },
         {
@@ -178,7 +180,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/nt/matt/25?lang=eng&id=p35#p35',
           es: {
             source: 'Mateo 25:35',
-            text: 'Porque tuve hambre, y me disteis de comer; tuve sed, y me disteis de beber; fui extranjero, y me recogisteis.'
+            text: 'Porque tuve hambre, y me disteis de comer; tuve sed, y me disteis de beber; fui forastero, y me recogisteis;'
           }
         },
         {
@@ -230,7 +232,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/4?lang=eng&id=p17-p18#p17',
           es: {
             source: 'Mosías 4:17–18',
-            text: 'Quizá digas: El hombre se ha traído a sí mismo su miseria; por tanto, retendré mi mano y no le daré de mi alimento ni le impartiré de mi sustancia para que no sufra, porque justos son sus castigos— Pero yo te digo, oh hombre, que quien hace esto tiene gran motivo de arrepentirse; y a menos que se arrepienta de lo que ha hecho, perecerá para siempre y no tendrá parte en el reino de Dios.'
+            text: 'Tal vez dirás: El hombre ha traído sobre sí su miseria; por tanto, detendré mi mano y no le daré de mi alimento, ni le impartiré de mis bienes para evitar que padezca, porque sus castigos son justos. Mas, ¡oh hombre!, yo te digo que quien esto hiciere tiene gran necesidad de arrepentirse; y a menos que se arrepienta de lo que ha hecho, perece para siempre, y no tiene parte en el reino de Dios.'
           }
         },
         {
@@ -239,7 +241,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/jacob/2?lang=eng&id=p18-p19#p18',
           es: {
             source: 'Jacob 2:18–19',
-            text: 'Pero antes de buscar riquezas, buscad el reino de Dios. Y después que hayáis obtenido una esperanza en Cristo, obtendréis riquezas si las buscáis; y las buscaréis con el fin de hacer bien: vestir al desnudo, alimentar al hambriento, liberar al cautivo y administrar alivio al enfermo y al afligido.'
+            text: 'Pero antes de buscar riquezas, buscad el reino de Dios. Y después de haber logrado una esperanza en Cristo obtendréis riquezas, si las buscáis; y las buscaréis con el fin de hacer bien: para vestir al desnudo, alimentar al hambriento, libertar al cautivo y suministrar auxilio al enfermo y al afligido.'
           }
         },
         {
@@ -248,7 +250,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2014/10/are-we-not-all-beggars?lang=eng',
           es: {
             source: 'Élder Jeffrey R. Holland, conferencia general de octubre de 2014',
-            text: 'Por un lado, podemos, como enseñó el rey Benjamín, dejar de retener nuestros medios porque vemos a los pobres como que ellos mismos se han causado su miseria. Quizá algunos hayan creado sus propias dificultades, pero ¿no hacemos exactamente lo mismo los demás?'
+            text: 'Por un lado podemos, como enseñó el rey Benjamín, dejar de retener nuestros medios por creer que los pobres han traído su miseria sobre sí. Puede que algunos sean los causantes de sus propias dificultades, pero ¿acaso no sucede exactamente lo mismo con el resto de nosotros?'
           }
         },
         {
@@ -257,7 +259,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/52?lang=eng&id=p40#p40',
           es: {
             source: 'Doctrina y Convenios 52:40',
-            text: 'Y acordaos en todas las cosas de los pobres y los necesitados, de los enfermos y los afligidos, porque el que no hace estas cosas, no es mi discípulo.'
+            text: 'Y recordad en todas las cosas a los pobres y a los necesitados, a los enfermos y a los afligidos, porque el que no hace estas cosas no es mi discípulo.'
           }
         }
       ]
@@ -282,7 +284,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/2-ne/26?lang=eng&id=p33#p33',
           es: {
             source: '2 Nefi 26:33',
-            text: 'Y a todos invita a venir a Él y participar de su bondad; y a ninguno de los que a Él vienen desecha, sea negro o blanco, esclavo o libre, varón o mujer; y se acuerda de los paganos; y todos son iguales ante Dios, tanto judíos como gentiles.'
+            text: 'Y él invita a todos ellos a que vengan a él y participen de su bondad; y a nadie de los que a él vienen desecha, sean negros o blancos, esclavos o libres, varones o mujeres; y se acuerda de los paganos; y todos son iguales ante Dios, tanto los judíos como los gentiles.'
           }
         },
         {
@@ -291,7 +293,7 @@
           url: 'https://www.churchofjesuschrist.org/study/manual/gospel-topics-essays/race-and-the-priesthood?lang=eng',
           es: {
             source: '«La raza y el sacerdocio», Ensayos sobre temas del Evangelio (2013)',
-            text: 'Hoy en día, la Iglesia desautoriza las teorías que se avanzaron en el pasado de que la piel negra es una señal de disfavor o maldición divina, o de que refleja acciones injustas en una vida premortal; de que los matrimonios entre personas de distintas razas son pecado; o de que los negros o las personas de cualquier otra raza u origen étnico son inferiores de alguna manera a cualquier otra persona. Los líderes de la Iglesia hoy en día condenan inequívocamente todo racismo, pasado y presente, en cualquier forma.'
+            text: 'Actualmente, la Iglesia rechaza las teorías formuladas en el pasado que consideraban la piel negra como una señal de desaprobación o maldición divina, o como un reflejo de malas acciones hechas en la vida preterrenal; o que veían los matrimonios interraciales como un pecado; y a las personas de raza negra, o de cualquier otra raza o etnia, como inferiores de algún modo a cualquier otra persona. Los líderes de la Iglesia condenan actualmente en forma inequívoca todo racismo, pasado y presente y de cualquier manera que se manifieste.'
           }
         },
         {
@@ -343,7 +345,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/48?lang=eng&id=p14#p14',
           es: {
             source: 'Alma 48:14',
-            text: 'Y se enseñó a los nefitas que se defendieran de sus enemigos, aunque fuera derramando sangre si era necesario; y también se les enseñó que nunca dieran motivo de ofensa, y que nunca alzaran la espada excepto contra un enemigo, excepto que fuera para preservar sus vidas.'
+            text: 'Ahora bien, se enseñaba a los nefitas a defenderse contra sus enemigos, aun hasta la efusión de sangre, si necesario fuese; sí, y también se les enseñaba a nunca provocar a nadie, sí, y a nunca levantar la espada, salvo que fuese contra un enemigo, y que fuese para defender sus vidas.'
           }
         },
         {
@@ -352,7 +354,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/48?lang=eng&id=p16#p16',
           es: {
             source: 'Alma 48:16',
-            text: 'Y también, que Dios les haría saber adónde debían ir para defenderse de sus enemigos, y que así el Señor los libraría; y esta era la fe de Moroni, y en esto se gloriaba su corazón: no en derramar sangre, sino en hacer el bien, en preservar a su pueblo, sí, en guardar los mandamientos de Dios, sí, y en resistir la iniquidad.'
+            text: 'y también, que Dios les manifestaría a dónde debían ir para defenderse de sus enemigos, y haciendo esto, el Señor los libraría; y esta era la fe de Moroni, y su corazón se gloriaba en ello; no en la efusión de sangre, sino en hacer bien, en preservar a su pueblo, sí, en obedecer los mandamientos de Dios, sí, y en resistir la iniquidad.'
           }
         },
         {
@@ -361,7 +363,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/98?lang=eng&id=p16#p16',
           es: {
             source: 'Doctrina y Convenios 98:16',
-            text: 'Por tanto, renunciad a la guerra y proclamad la paz, y procurad diligentemente volver el corazón de los hijos a los padres, y el corazón de los padres a los hijos;'
+            text: 'Por tanto, renunciad a la guerra y proclamad la paz, y procurad diligentemente hacer volver el corazón de los hijos a sus padres, y el corazón de los padres a los hijos;'
           }
         },
         {
@@ -370,7 +372,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2022/04/47nelson?lang=eng',
           es: {
             source: 'Presidente Russell M. Nelson, conferencia general de abril de 2022',
-            text: 'Toda guerra es una violación horrorosa de todo lo que el Señor Jesucristo representa y enseña.'
+            text: 'Cualquier guerra es una horrorosa transgresión de todo lo que el Señor Jesucristo enseña y de lo que Él representa.'
           }
         }
       ]
@@ -395,7 +397,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/hel/6?lang=eng&id=p23#p23',
           es: {
             source: 'Helamán 6:23',
-            text: 'Y así podían asesinar, saquear, robar y cometer fornicaciones y toda clase de iniquidades, en contra de las leyes de su país y también de las leyes de su Dios.'
+            text: 'Y así podrían asesinar, y robar, y hurtar, y cometer fornicaciones y toda clase de iniquidades en oposición a las leyes de su patria, así como a las leyes de su Dios.'
           }
         },
         {
@@ -404,7 +406,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/ether/8?lang=eng&id=p19#p19',
           es: {
             source: 'Éter 8:19',
-            text: 'Porque el Señor no obra en combinaciones secretas, ni quiere que el hombre derrame sangre, sino que en todas las cosas lo ha prohibido desde el principio del hombre.'
+            text: 'porque el Señor no obra por medio de combinaciones secretas, ni quiere que los hombres viertan sangre, sino que lo ha prohibido en todas las cosas, desde el principio del hombre.'
           }
         },
         {
@@ -413,7 +415,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/1997/10/standing-for-truth-and-right?lang=eng',
           es: {
             source: 'Élder M. Russell Ballard, conferencia general de octubre de 1997',
-            text: 'El Libro de Mormón enseña que las combinaciones secretas dedicadas al crimen presentan un serio desafío, no solo para las personas y las familias, sino para civilizaciones enteras. Entre las combinaciones secretas de hoy se encuentran las pandillas, los cárteles de la droga y las familias del crimen organizado.'
+            text: 'El Libro de Mormón nos enseña que las combinaciones secretas entregadas al delito presentan un serio desafío, no solamente a las personas y a las familias, sino a civilizaciones enteras. Entre las combinaciones secretas de nuestra época se encuentran las pandillas, las organizaciones de narcotraficantes y las mafias.'
           }
         },
         {
@@ -422,7 +424,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2024/10/18oaks?lang=eng',
           es: {
             source: 'Presidente Dallin H. Oaks, conferencia general de octubre de 2024',
-            text: 'Necesitamos amar y hacer bien a todos. Necesitamos evitar la contención y ser pacificadores en todas nuestras comunicaciones. Esto no significa transigir con nuestros principios y prioridades, sino dejar de atacar duramente a otros por los suyos.'
+            text: 'Necesitamos amar y hacer el bien a todos. Necesitamos evitar la contención y ser pacificadores en todas nuestras comunicaciones. Esto no significa comprometer nuestros principios y prioridades, sino dejar de atacar duramente a los demás por los suyos.'
           }
         }
       ]
@@ -447,16 +449,16 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/59?lang=eng&id=p6#p6',
           es: {
             source: 'Doctrina y Convenios 59:6',
-            text: 'Amarás a tu prójimo como a ti mismo. No hurtarás; ni cometerás adulterio, ni matarás, ni harás cosa alguna semejante a ello.'
+            text: 'Amarás a tu prójimo como a ti mismo. No hurtarás; no cometerás adulterio; no matarás, ni harás ninguna cosa semejante.'
           }
         },
         {
           source: 'General Handbook, 38.6',
-          text: 'The Church opposes elective abortion for personal or social convenience... The only possible exceptions are when: Pregnancy resulted from rape or incest. A competent physician determines that the life or health of the mother is in serious jeopardy. A competent physician determines that the fetus has severe defects that will not allow the baby to survive beyond birth.',
+          text: 'Elective abortion for personal or social convenience is contrary to God\'s plan and His commandments. Members must not submit to, perform, arrange for, pay for, consent to, or encourage an abortion. The only possible exceptions are when: Pregnancy resulted from rape or incest. A competent physician determines that the life or health of the mother is in serious jeopardy. A competent physician determines that the fetus has severe defects that will not allow the baby to survive beyond birth.',
           url: 'https://www.churchofjesuschrist.org/study/manual/general-handbook/38-church-policies-and-guidelines?lang=eng',
           es: {
             source: 'Manual General, 38.6',
-            text: 'La Iglesia se opone al aborto electivo por conveniencia personal o social... Las únicas excepciones posibles son cuando: El embarazo resultó de violación o incesto. Un médico competente determina que la vida o la salud de la madre corre grave peligro. Un médico competente determina que el feto tiene defectos graves que no le permitirán sobrevivir más allá del nacimiento.'
+            text: 'El aborto voluntario por conveniencia personal o social es contrario al plan de Dios y a Sus mandamientos. Los miembros no deben someterse a un aborto, realizarlo, hacer los arreglos para que se lleve a cabo, pagar el procedimiento, dar consentimiento para que se efectúe ni recomendarlo. Las únicas posibles excepciones se producen cuando: El embarazo es el resultado de una violación o incesto. Un médico competente determina que la vida o la salud de la madre corren un serio peligro. Un médico competente determina que el feto tiene defectos graves que no permitirán a la criatura sobrevivir después del nacimiento.'
           }
         },
         {
@@ -465,7 +467,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2025/04/21andersen?lang=eng',
           es: {
             source: 'Élder Neil L. Andersen, conferencia general de abril de 2025',
-            text: 'Cuidar y proteger la vida que aún no ha nacido no es una postura política. Es una ley moral confirmada por el Señor por medio de sus profetas.'
+            text: 'El nutrir y proteger la vida que aún no ha nacido no es una posición política; es una ley moral confirmada por el Señor por medio de Sus profetas.'
           }
         },
         {
@@ -499,7 +501,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/nt/gal/3?lang=eng&id=p28#p28',
           es: {
             source: 'Gálatas 3:28',
-            text: 'Ya no hay judío ni griego; no hay esclavo ni libre; no hay varón ni mujer; porque todos vosotros sois uno en Cristo Jesús.'
+            text: 'Ya no hay judío, ni griego; no hay esclavo, ni libre; no hay varón, ni mujer; porque todos vosotros sois uno en Cristo Jesús.'
           }
         },
         {
@@ -508,7 +510,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/the-family-a-proclamation-to-the-world/the-family-a-proclamation-to-the-world?lang=eng',
           es: {
             source: '«La Familia: Una Proclamación para el Mundo» (1995)',
-            text: 'Por designio divino, los padres deben presidir sus familias con amor y rectitud y son responsables de proveer las necesidades de la vida y la protección de sus familias. Las madres son principalmente responsables de la crianza de sus hijos. En estas responsabilidades sagradas, los padres y las madres tienen la obligación de ayudarse mutuamente como socios iguales.'
+            text: 'Por designio divino, el padre debe presidir la familia con amor y rectitud y es responsable de proveer las cosas necesarias de la vida para su familia y de proporcionarle protección. La madre es principalmente responsable del cuidado de sus hijos. En estas sagradas responsabilidades, el padre y la madre, como compañeros iguales, están obligados a ayudarse el uno al otro.'
           }
         },
         {
@@ -517,7 +519,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2025/10/21rasband?lang=eng',
           es: {
             source: 'Élder Ronald A. Rasband, conferencia general de octubre de 2025',
-            text: 'Presidir no significa dominar, y criar no significa un papel secundario. Dios ha dado a hombres y mujeres roles diferentes pero iguales y esenciales que se complementan.'
+            text: 'Presidir no significa dominar y el cuidado no es una función secundaria. Dios ha dado al hombre y la mujer funciones diferentes, pero iguales y esenciales, que se complementan entre sí.'
           }
         },
         {
@@ -526,7 +528,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2025/10/21rasband?lang=eng',
           es: {
             source: 'Élder Ronald A. Rasband, conferencia general de octubre de 2025',
-            text: '«Igual» es una palabra que importa. Con los años, mientras la hermana Rasband y yo hemos trabajado juntos en lo que la proclamación describe como nuestras «responsabilidades sagradas», hemos forjado un matrimonio unido en igualdad.'
+            text: 'Iguales es una palabra importante. A lo largo de los años, al trabajar juntos en lo que la proclamación describe como nuestras “sagradas responsabilidades”, la hermana Rasband y yo hemos dado forma a un matrimonio unido en yugo igual.'
           }
         }
       ]
@@ -536,7 +538,7 @@
       label: 'Stolen elections and political violence',
       claim: 'The last election was stolen, and faithful citizens should fight to take their country back.',
       reply: 'Church leaders condemn political violence and teach members to accept election results and obey the law.',
-      triggers: ['stolen election', 'stolen elections', 'election was stolen', 'election stolen', 'elections stolen', 'voter fraud', 'voting fraud', 'ballot fraud', 'election fraud', 'rigged election', 'rigged elections', 'stop the steal', 'steal the election', 'election denier', 'election deniers', 'election denial', 'january 6', 'jan 6', 'j6', 'january 6th', 'jan 6th', 'capitol riot', 'capitol attack', 'insurrection', 'insurrections', 'civil war', 'civil wars', 'second civil war', 'take back our country', 'take our country back', 'take the country back', 'oath keepers', 'proud boys', 'boogaloo', 'political violence', 'constitutional sheriffs', 'county supremacy', 'nullification', 'states rights', 'secession', 'secede'],
+      triggers: ['election', 'elections', 'stolen election', 'stolen elections', 'election was stolen', 'election stolen', 'elections stolen', 'voter fraud', 'voting fraud', 'ballot fraud', 'election fraud', 'rigged election', 'rigged elections', 'stop the steal', 'steal the election', 'election denier', 'election deniers', 'election denial', 'january 6', 'jan 6', 'j6', 'january 6th', 'jan 6th', 'capitol riot', 'capitol attack', 'insurrection', 'insurrections', 'civil war', 'civil wars', 'second civil war', 'take back our country', 'take our country back', 'take the country back', 'oath keepers', 'proud boys', 'boogaloo', 'political violence', 'constitutional sheriffs', 'county supremacy', 'nullification', 'states rights', 'secession', 'secede'],
       intro: 'Church leaders condemn political violence and teach members to honor democratic processes, accept election results, and obey the law. No political cause justifies breaking it.',
       es: {
         label: 'Elecciones robadas y violencia política',
@@ -551,7 +553,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng&id=p12#p12',
           es: {
             source: 'Artículos de Fe 1:12',
-            text: 'Creemos en estar sujetos a los reyes, presidentes, gobernantes y magistrados, y en obedecer, honrar y sostener la ley.'
+            text: 'Creemos en estar sujetos a los reyes, presidentes, gobernantes y magistrados; en obedecer, honrar y sostener la ley.'
           }
         },
         {
@@ -560,7 +562,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/134?lang=eng&id=p5#p5',
           es: {
             source: 'Doctrina y Convenios 134:5',
-            text: 'Creemos que todos los hombres están obligados a sostener y respaldar a los respectivos gobiernos en que residen... y que la sedición y la rebelión no son dignas de ningún ciudadano así protegido, y deben ser castigadas en consecuencia;'
+            text: 'Creemos que todos los hombres están obligados a sostener y apoyar a los gobiernos respectivos de los países donde residan... que no convienen la sedición ni la rebelión a ningún ciudadano así protegido, y deben ser castigadas como corresponde;'
           }
         },
         {
@@ -576,6 +578,7 @@
           source: 'President Dallin H. Oaks, quoted in Gospel Topics: Religion vs. Violence',
           text: 'We peacefully accept the results of elections, and we will not participate in violence threatened by those disappointed with the outcome.',
           url: 'https://www.churchofjesuschrist.org/study/manual/gospel-topics/religion-vs-violence?lang=eng',
+          esUrl: 'https://www.churchofjesuschrist.org/study/manual/gospel-topics/religion-vs-violence?lang=eng',
           es: {
             source: 'Presidente Dallin H. Oaks, citado en Temas del Evangelio: «Religión contra violencia»',
             text: 'Aceptamos pacíficamente los resultados de las elecciones y no participaremos en la violencia que amenazan quienes están descontentos con el resultado.'
@@ -599,11 +602,11 @@
       points: [
         {
           source: '3 Nephi 12:9',
-          text: 'And blessed are the peacemakers, for they shall be called the children of God.',
+          text: 'And blessed are all the peacemakers, for they shall be called the children of God.',
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/12?lang=eng&id=p9#p9',
           es: {
             source: '3 Nefi 12:9',
-            text: 'Y bienaventurados los pacificadores, porque ellos serán llamados hijos de Dios.'
+            text: 'Y bienaventurados son todos los pacificadores, porque ellos serán llamados hijos de Dios.'
           }
         },
         {
@@ -612,7 +615,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/48?lang=eng&id=p14#p14',
           es: {
             source: 'Alma 48:14',
-            text: 'Y se enseñó a los nefitas que se defendieran de sus enemigos, aunque fuera derramando sangre si era necesario; y también se les enseñó que nunca dieran motivo de ofensa, y que nunca alzaran la espada excepto contra un enemigo, excepto que fuera para preservar sus vidas.'
+            text: 'Ahora bien, se enseñaba a los nefitas a defenderse contra sus enemigos, aun hasta la efusión de sangre, si necesario fuese; sí, y también se les enseñaba a nunca provocar a nadie, sí, y a nunca levantar la espada, salvo que fuese contra un enemigo, y que fuese para defender sus vidas.'
           }
         },
         {
@@ -621,7 +624,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/98?lang=eng&id=p16#p16',
           es: {
             source: 'Doctrina y Convenios 98:16',
-            text: 'Por tanto, renunciad a la guerra y proclamad la paz, y procurad diligentemente volver el corazón de los hijos a los padres, y el corazón de los padres a los hijos;'
+            text: 'Por tanto, renunciad a la guerra y proclamad la paz, y procurad diligentemente hacer volver el corazón de los hijos a sus padres, y el corazón de los padres a los hijos;'
           }
         },
         {
@@ -655,7 +658,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/134?lang=eng&id=p1#p1',
           es: {
             source: 'Doctrina y Convenios 134:1',
-            text: 'Creemos que los gobiernos fueron instituidos por Dios para el beneficio del hombre; y que él hace responsables a los hombres por sus actos en relación con ellos, tanto al hacer las leyes como al administrarlas, para el bien y la seguridad de la sociedad.'
+            text: 'Creemos que Dios instituyó los gobiernos para el beneficio del hombre, y que él hace a los hombres responsables de sus hechos con relación a dichos gobiernos, tanto en la formulación de leyes como en la administración de estas, para el bien y la protección de la sociedad.'
           }
         },
         {
@@ -664,7 +667,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2022/10/18oaks?lang=eng',
           es: {
             source: 'Presidente Dallin H. Oaks, conferencia general de octubre de 2022',
-            text: 'La Iglesia de Jesucristo se ha comprometido a servir a los necesitados y también a colaborar con otros en ese esfuerzo.'
+            text: 'La Iglesia de Jesucristo tiene el compromiso de servir a los necesitados y también el compromiso de colaborar con los demás en ese empeño.'
           }
         },
         {
@@ -673,7 +676,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/52?lang=eng&id=p40#p40',
           es: {
             source: 'Doctrina y Convenios 52:40',
-            text: 'Y acordaos en todas las cosas de los pobres y los necesitados, de los enfermos y los afligidos, porque el que no hace estas cosas, no es mi discípulo.'
+            text: 'Y recordad en todas las cosas a los pobres y a los necesitados, a los enfermos y a los afligidos, porque el que no hace estas cosas no es mi discípulo.'
           }
         },
         {
@@ -682,7 +685,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/jacob/2?lang=eng&id=p18-p19#p18',
           es: {
             source: 'Jacob 2:18–19',
-            text: 'Pero antes de buscar riquezas, buscad el reino de Dios. Y después que hayáis obtenido una esperanza en Cristo, obtendréis riquezas si las buscáis; y las buscaréis con el fin de hacer bien: vestir al desnudo, alimentar al hambriento, liberar al cautivo y administrar alivio al enfermo y al afligido.'
+            text: 'Pero antes de buscar riquezas, buscad el reino de Dios. Y después de haber logrado una esperanza en Cristo obtendréis riquezas, si las buscáis; y las buscaréis con el fin de hacer bien: para vestir al desnudo, alimentar al hambriento, libertar al cautivo y suministrar auxilio al enfermo y al afligido.'
           }
         }
       ]
@@ -707,7 +710,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/nt/matt/22?lang=eng&id=p39#p39',
           es: {
             source: 'Mateo 22:39',
-            text: 'Y el segundo es semejante: Amarás a tu prójimo como a ti mismo.'
+            text: 'Y el segundo es semejante a este: Amarás a tu prójimo como a ti mismo.'
           }
         },
         {
@@ -716,7 +719,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/nt/matt/7?lang=eng&id=p1-p2#p1',
           es: {
             source: 'Mateo 7:1–2',
-            text: 'No juzguéis, para que no seáis juzgados. Porque con el juicio con que juzgáis, seréis juzgados; y con la medida con que medís, se os volverá a medir.'
+            text: 'No juzguéis, para que no seáis juzgados. Porque con el juicio con que juzgáis seréis juzgados, y con la medida con que medís, se os volverá a medir.'
           }
         },
         {
@@ -734,7 +737,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2023/04/47nelson?lang=eng',
           es: {
             source: 'Presidente Russell M. Nelson, conferencia general de abril de 2023',
-            text: 'La caridad es el antídoto contra la contención. La caridad es el don espiritual que nos ayuda a despojarnos del hombre natural, que es egoísta, defensivo, orgulloso y celoso. La caridad es la característica principal de un verdadero seguidor de Jesucristo. La caridad define a un pacificador.'
+            text: 'La caridad es el antídoto de la contención. La caridad es el don espiritual que nos ayuda a despojarnos del hombre natural, el cual es egoísta, se pone a la defensiva y es soberbio y celoso. La caridad es la característica principal de un verdadero seguidor de Jesucristo. La caridad define a un pacificador.'
           }
         },
         {
@@ -743,7 +746,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2024/10/18oaks?lang=eng',
           es: {
             source: 'Presidente Dallin H. Oaks, conferencia general de octubre de 2024',
-            text: 'Necesitamos amar y hacer bien a todos. Necesitamos evitar la contención y ser pacificadores en todas nuestras comunicaciones. Esto no significa transigir con nuestros principios y prioridades, sino dejar de atacar duramente a otros por los suyos.'
+            text: 'Necesitamos amar y hacer el bien a todos. Necesitamos evitar la contención y ser pacificadores en todas nuestras comunicaciones. Esto no significa comprometer nuestros principios y prioridades, sino dejar de atacar duramente a los demás por los suyos.'
           }
         }
       ]
@@ -768,7 +771,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/ot/gen/2?lang=eng&id=p15#p15',
           es: {
             source: 'Génesis 2:15',
-            text: 'Tomó, pues, Jehová Dios al hombre, y lo puso en el huerto de Edén, para que lo labrara y lo guardase.'
+            text: 'Tomó, pues, Jehová Dios al hombre y le puso en el huerto de Edén, para que lo labrase y lo guardase.'
           }
         },
         {
@@ -777,7 +780,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/59?lang=eng&id=p20#p20',
           es: {
             source: 'Doctrina y Convenios 59:20',
-            text: 'Y agrada a Dios que haya dado todas estas cosas al hombre; porque con este fin fueron hechas para ser usadas con juicio, no en exceso, ni por extorsión.'
+            text: 'Y complace a Dios haber dado todas estas cosas al hombre; porque para este fin fueron creadas, para usarse con juicio, no en exceso, ni por extorsión.'
           }
         },
         {
@@ -786,7 +789,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2000/04/the-creation?lang=eng',
           es: {
             source: 'Presidente Russell M. Nelson, conferencia general de abril de 2000',
-            text: 'Como beneficiarios de la Creación divina, ¿qué haremos? Debemos cuidar la tierra, ser sabios administradores de ella y preservarla para las generaciones futuras. Y debemos amarnos y cuidarnos unos a otros.'
+            text: 'En calidad de beneficiarios de la Creación divina, ¿qué debemos hacer? Debemos cuidar la tierra, ser mayordomos sabios de ella y conservarla para las futuras generaciones. Además, debemos amarnos y cuidarnos los unos a los otros.'
           }
         },
         {
@@ -795,7 +798,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2022/10/31causse?lang=eng',
           es: {
             source: 'Élder Gérald Caussé, conferencia general de octubre de 2022',
-            text: 'Como hijos de Dios, hemos recibido el encargo de ser administradores, cuidadores y guardianes de Sus creaciones divinas.'
+            text: 'Como hijos de Dios hemos recibido el mandato de ser mayordomos, cuidadores y guardas de Sus divinas creaciones.'
           }
         }
       ]
@@ -829,7 +832,7 @@
           url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/98?lang=eng&id=p16#p16',
           es: {
             source: 'Doctrina y Convenios 98:16',
-            text: 'Por tanto, renunciad a la guerra y proclamad la paz, y procurad diligentemente volver el corazón de los hijos a los padres, y el corazón de los padres a los hijos;'
+            text: 'Por tanto, renunciad a la guerra y proclamad la paz, y procurad diligentemente hacer volver el corazón de los hijos a sus padres, y el corazón de los padres a los hijos;'
           }
         },
         {
@@ -838,7 +841,7 @@
           url: 'https://www.churchofjesuschrist.org/study/general-conference/2022/04/47nelson?lang=eng',
           es: {
             source: 'Presidente Russell M. Nelson, conferencia general de abril de 2022',
-            text: 'Toda guerra es una violación horrorosa de todo lo que el Señor Jesucristo representa y enseña.'
+            text: 'Cualquier guerra es una horrorosa transgresión de todo lo que el Señor Jesucristo enseña y de lo que Él representa.'
           }
         },
         {
@@ -851,12 +854,116 @@
           }
         }
       ]
+    },
+    {
+      id: 'sharing',
+      label: '‘All things common’ and forced sharing',
+      claim: 'Scripture commands the state to take from the rich and make everyone equal by force.',
+      reply: 'The Book of Mormon teaches voluntary giving and stewardship, not forced equality.',
+      triggers: ['all things common', 'all things in common', 'no poor among them', 'law of consecration', 'united order', 'forced sharing', 'share the wealth', 'tax the rich', 'eat the rich', 'redistribute wealth', 'wealth redistribution', 'redistribution of wealth', 'means of production', 'classless society', 'from each according', 'to each according', 'collectivism', 'collectivist', 'collectivists', 'marxism', 'marxist', 'marxists', 'marx', 'proletariat', 'bourgeoisie', 'expropriate', 'expropriation', 'nationalize', 'nationalization', 'dictatorship of the proletariat', 'equality of outcome'],
+      intro: 'The Book of Mormon and modern revelation teach that we should share with the poor freely. Consecration is a covenant of the heart; it is not a government program that takes property by force.',
+      es: {
+        label: '«Todas las cosas en común» y el reparto forzado',
+        claim: 'Las Escrituras mandan al Estado quitar a los ricos y hacer que todos sean iguales por la fuerza.',
+        reply: 'El Libro de Mormón enseña a dar con voluntad y a administrar con responsabilidad, no la igualdad forzada.',
+        intro: 'El Libro de Mormón y la revelación moderna enseñan que debemos compartir con los pobres libremente. La consagración es un convenio del corazón, no un programa de gobierno que quita la propiedad por la fuerza.'
+      },
+      points: [
+        {
+          source: 'Acts 5:4',
+          text: 'Whiles it remained, was it not thine own? and after it was sold, was it not in thine own power?',
+          url: 'https://www.churchofjesuschrist.org/study/scriptures/nt/acts/5?lang=eng&id=p4#p4',
+          es: {
+            source: 'Hechos 5:4',
+            text: 'Reteniéndola, ¿no te quedaba a ti? Y vendida, ¿no estaba en tu poder?'
+          }
+        },
+        {
+          source: 'Mosiah 18:27',
+          text: 'And again Alma commanded that the people of the church should impart of their substance, every one according to that which he had; if he have more abundantly he should impart more abundantly; and of him that had but little, but little should be required; and to him that had not should be given.',
+          url: 'https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/18?lang=eng&id=p27#p27',
+          es: {
+            source: 'Mosíah 18:27',
+            text: 'Y además, Alma mandó que el pueblo de la iglesia diera de sus bienes, cada uno de conformidad con lo que tuviera; si tenía en más abundancia, debía dar más abundantemente; y del que tenía poco, solo poco se debía requerir; y al que no tuviera, se le habría de dar.'
+          }
+        },
+        {
+          source: 'Doctrine and Covenants 104:13',
+          text: 'For it is expedient that I, the Lord, should make every man accountable, as a steward over earthly blessings, which I have made and prepared for my creatures.',
+          url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/104?lang=eng&id=p13#p13',
+          es: {
+            source: 'Doctrina y Convenios 104:13',
+            text: 'Porque conviene que yo, el Señor, haga a todo hombre responsable, como mayordomo de las bendiciones terrenales que he dispuesto y preparado para mis criaturas.'
+          }
+        },
+        {
+          source: 'Revelations in Context, ‘The Law’',
+          text: 'The law clarified that consecration did not envision communal ownership of property. Rather, it required the willing to acknowledge that the Lord was the owner of all and that each of the Saints was to be a hardworking “Steward over his own property” and thus accountable to the actual owner, the Lord, who required that the Saints freely offer their surplus to His storehouse to be used to relieve poverty and build Zion.',
+          url: 'https://www.churchofjesuschrist.org/study/manual/revelations-in-context/the-law?lang=eng',
+          es: {
+            source: 'Revelaciones en contexto, «La ley»',
+            text: 'La ley aclaraba que la consagración no comprendía la propiedad común de los bienes. Más bien, esto requería el estar dispuestos a reconocer que el Señor es el propietario de todo, y que cada uno de los santos debe ser un industrioso “administrador de sus propios bienes” y, en consecuencia, responsable ante el verdadero propietario: el Señor, quien requería que los santos ofrecieran libremente sus excedentes a su almacén para que se utilizaran para aliviar la pobreza y edificar Sion.'
+          }
+        }
+      ]
+    },
+    {
+      id: 'openborders',
+      label: '‘Love the stranger’ and open borders',
+      claim: 'Scripture commands open borders, and a nation sins when it enforces any immigration law.',
+      reply: 'Scripture tells God\'s people to love the stranger, and it also tells them to obey the law.',
+      triggers: ['open borders', 'open border', 'no borders', 'abolish ice', 'abolish the border', 'borders are violence', 'no one is illegal', 'no human is illegal', 'undocumented', 'undocumented immigrant', 'undocumented immigrants', 'undocumented worker', 'undocumented workers', 'unrestricted immigration', 'open immigration', 'right to migrate', 'migration is a right', 'freedom of movement', 'free movement', 'sanctuary for all', 'sanctuary movement', 'decriminalize migration', 'decriminalize immigration', 'someone is illegal', 'illegalization'],
+      intro: 'Scripture commands care for the stranger, and it also commands respect for lawful government. Church leaders call for laws that balance love for neighbors, family unity, and the rule of law.',
+      es: {
+        label: '«Amar al extranjero» y las fronteras abiertas',
+        claim: 'Las Escrituras mandan fronteras abiertas, y una nación peca cuando hace cumplir cualquier ley de inmigración.',
+        reply: 'Las Escrituras dicen al pueblo de Dios que ame al extranjero, y también que obedezca la ley.',
+        intro: 'Las Escrituras mandan cuidar al extranjero y también respetar al gobierno legítimo. Los líderes de la Iglesia piden leyes que equilibren el amor al prójimo, la unidad familiar y el imperio de la ley.'
+      },
+      points: [
+        {
+          source: 'Articles of Faith 1:12',
+          text: 'We believe in being subject to kings, presidents, rulers, and magistrates, in obeying, honoring, and sustaining the law.',
+          url: 'https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng&id=p12#p12',
+          es: {
+            source: 'Artículos de Fe 1:12',
+            text: 'Creemos en estar sujetos a los reyes, presidentes, gobernantes y magistrados; en obedecer, honrar y sostener la ley.'
+          }
+        },
+        {
+          source: 'Doctrine and Covenants 134:5',
+          text: 'We believe that all men are bound to sustain and uphold the respective governments in which they reside... and that sedition and rebellion are unbecoming every citizen thus protected, and should be punished accordingly;',
+          url: 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/134?lang=eng&id=p5#p5',
+          es: {
+            source: 'Doctrina y Convenios 134:5',
+            text: 'Creemos que todos los hombres están obligados a sostener y apoyar a los gobiernos respectivos de los países donde residan... que no convienen la sedición ni la rebelión a ningún ciudadano así protegido, y deben ser castigadas como corresponde;'
+          }
+        },
+        {
+          source: 'Church statement, Immigration (Newsroom)',
+          text: 'We acknowledge that every nation has the right to enforce its laws and secure its borders.',
+          url: 'https://newsroom.churchofjesuschrist.org/official-statement/immigration',
+          es: {
+            source: 'Declaración de la Iglesia, «Inmigración» (Sala de Prensa)',
+            text: 'Reconocemos que toda nación tiene el derecho de hacer cumplir sus leyes y asegurar sus fronteras.'
+          }
+        },
+        {
+          source: 'Church statement on immigration, January 2025',
+          text: 'The Church of Jesus Christ of Latter-day Saints obeys the law. ... We follow Jesus Christ by loving our neighbors.',
+          url: 'https://newsroom.churchofjesuschrist.org/article/church-reaffirms-immigration-principles-love-law-family-unity',
+          es: {
+            source: 'Declaración de la Iglesia sobre la inmigración, enero de 2025',
+            text: 'La Iglesia de Jesucristo de los Santos de los Últimos Días obedece la ley. ... Seguimos a Jesucristo al amar a nuestro prójimo.'
+          }
+        }
+      ]
     }
   ];
 
   var SPANISH_UI = {
     'Scripture context check': 'Revisión del contexto en las Escrituras',
-    'Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. These passages and statements from modern Church leaders say something different.': 'Los movimientos políticos —especialmente los de derecha y conservadores— suelen citar las Escrituras para defender su agenda. Estos pasajes y declaraciones de líderes modernos de la Iglesia dicen algo diferente.',
+    'Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. Left-leaning movements do the same. These passages and statements from modern Church leaders say something different.': 'Los movimientos políticos —especialmente los de derecha y conservadores— suelen citar las Escrituras para defender su agenda. Los movimientos de izquierda hacen lo mismo. Estos pasajes y declaraciones de líderes modernos de la Iglesia dicen algo diferente.',
     'Each source is linked so you can read the full statement or passage.': 'Cada fuente está enlazada para que puedas leer el texto completo.',
     'Read source': 'Leer la fuente'
   };
@@ -884,15 +991,29 @@
     return NEEDLES;
   }
 
-  /* Whole-word phrase matching on the normalized query. */
+  /* Whole-word phrase matching on the normalized query. A short trigger that
+     sits inside a longer trigger from another topic does not add that topic
+     (for example, "culture war" does not also show the war note). */
   function match(query) {
     var q = normalize(query);
     if (!q) return [];
     var padded = ' ' + q + ' ';
-    var out = [];
+    var hits = [];
     needles().forEach(function (n) {
-      if (out.indexOf(n.topic) >= 0) return;
-      if (padded.indexOf(n.phrase) >= 0) out.push(n.topic);
+      var from = 0, at;
+      while ((at = padded.indexOf(n.phrase, from)) >= 0) {
+        hits.push({ topic: n.topic, start: at, end: at + n.phrase.length });
+        from = at + 1;
+      }
+    });
+    var kept = hits.filter(function (h) {
+      return !hits.some(function (o) {
+        return o.topic !== h.topic && (o.end - o.start) > (h.end - h.start) && o.start <= h.start && o.end >= h.end;
+      });
+    });
+    var out = [];
+    TOPICS.forEach(function (t) {
+      if (kept.some(function (k) { return k.topic === t; })) out.push(t);
     });
     return out;
   }
@@ -912,6 +1033,13 @@
     return url;
   }
 
+  /* A point with esUrl links to that page in Spanish. Use it as given, because
+     esUrl may point to the English page when no Spanish page exists. */
+  function sourceUrl(p, lang) {
+    if (lang === 'spa' && p.esUrl) return p.esUrl;
+    return localUrl(p.url, lang);
+  }
+
   /* Return the context panel HTML for a query, or an empty string. */
   function html(query, lang) {
     var hits = match(query);
@@ -927,7 +1055,7 @@
       t.points.forEach(function (p) {
         out += '<div class="context-point"><p class="context-quote">\u201c' + esc(p.text) + '\u201d</p>' +
           '<div class="context-meta"><small class="context-source">' + esc(p.source) + '</small>' +
-          '<a href="' + esc(localUrl(p.url, lang)) + '" target="_blank" rel="noopener">Read source \u2197</a></div></div>';
+          '<a href="' + esc(sourceUrl(p, lang)) + '"' + (p.esUrl ? ' data-keep-lang' : '') + ' target="_blank" rel="noopener">Read source \u2197</a></div></div>';
       });
       out += '</div>';
     });
