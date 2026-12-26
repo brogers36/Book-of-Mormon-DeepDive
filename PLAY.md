@@ -1,0 +1,126 @@
+# Plan: publish DeepDive on Google Play
+
+DeepDive is a website for now (installable web app). Google Play needs an Android
+package (`.aab`) plus store items. This plan covers the steps.
+
+## Decision: wrapper type
+
+**Recommended: Capacitor wrapper with the web files bundled inside the app.**
+
+- The app works offline from the first launch, even before any network request.
+  Store reviewers often test with no network. A Trusted Web Activity (TWA) shows
+  a blank page until the site has loaded and cached itself once.
+- No Digital Asset Links file is needed.
+- The PDF (`book-of-mormon.pdf`, 9 MB) ships inside the app, so "Open original
+  PDF" works offline.
+
+**Alternative: TWA with Bubblewrap.** Smaller download and the site updates
+without a new store release. It needs the site online, `/.well-known/assetlinks.json`
+with the Play signing key's SHA-256, and a `.nojekyll` file at the repo root so
+GitHub Pages serves the `.well-known` folder. Pick this only if auto-updates
+matter more than first-launch offline use.
+
+The steps below use Capacitor.
+
+## Phase 0: Accounts and basics
+
+- [ ] Play Console account (one-time $25 fee).
+- [ ] Privacy policy URL (live after push):
+      `https://brogers36.github.io/Book-of-Mormon-DeepDive/privacy.html`
+- [ ] New personal developer accounts must run a closed test with 12 testers
+      for 14 days before production access. Recruit the testers now.
+- [ ] Pick an app ID, for example `com.brogers36.deepdive`. Keep it forever.
+- [ ] Choose the target Android API level that Google requires for new apps in
+      the year of the release (Play Console shows the current minimum).
+
+## Phase 1: Store listing items (can be done before the build)
+
+- [ ] App name: `Book of Mormon DeepDive` (60 characters max).
+- [ ] Short description (80 characters max), for example:
+      `Book of Mormon study with topics, search, journal and source notes.`
+- [ ] Full description: say it is an independent study tool, not an official
+      Church app. Say journal and study paths stay on the device. Say search
+      works offline.
+- [ ] App icon: use `icon-512.png` (512x512) as the store icon.
+- [ ] Feature graphic: 1024x1280, made from the existing icon and colours.
+- [ ] Phone screenshots: at least 2. Use the home screen, search with the
+      context note, a study path, and the journal. Take English and Spanish
+      shots.
+- [ ] Category: Education or Books & Reference.
+- [ ] Statements: no ads, no in-app purchases, no data collection.
+
+## Phase 2: Android build (Capacitor)
+
+Do the build on your computer (Android Studio is needed). Keep the keystore out
+of the repo.
+
+1. Install Node 22 and Android Studio.
+2. Make a build folder outside the repo (for example `../deepdive-mobile`) and
+   add Capacitor there:
+   ```
+   npm init -y
+   npm install @capacitor/core @capacitor/cli @capacitor/android
+   npx cap init "Book of Mormon DeepDive" com.brogers36.deepdive --web-dir=www
+   ```
+3. Copy only the web app into `www/`: every file in the `CORE` list in `sw.js`
+   plus `book-of-mormon.pdf`. Do not copy `tests/`, `tools/`, `shots/`, `*.md`,
+   `.git/`. A short copy script keeps this one step.
+4. Edit `capacitor.config.json`: set `android.allowMixedContent` to false.
+   Bump `versionCode` for every upload and `versionName` for each release
+   (for example `1.0.0`).
+5. Add the Android platform and open it:
+   ```
+   npx cap add android
+   npx cap open android
+   ```
+6. Set the app label, theme colours (`#14233d`), and the adaptive icon from
+   `icon-512.png`.
+7. Set `minSdkVersion` to 23 or what Capacitor needs, and `targetSdkVersion` to
+   the current Play requirement.
+8. Check on a device with airplane mode on: home, search, context notes, study
+   path, journal, and "Open original PDF" must all work.
+9. Make an upload keystore and keep it safe (two backups, never in git):
+   ```
+   keytool -genkey -v -keystore deepdive-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+10. Build the release bundle:
+    ```
+    cd android && ./gradlew bundleRelease
+    ```
+    The file is `android/app/build/outputs/bundle/release/app-release.aab`.
+
+## Phase 3: Play Console setup
+
+- [ ] Create the app, enroll in Play App Signing (keep the upload key).
+- [ ] Upload the `.aab` to Internal testing first.
+- [ ] App content forms:
+  - Data safety: no data collected, no data shared. Data stored only on the
+    device. No ads, no analytics.
+  - Ads: no ads.
+  - Content rating: complete the questionnaire (no user content, no violence).
+  - Target audience: not designed for children.
+  - Government app: no. News app: no.
+  - Financial features: no.
+  - Privacy policy: paste the URL above.
+- [ ] Store listing from Phase 1.
+- [ ] Closed testing track: add 12 testers, run it for 14 days.
+
+## Phase 4: Release and upkeep
+
+- [ ] Apply for production after the closed test.
+- [ ] Keep the Play update in step with site changes. Every wrapped release
+      needs a new `versionCode` and the updated web files.
+- [ ] In the store description and the app, keep "Not an official Church app".
+      Keep the store screenshots free of Church logos.
+- [ ] When you add a new web file, add it to `CORE` in `sw.js` and to the
+      `www/` copy script. Run `node --test tests/*.test.mjs` before each build.
+
+## Known risks
+
+- The app name and topic text quote the Book of Mormon and Church leaders.
+  Quotes stay short and link to official pages. Answer any Play review question
+  with the "not an official Church app" note and the source links.
+- `book-of-mormon.pdf` adds about 9 MB to the app download. That is acceptable
+  for a study app, but note it in the listing.
+- The Play Console test-rules and target API level change over time. Follow the
+  values Play Console shows when you submit.

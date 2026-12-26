@@ -64,7 +64,15 @@ test('the cleanup stays done', () => {
   assert.match(html, /<link rel="icon"[^>]+href="\.\/icon\.svg/);
 });
 
-test('the PDF linked from search results is present', () => {
+test('the PDF linked from search results is present and cached for offline use', () => {
   assert.ok(html.includes('book-of-mormon.pdf#page='));
   assert.ok(existsSync(join(root, 'book-of-mormon.pdf')));
+  assert.match(sw, /'\.\/book-of-mormon\.pdf'/, 'sw.js must cache book-of-mormon.pdf for offline use');
+  assert.match(sw, /r\.status === 200/, 'sw.js must not cache partial (206) PDF answers');
+});
+
+test('the site links a privacy policy page and caches it offline', () => {
+  assert.ok(existsSync(join(root, 'privacy.html')));
+  assert.match(html, /<a href="\.\/privacy\.html">Privacy<\/a>/);
+  assert.ok(coreList().includes('./privacy.html'), 'privacy.html must be in CORE');
 });

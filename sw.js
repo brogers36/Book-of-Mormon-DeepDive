@@ -1,8 +1,9 @@
 /* DeepDive offline cache: pre-cache the app shell so the first load can work offline. */
-const CACHE = 'deepdive-v38';
+const CACHE = 'deepdive-v39';
 const CORE = [
   './',
   './index.html',
+  './privacy.html',
   './app-v19.css',
   './app-v19.js',
   './layout-v24.css',
@@ -20,8 +21,16 @@ const CORE = [
   './icon-192.png',
   './icon-512.png'
 ];
+/* The 9 MB PDF is cached after the app shell. If its download fails (for
+   example on a weak connection), the app still installs, and the next online
+   visit tries again. */
+const EXTRA = ['./book-of-mormon.pdf'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)));
+  e.waitUntil(
+    caches.open(CACHE).then(c =>
+      c.addAll(CORE).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {}))))
+    )
+  );
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
@@ -35,7 +44,9 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
       .then(r => {
-        if (r.ok) {
+        /* Cache only full (200) answers. A partial (206) reply to a PDF range
+           request must not replace the full cached PDF. */
+        if (r.ok && r.status === 200) {
           const copy = r.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy));
         }

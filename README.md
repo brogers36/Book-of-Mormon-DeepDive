@@ -20,3 +20,11 @@ The script exits with code 1 when a quote, its link, or a Spanish link fails. A 
 `tests/cache-version.test.mjs` fails when a web asset changes without a new cache name in `sw.js` or a new `?v=` number in `index.html`. Bump one of them before you commit.
 
 The script exits with code 1 when an English quote or its link fails. Lines that start with `ES?` list Spanish quotes that differ from the official Spanish page.
+
+## Privacy and offline use
+
+`privacy.html` is the privacy policy (English and Spanish). The footer of the app links to it. The privacy policy URL for the store is `https://brogers36.github.io/Book-of-Mormon-DeepDive/privacy.html`.
+
+The service worker caches the app shell (`CORE`) at install, then `book-of-mormon.pdf` (`EXTRA`). If the PDF download fails, the app still installs and tries again on the next online visit. Only full (200) responses are cached, so a partial PDF answer cannot replace the cached PDF.
+
+See `PLAY.md` for the plan to wrap the app for Google Play.
