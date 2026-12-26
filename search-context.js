@@ -15,17 +15,20 @@
   var PANEL_INTRO = 'Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. These passages and statements from modern Church leaders say something different.';
   var PANEL_FOOT = 'Each source is linked so you can read the full statement or passage.';
   var CLAIM_PREFIX = 'Common political claim: ';
+  var REPLY_PREFIX = 'In short: ';
 
   var TOPICS = [
     {
       id: 'parties',
       label: 'Faithful voters and party loyalty',
       claim: 'God backs one political party, and faithful Christians should vote a straight ticket for it.',
+      reply: 'Church leaders say no party is God\'s party, and members may belong to any party.',
       triggers: ['republican', 'republicans', 'democrat', 'democrats', 'gop', 'political party', 'political parties', 'partisan', 'straight ticket', 'vote', 'votes', 'voting', 'voted', 'election', 'elections', 'candidate', 'candidates', 'one party', 'conservative', 'conservatives', 'conservatism', 'right wing', 'tea party', 'maga', 'make america great again', 'trump', 'trumpism', 'libertarian', 'libertarians', 'libertarianism', 'paleoconservative', 'paleoconservatives', 'alt right', "god's party", "god's candidate", 'chosen candidate', 'vote the bible', 'voting the bible', 'single issue voter', 'single issue voters', 'conservative christian', 'conservative christians'],
       intro: 'Scripture warns against mixing religious influence with partisan power, and Church leaders say no party is God\'s party. A verse that seems to bless one party or candidate must be read in that light.',
       es: {
         label: 'Votantes fieles y lealtad al partido',
         claim: 'Dios respalda a un solo partido político, y los cristianos fieles deben votar por lista completa para ese partido.',
+        reply: 'Los líderes de la Iglesia dicen que ningún partido es el de Dios y que los miembros pueden pertenecer a cualquier partido.',
         intro: 'Las Escrituras advierten contra mezclar la influencia religiosa con el poder partidista, y los líderes de la Iglesia dicen que ningún partido es el partido de Dios. Un versículo que parece bendecir a un partido o candidato debe leerse a la luz de esta advertencia.'
       },
       points: [
@@ -80,11 +83,13 @@
       id: 'nationalism',
       label: 'Christian nationalism and ‘America First’',
       claim: 'America is a Christian nation chosen by God, and its laws should favor Christians and “real Americans.”',
+      reply: 'God belongs to all people, and the Constitution protects every faith, not one culture.',
       triggers: ['christian nation', 'christian nationalism', 'christian nationalist', 'christian nationalists', 'religious nationalism', 'one nation under god', 'chosen nation', 'chosen country', 'america chosen', 'american exceptionalism', 'exceptionalism', 'manifest destiny', 'god bless america', 'city on a hill', 'founding fathers', 'the founders', 'american covenant', 'national covenant', 'white christian', 'white christians', 'america first', 'christian right', 'religious right', 'moral majority', 'christian coalition', 'dominionism', 'dominion theology', 'theonomy', 'seven mountains', 'seven mountain mandate', 'project 2025', 'judeo christian', "god's country", 'reclaim america', 'take back our country', 'take our country back', 'drain the swamp', 'national sovereignty', 'nativism', 'nativist', 'nativists'],
       intro: 'The Book of Mormon calls all people to God, not one nation or flag. Church leaders say loyalty to the Constitution and to Christ does not belong to a party or a culture.',
       es: {
         label: 'Nacionalismo cristiano y «Estados Unidos primero»',
         claim: 'Estados Unidos es una nación cristiana elegida por Dios, y sus leyes deben favorecer a los cristianos y a los «verdaderos estadounidenses».',
+        reply: 'Dios pertenece a todos los pueblos, y la Constitución protege toda fe, no una sola cultura.',
         intro: 'El Libro de Mormón llama a todas las personas a acercarse a Dios, no a una nación ni a una bandera. Los líderes de la Iglesia dicen que la lealtad a la Constitución y a Cristo no pertenece a un partido ni a una cultura.'
       },
       points: [
@@ -148,11 +153,13 @@
       id: 'immigration',
       label: 'The stranger and the border',
       claim: 'Immigrants and refugees are invaders, and tough borders are a Christian duty.',
+      reply: 'Scripture tells God\'s people to love the stranger and help those in need, whatever their legal status.',
       triggers: ['immigrant', 'immigrants', 'immigration', 'illegal immigrant', 'illegal immigrants', 'illegal alien', 'illegal aliens', 'illegals', 'border', 'borders', 'border wall', 'border security', 'border patrol', 'border crisis', 'build the wall', 'refugee', 'refugees', 'asylum', 'stranger', 'strangers', 'foreigner', 'foreigners', 'migrant', 'migrants', 'migrant caravan', 'caravan', 'caravans', 'deport', 'deportation', 'deportations', 'mass deportation', 'deportation force', 'deport them', 'dreamer', 'dreamers', 'daca', 'invasion', 'invaders', 'invading', 'illegal invasion', 'anchor baby', 'anchor babies', 'birthright citizenship', 'sanctuary city', 'sanctuary cities', 'catch and release', 'ice raids', 'ice raid', 'remain in mexico', 'title 42', 'legal immigration', 'illegal crossing', 'zero tolerance', 'family separation'],
       intro: 'Scripture repeatedly tells God\'s people to care for the stranger and to remember that they were once strangers. Church leaders call members to help those in need regardless of legal status and to keep families together.',
       es: {
         label: 'El extranjero y la frontera',
         claim: 'Los inmigrantes y refugiados son invasores, y defender las fronteras con dureza es un deber cristiano.',
+        reply: 'Las Escrituras dicen al pueblo de Dios que ame al extranjero y ayude a los necesitados, sea cual sea su situación migratoria.',
         intro: 'Las Escrituras repiten que el pueblo de Dios debe cuidar al extranjero y recordar que alguna vez fue extranjero. Los líderes de la Iglesia llaman a los miembros a ayudar a los necesitados sin importar su situación migratoria y a mantener unidas a las familias.'
       },
       points: [
@@ -207,11 +214,13 @@
       id: 'poverty',
       label: 'Wealth, poverty, and the ‘lazy poor’',
       claim: 'The poor are poor because they are lazy, and God rewards the hardworking with wealth.',
+      reply: 'The Book of Mormon says the poor are not to blame, and wealth is a test, not a reward.',
       triggers: ['poor', 'the poor', 'poverty', 'poor are', 'welfare', 'lazy', 'lazy poor', 'prosperity', 'prosperity gospel', 'word of faith', 'seed faith', 'name it and claim it', 'abundance gospel', 'wealth gospel', 'get rich quick', 'rich', 'the rich', 'rich people', 'wealth', 'wealthy', 'beggar', 'beggars', 'entitlement', 'entitlements', 'takers', 'bootstraps', 'pull yourself up', 'self reliance', 'individual responsibility', 'personal responsibility', 'working poor', 'poverty line', 'welfare queen', 'welfare queens', 'food stamps', 'homeless', 'homelessness', 'panhandler', 'panhandlers'],
       intro: 'The Book of Mormon rejects the excuse that the poor deserve their suffering. It teaches that wealth is a test and that we are all beggars before God.',
       es: {
         label: 'Riqueza, pobreza y los «pobres perezosos»',
         claim: 'Los pobres son pobres porque son perezosos, y Dios recompensa con riqueza a los que trabajan duro.',
+        reply: 'El Libro de Mormón dice que los pobres no tienen la culpa, y que la riqueza es una prueba, no un premio.',
         intro: 'El Libro de Mormón rechaza la excusa de que los pobres merecen su sufrimiento. Enseña que la riqueza es una prueba y que todos somos mendigos ante Dios.'
       },
       points: [
@@ -257,11 +266,13 @@
       id: 'race',
       label: 'Race, skin, and the mark of Cain',
       claim: 'God marked some races as cursed or inferior, and nations must stay racially pure.',
+      reply: 'The Church rejects the old curse theories and says all races are equal before God.',
       triggers: ['skin of blackness', 'white and delightsome', 'black skin', 'dark skin', 'curse of ham', 'seed of cain', 'mark of cain', 'cursed skin', 'interracial', 'mixed race', 'race', 'races', 'racism', 'racist', 'black people', 'african', 'africans', 'lamanite curse', 'white nationalism', 'white nationalist', 'white nationalists', 'white supremacy', 'white supremacist', 'white supremacists', 'white power', 'ethnostate', 'white ethnostate', 'great replacement', 'replacement theory', 'white genocide', 'race war', 'racial holy war', 'rahowa', '14 words', 'scientific racism', 'race science', 'race realism', 'racial realism', 'eugenics', 'lost cause', 'confederate', 'confederacy', 'confederate flag', 'confederate monument', 'heritage not hate', 'dixie', 'jim crow', 'segregation', 'segregationist', 'segregationists', 'apartheid', 'separate but equal', 'miscegenation', 'critical race theory', 'crt', 'dei', 'diversity equity and inclusion', 'anti racism', 'equity'],
       intro: 'The Church has disavowed past theories that skin color was a sign of God\'s disfavor. Church leaders today say all people are alike unto God and condemn racism in any form.',
       es: {
         label: 'Raza, piel y la marca de Caín',
         claim: 'Dios marcó a algunas razas como malditas o inferiores, y las naciones deben mantenerse racialmente puras.',
+        reply: 'La Iglesia rechaza las antiguas teorías de la maldición y dice que todas las razas son iguales ante Dios.',
         intro: 'La Iglesia ha desconocido teorías pasadas que presentaban el color de la piel como señal del disgusto de Dios. Los líderes de la Iglesia hoy dicen que todos somos iguales ante Dios y condenan el racismo en todas sus formas.'
       },
       points: [
@@ -316,11 +327,13 @@
       id: 'war',
       label: 'Captain Moroni, self-defense, and peace',
       claim: 'God backs the sword, and a strong nation should win wars and prepare for more.',
+      reply: 'Captain Moroni fought only to defend his people, and the Lord commands His people to renounce war.',
       triggers: ['captain moroni', 'war', 'wars', 'warfare', 'warlord', 'warlords', 'violence', 'violent', 'sword', 'swords'],
       intro: 'Captain Moroni is a model of defense, not of aggression. The Book of Mormon says he did not delight in bloodshed, and the Lord commands His people to renounce war and proclaim peace.',
       es: {
         label: 'El capitán Moroni, la defensa propia y la paz',
         claim: 'Dios respalda la espada, y una nación fuerte debe ganar guerras y prepararse para más.',
+        reply: 'El capitán Moroni peleó solo para defender a su pueblo, y el Señor manda a su pueblo renunciar a la guerra.',
         intro: 'El capitán Moroni es un modelo de defensa, no de agresión. El Libro de Mormón dice que no se deleitaba en derramar sangre, y el Señor manda a su pueblo renunciar a la guerra y proclamar la paz.'
       },
       points: [
@@ -366,11 +379,13 @@
       id: 'conspiracy',
       label: 'Secret combinations and political accusations',
       claim: 'A secret cabal of elites is destroying the nation, and Christians must expose it.',
+      reply: 'The Book of Mormon condemns secret crime, not public institutions, and Church leaders warn against contention.',
       triggers: ['secret combination', 'secret combinations', 'gadianton', 'gadiantons', 'gadianton robbers', 'deep state', 'new world order', 'conspiracy', 'conspiracies', 'conspiracy theory', 'conspiracy theories', 'illuminati', 'globalist', 'globalists', 'cabal', 'shadow government', 'puppet master', 'puppet masters', 'qanon', 'q anon', 'great reset', 'false flag', 'crisis actor', 'plandemic', 'scamdemic', 'vaccine mandate', 'vaccine mandates', 'mask mandate', 'mask mandates', 'lockdowns', 'lockdown', 'forced vaccine', 'medical freedom', 'health freedom', 'event 201', 'cultural marxism', 'cultural marxist', 'cultural marxists', 'pizzagate', 'adrenochrome', 'pedophile ring', 'global elites', 'ruling class', 'agenda 21', 'agenda 2030', 'depopulation', 'population control', 'chemtrail', 'chemtrails'],
       intro: 'The Book of Mormon describes secret combinations as oath-bound criminal groups that use murder and plunder to gain power. Church leaders point to gangs, drug cartels, and organized crime, and warn against contention.',
       es: {
         label: 'Combinaciones secretas y acusaciones políticas',
         claim: 'Una cábala secreta de élites está destruyendo la nación, y los cristianos deben denunciarla.',
+        reply: 'El Libro de Mormón condena el crimen secreto, no las instituciones públicas, y los líderes de la Iglesia advierten contra la contención.',
         intro: 'El Libro de Mormón describe las combinaciones secretas como grupos criminales unidos por juramentos que usan el asesinato y el saqueo para obtener poder. Los líderes de la Iglesia señalan a las pandillas, los cárteles de la droga y el crimen organizado, y advierten contra la contención.'
       },
       points: [
@@ -416,11 +431,13 @@
       id: 'abortion',
       label: 'Abortion, life, and political platforms',
       claim: 'A faithful Christian must vote for the party that promises to ban abortion, with no exceptions.',
+      reply: 'The Church calls unborn life a moral law, not a party issue, and it endorses no party or candidate.',
       triggers: ['abortion', 'abortions', 'aborted', 'abort', 'unborn', 'pro life', 'pro choice', 'prolife', 'prochoice', 'planned parenthood', 'roe v wade', 'roe wade', 'roe', 'abortion ban', 'abortion bans', 'heartbeat bill', 'heartbeat law', 'fetal personhood', 'personhood', 'anti abortion', 'dobbs', 'overturn roe'],
       intro: 'Church teaching opposes elective abortion and also names limited exceptions. Church leaders say protecting unborn life is a moral law, not a political position, and the Church does not endorse candidates or parties.',
       es: {
         label: 'El aborto, la vida y las plataformas políticas',
         claim: 'Un cristiano fiel debe votar por el partido que promete prohibir el aborto, sin excepciones.',
+        reply: 'La Iglesia llama a la vida por nacer una ley moral, no un tema de partido, y no respalda a ningún partido ni candidato.',
         intro: 'La doctrina de la Iglesia se opone al aborto electivo y también menciona excepciones limitadas. Los líderes de la Iglesia dicen que proteger la vida por nacer es una ley moral, no una postura política, y la Iglesia no respalda a candidatos ni partidos.'
       },
       points: [
@@ -466,11 +483,13 @@
       id: 'gender',
       label: 'Wives, husbands, and equal partners',
       claim: 'A wife must submit to her husband, and a Christian nation should keep women in the home.',
+      reply: 'The Family Proclamation calls husbands and wives equal partners, not master and servant.',
       triggers: ['wives submit', 'women submit', 'submit to your husband', 'submission', 'submissive', 'helpmeet', 'help meet', 'women should', 'womens role', 'women s role', 'womans role', 'woman s role', 'gender roles', 'feminism', 'feminist', 'feminists', 'patriarchy', 'patriarchal', 'headship', 'tradwife', 'biblical womanhood', 'wives obey', 'obey your husband', 'women belong', 'women belong in the home', 'stay at home mom', 'stay at home wife', 'quiverfull', 'male headship', 'complementarianism', 'submissive wife', 'submissive wives'],
       intro: 'The Family Proclamation, issued by the First Presidency and the Twelve, calls husbands and wives ‘equal partners.’ Scripture says men and women are alike unto God.',
       es: {
         label: 'Esposas, esposos y socios iguales',
         claim: 'Una esposa debe someterse a su esposo, y una nación cristiana debe mantener a las mujeres en el hogar.',
+        reply: 'La Proclamación sobre la familia llama a esposos y esposas socios iguales, no amo y sirviente.',
         intro: 'La Proclamación sobre la familia, emitida por la Primera Presidencia y los Doce, llama a esposos y esposas «socios iguales». Las Escrituras dicen que hombres y mujeres son iguales ante Dios.'
       },
       points: [
@@ -516,11 +535,13 @@
       id: 'elections',
       label: 'Stolen elections and political violence',
       claim: 'The last election was stolen, and faithful citizens should fight to take their country back.',
+      reply: 'Church leaders condemn political violence and teach members to accept election results and obey the law.',
       triggers: ['stolen election', 'stolen elections', 'election was stolen', 'election stolen', 'elections stolen', 'voter fraud', 'voting fraud', 'ballot fraud', 'election fraud', 'rigged election', 'rigged elections', 'stop the steal', 'steal the election', 'election denier', 'election deniers', 'election denial', 'january 6', 'jan 6', 'j6', 'january 6th', 'jan 6th', 'capitol riot', 'capitol attack', 'insurrection', 'insurrections', 'civil war', 'civil wars', 'second civil war', 'take back our country', 'take our country back', 'take the country back', 'oath keepers', 'proud boys', 'boogaloo', 'political violence', 'constitutional sheriffs', 'county supremacy', 'nullification', 'states rights', 'secession', 'secede'],
       intro: 'Church leaders condemn political violence and teach members to honor democratic processes, accept election results, and obey the law. No political cause justifies breaking it.',
       es: {
         label: 'Elecciones robadas y violencia política',
         claim: 'Las últimas elecciones fueron robadas, y los ciudadanos fieles deben luchar para recuperar su país.',
+        reply: 'Los líderes de la Iglesia condenan la violencia política y enseñan a los miembros a aceptar los resultados electorales y obedecer la ley.',
         intro: 'Los líderes de la Iglesia condenan la violencia política y enseñan a los miembros a honrar los procesos democráticos, aceptar los resultados de las elecciones y obedecer la ley. Ninguna causa política justifica quebrantarla.'
       },
       points: [
@@ -566,11 +587,13 @@
       id: 'guns',
       label: 'Guns, militia, and the Second Amendment',
       claim: 'God commands Christians to keep guns and form militias to defend liberty against the government.',
+      reply: 'Scripture allows defense of home and family, but it calls members to be peacemakers, not to fight.',
       triggers: ['second amendment', '2nd amendment', '2a', 'shall not be infringed', 'gun', 'guns', 'gun rights', 'firearm', 'firearms', 'handgun', 'handguns', 'rifle', 'rifles', 'shotgun', 'shotguns', 'ar 15', 'ar15', 'assault rifle', 'assault rifles', 'assault weapon', 'assault weapons', 'ammo', 'ammunition', 'concealed carry', 'open carry', 'stand your ground', 'castle doctrine', 'militia', 'militias', 'well regulated militia', 'minuteman', 'minutemen', 'molon labe', 'come and take it', "don't tread on me", 'dont tread on me', 'nra', 'gun lobby', 'self defense', 'armed protest', 'armed protests'],
       intro: 'Scripture allows defense of home and family, but it never blesses armed aggression or political violence. Church leaders call members to be peacemakers and to renounce contention.',
       es: {
         label: 'Armas, milicias y la Segunda Enmienda',
         claim: 'Dios manda a los cristianos tener armas y formar milicias para defender la libertad frente al gobierno.',
+        reply: 'Las Escrituras permiten defender el hogar y la familia, pero llaman a los miembros a ser pacificadores, no a luchar.',
         intro: 'Las Escrituras permiten defender el hogar y la familia, pero nunca bendicen la agresión armada ni la violencia política. Los líderes de la Iglesia llaman a los miembros a ser pacificadores y a renunciar a la contención.'
       },
       points: [
@@ -616,11 +639,13 @@
       id: 'economy',
       label: 'Taxes, markets, and ‘government handouts’',
       claim: 'Taxes are theft, government is the problem, and the free market should rule without restraint.',
+      reply: 'Scripture says government exists for the good of the people, and the Lord commands care for the poor.',
       triggers: ['tax', 'taxes', 'taxation', 'taxation is theft', 'tax cuts', 'tax cut', 'taxpayer', 'taxpayers', 'estate tax', 'inheritance tax', 'wealth tax', 'wealth taxes', 'redistribution', 'free market', 'free markets', 'capitalism', 'capitalist', 'capitalists', 'laissez faire', 'trickle down', 'reaganomics', 'reagan', 'supply side', 'deregulation', 'small government', 'big government', 'government is the problem', 'limited government', 'welfare state', 'social safety net', 'handouts', 'handout', 'government handouts', 'subsidies', 'subsidy', 'bailout', 'bailouts', 'corporate welfare', 'crony capitalism', 'oligarch', 'oligarchs', 'monopoly', 'monopolies', 'minimum wage', 'living wage', 'union', 'unions', 'labor union', 'labor unions', 'collective bargaining', 'right to work', 'workers rights', 'worker rights', 'labor rights', 'sweatshop', 'sweatshops', 'child labor', 'wage theft', 'universal basic income', 'ubi', 'social security', 'medicare', 'medicaid', 'socialism', 'socialist', 'socialists', 'communism', 'communist', 'communists', 'makers and takers', 'moochers', 'looters', 'class warfare', 'class war', 'wealth gap', 'income inequality', 'inequality', 'greed is good'],
       intro: 'Scripture says government exists for the good of the people and that the Lord commands care for the poor. Church leaders praise cooperation between the Church, other groups, and governments to serve those in need.',
       es: {
         label: 'Impuestos, mercados y las «ayudas del gobierno»',
         claim: 'Los impuestos son un robo, el gobierno es el problema y el libre mercado debe reinar sin límites.',
+        reply: 'Las Escrituras dicen que el gobierno existe para el bien del pueblo, y el Señor manda cuidar a los pobres.',
         intro: 'Las Escrituras dicen que el gobierno existe para el bien del pueblo y que el Señor manda cuidar a los pobres. Los líderes de la Iglesia elogian la cooperación entre la Iglesia, otros grupos y los gobiernos para servir a los necesitados.'
       },
       points: [
@@ -666,11 +691,13 @@
       id: 'neighbors',
       label: 'Gay, transgender, and ‘culture war’ neighbors',
       claim: 'Scripture commands Christians to oppose gay and transgender people and to make hostility toward them a test of faith.',
+      reply: 'Church leaders call members to treat every person with respect, dignity, and love.',
       triggers: ['gay', 'gays', 'homosexual', 'homosexuals', 'homosexuality', 'lesbian', 'lesbians', 'transgender', 'transgendered', 'trans', 'transgenderism', 'queer', 'lgbt', 'lgbtq', 'lgbtqia', 'lgbtq+', 'same sex', 'same sex marriage', 'gay marriage', 'gay marriages', 'sodom', 'sodomite', 'sodomites', 'sodomy', 'groomer', 'groomers', 'woke', 'wokeism', 'woke mind', 'woke agenda', 'woke ideology', 'trans agenda', 'transgender agenda', 'gay agenda', 'gender ideology', 'gender affirming', 'gender affirming care', 'drag queen', 'drag queens', 'family values', 'christian values', 'traditional marriage', 'traditional family', 'biblical marriage', 'one man one woman', 'culture war', 'culture wars', 'cancel culture', 'parents rights', 'parental rights', 'indoctrination', 'school board', 'school boards', 'sex education', 'gender theory', 'gay lifestyle', 'homosexual lifestyle'],
       intro: 'Church teaching on marriage has not changed, but Church leaders also condemn contempt and harsh attacks. They call members to treat every person with respect, dignity, and love.',
       es: {
         label: 'Vecinos gay, transgénero y la «guerra cultural»',
         claim: 'Las Escrituras mandan a los cristianos oponerse a las personas homosexuales y transgénero y convertir la hostilidad hacia ellas en una prueba de fe.',
+        reply: 'Los líderes de la Iglesia llaman a los miembros a tratar a cada persona con respeto, dignidad y amor.',
         intro: 'La doctrina de la Iglesia sobre el matrimonio no ha cambiado, pero los líderes de la Iglesia también condenan el desprecio y los ataques duros. Llaman a los miembros a tratar a cada persona con respeto, dignidad y amor.'
       },
       points: [
@@ -725,11 +752,13 @@
       id: 'creation',
       label: 'Climate, pollution, and ‘drill, baby, drill’',
       claim: 'God gave the earth for people to use, so environmental limits are a liberal myth.',
+      reply: 'Scripture says the earth is the Lord\'s, and Church leaders call care for it a sacred duty.',
       triggers: ['climate', 'climate change', 'global warming', 'climate hoax', 'climate crisis', 'environment', 'environmental', 'environmentalism', 'environmentalist', 'environmentalists', 'drill baby drill', 'drill', 'drilling', 'oil', 'fossil fuel', 'fossil fuels', 'pipeline', 'pipelines', 'public lands', 'public land', 'conservation', 'pollution', 'pollute', 'creation care', 'stewardship', 'dominion', 'subdue the earth', 'paris agreement', 'green new deal', 'esg', 'windmill', 'windmills', 'wind power', 'solar power', 'electric vehicle', 'electric vehicles', 'carbon', 'carbon tax', 'emissions', 'epa', 'clean air', 'clean water', 'recycling', 'recycle', 'endangered species', 'wilderness', 'national parks', 'extraction', 'fracking', 'coal', 'keystone', 'keystone xl', 'anwr', 'arctic drilling', 'offshore drilling', 'mining', 'deforestation', 'rainforest', 'rainforests', 'biodiversity', 'sustainability', 'sustainable', 'green energy', 'renewable', 'renewables'],
       intro: 'Scripture says the earth belongs to the Lord and that people must care for it. Church leaders call care for the earth a sacred responsibility, and the Lord commands people to use its resources with judgment, not to excess.',
       es: {
         label: 'El clima, la contaminación y el «drill, baby, drill»',
         claim: 'Dios dio la tierra para que las personas la usen, así que los límites ambientales son un mito de la izquierda.',
+        reply: 'Las Escrituras dicen que la tierra es del Señor, y los líderes de la Iglesia llaman a cuidarla un deber sagrado.',
         intro: 'Las Escrituras dicen que la tierra pertenece al Señor y que las personas deben cuidarla. Los líderes de la Iglesia llaman al cuidado de la tierra una responsabilidad sagrada, y el Señor manda usar sus recursos con juicio, no con exceso.'
       },
       points: [
@@ -775,11 +804,13 @@
       id: 'militarism',
       label: 'Foreign wars and ‘peace through strength’',
       claim: 'A strong nation should spend what it takes to dominate its enemies, and God helps the strongest army.',
+      reply: 'Jesus told His followers to love their enemies, and Church leaders plead for peaceful solutions.',
       triggers: ['imperialism', 'imperialist', 'imperialists', 'empire', 'empires', 'militarism', 'militarist', 'militarists', 'militaristic', 'peace through strength', 'war hawks', 'war hawk', 'neoconservative', 'neoconservatives', 'neocon', 'neocons', 'neoconservatism', 'bush doctrine', 'regime change', 'nation building', 'military spending', 'defense spending', 'defense budget', 'military budget', 'war budget', 'pentagon', 'war machine', 'military industrial complex', 'military-industrial complex', 'project for the new american century', 'pnac', 'axis of evil', 'war on terror', 'global war on terror', 'forever wars', 'endless wars', 'airstrike', 'airstrikes', 'drone strike', 'drone strikes', 'nato', 'preemptive war', 'preemptive strike', 'shock and awe', 'bombing', 'bomb', 'bombs', 'invade', 'occupation', 'occupying', 'troops', 'troop surge', 'draft', 'conscription', 'nuclear weapons', 'nuclear', 'warheads', 'missile', 'missiles', 'arms race', 'deterrence', 'first strike', 'isolationism', 'isolationist', 'isolationists'],
       intro: 'Jesus told His followers to love their enemies, and the Lord commands His people to renounce war and proclaim peace. Church leaders plead with nations to seek peaceful solutions.',
       es: {
         label: 'Guerras lejanas y la «paz mediante la fuerza»',
         claim: 'Una nación fuerte debe gastar lo necesario para dominar a sus enemigos, y Dios ayuda al ejército más poderoso.',
+        reply: 'Jesús dijo a sus seguidores que amaran a sus enemigos, y los líderes de la Iglesia suplican soluciones pacíficas.',
         intro: 'Jesús dijo a sus seguidores que amaran a sus enemigos, y el Señor manda a su pueblo renunciar a la guerra y proclamar la paz. Los líderes de la Iglesia suplican a las naciones que busquen soluciones pacíficas.'
       },
       points: [
@@ -830,6 +861,7 @@
     'Read source': 'Leer la fuente'
   };
   var CLAIM_PREFIX_ES = 'Afirmación política común: ';
+  var REPLY_PREFIX_ES = 'En resumen: ';
 
   function normalize(s) {
     return String(s == null ? '' : s).toLowerCase()
@@ -890,6 +922,7 @@
     hits.forEach(function (t) {
       out += '<div class="context-topic"><h3>' + esc(t.label) + '</h3>' +
         '<p class="context-claim">' + esc(CLAIM_PREFIX + t.claim) + '</p>' +
+        '<p class="context-reply">' + esc(REPLY_PREFIX + t.reply) + '</p>' +
         '<p class="context-topic-intro">' + esc(t.intro) + '</p>';
       t.points.forEach(function (p) {
         out += '<div class="context-point"><p class="context-quote">\u201c' + esc(p.text) + '\u201d</p>' +
@@ -912,6 +945,7 @@
       m[t.label] = t.es.label;
       m[t.intro] = t.es.intro;
       m[CLAIM_PREFIX + t.claim] = CLAIM_PREFIX_ES + t.es.claim;
+      m[REPLY_PREFIX + t.reply] = REPLY_PREFIX_ES + t.es.reply;
       t.points.forEach(function (p) {
         m[p.source] = p.es.source;
         m[p.text] = p.es.text;

@@ -23,6 +23,9 @@ test('every context topic has sourced scripture and modern leader points', () =>
     assert.ok(t.id && t.label && t.intro, 'topic fields missing for ' + t.id);
     assert.ok(t.claim && t.es && t.es.claim, 'claim missing for ' + t.id);
     assert.ok(SC.spanish['Common political claim: ' + t.claim], 'missing Spanish claim for ' + t.id);
+    assert.ok(t.reply && t.es.reply, 'reply missing for ' + t.id);
+    assert.ok(t.reply.length <= 140 && !/\n/.test(t.reply), 'reply must be one short line for ' + t.id);
+    assert.ok(SC.spanish['In short: ' + t.reply], 'missing Spanish reply for ' + t.id);
     assert.ok(Array.isArray(t.triggers) && t.triggers.length > 0, 'triggers missing for ' + t.id);
     assert.ok(t.points.length >= 3, 'need at least 3 points for ' + t.id);
     for (const p of t.points) {
@@ -127,12 +130,15 @@ test('rendered notes link every source and use the current language', () => {
   assert.match(en, /Christian nationalism and ‘America First’/);
   assert.match(en, /class="context-claim"/);
   assert.match(en, /Common political claim: America is a Christian nation chosen by God/);
+  assert.match(en, /class="context-reply"/);
+  assert.match(en, /In short: God belongs to all people, and the Constitution protects every faith, not one culture\./);
   assert.match(en, /class="context-quote"/);
   assert.match(en, />Read source ↗<\/a>/);
   const es = SC.html('christian nation', 'spa');
   assert.match(es, /href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/dc-testament\/dc\/98\?lang=spa&amp;id=p5#p5"/);
   assert.match(es, /class="context-note"/);
   assert.equal(SC.spanish['Common political claim: America is a Christian nation chosen by God, and its laws should favor Christians and “real Americans.”'], 'Afirmación política común: Estados Unidos es una nación cristiana elegida por Dios, y sus leyes deben favorecer a los cristianos y a los «verdaderos estadounidenses».');
+  assert.equal(SC.spanish['In short: God belongs to all people, and the Constitution protects every faith, not one culture.'], 'En resumen: Dios pertenece a todos los pueblos, y la Constitución protege toda fe, no una sola cultura.');
   assert.ok(SC.spanish['President Dallin H. Oaks, April 2026 general conference']);
 });
 
@@ -165,6 +171,7 @@ test('the search page shows the context panel automatically and the offline cach
   assert.match(html, /context note below gives related scriptures and Church statements/);
   assert.match(html, /\.context-note\{/);
   assert.match(html, /\.context-claim\{/);
+  assert.match(html, /\.context-reply\{/);
   assert.ok(sw.includes("'./search-context.js'"), 'search-context.js must be in the service worker CORE list');
   assert.match(locale, /SearchContext\.spanish/);
 });
