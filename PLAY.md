@@ -62,9 +62,14 @@ of the repo.
    npm install @capacitor/core @capacitor/cli @capacitor/android
    npx cap init "Book of Mormon DeepDive" com.brogers36.deepdive --web-dir=www
    ```
-3. Copy only the web app into `www/`: every file in the `CORE` list in `sw.js`
-   plus `book-of-mormon.pdf`. Do not copy `tests/`, `tools/`, `shots/`, `*.md`,
-   `.git/`. A short copy script keeps this one step.
+3. From the repo folder, build `www/` with the copy script. It reads the `CORE`
+   and `EXTRA` lists in `sw.js` and copies those files only. It cleans the
+   output folder on each run:
+   ```
+   node tools/build-www.mjs ../deepdive-mobile/www
+   ```
+   With no argument it writes to `www/` inside the repo (listed in
+   `.gitignore`). Do not copy `tests/`, `tools/`, `shots/`, `*.md`, `.git/`.
 4. Edit `capacitor.config.json`: set `android.allowMixedContent` to false.
    Bump `versionCode` for every upload and `versionName` for each release
    (for example `1.0.0`).
@@ -112,8 +117,9 @@ of the repo.
       needs a new `versionCode` and the updated web files.
 - [ ] In the store description and the app, keep "Not an official Church app".
       Keep the store screenshots free of Church logos.
-- [ ] When you add a new web file, add it to `CORE` in `sw.js` and to the
-      `www/` copy script. Run `node --test tests/*.test.mjs` before each build.
+- [ ] When you add a new web file, add it to `CORE` in `sw.js`. The `www/`
+      copy script reads that list. Run `node --test tests/*.test.mjs` before
+      each build.
 
 ## Known risks
 

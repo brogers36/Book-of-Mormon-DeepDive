@@ -27,4 +27,6 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 The service worker caches the app shell (`CORE`) at install, then `book-of-mormon.pdf` (`EXTRA`). If the PDF download fails, the app still installs and tries again on the next online visit. Only full (200) responses are cached, so a partial PDF answer cannot replace the cached PDF.
 
+`node tools/build-www.mjs [outDir]` builds the `www/` folder for the Android wrapper. It copies each file in the `CORE` list of `sw.js` and the `EXTRA` list (`book-of-mormon.pdf`). The default `www/` folder is in `.gitignore`.
+
 See `PLAY.md` for the plan to wrap the app for Google Play.

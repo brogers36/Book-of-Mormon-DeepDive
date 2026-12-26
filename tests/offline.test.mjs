@@ -76,3 +76,25 @@ test('the site links a privacy policy page and caches it offline', () => {
   assert.match(html, /<a href="\.\/privacy\.html">Privacy<\/a>/);
   assert.ok(coreList().includes('./privacy.html'), 'privacy.html must be in CORE');
 });
+
+function spanishMap() {
+  const src = read('locale-es-complete.js');
+  const map = {};
+  const main = src.match(/^const D=(\{.*\});$/m);
+  assert.ok(main, 'locale-es-complete.js must define the D map');
+  Object.assign(map, JSON.parse(main[1]));
+  for (const m of src.matchAll(/Object\.assign\(D,(\{.*?\})\);/g)) Object.assign(map, JSON.parse(m[1]));
+  return map;
+}
+
+test('the footer says the app is not an official Church app in English and Spanish', () => {
+  const foot = html.match(/<footer>[\s\S]*<\/footer>/);
+  assert.ok(foot, 'index.html must have a footer');
+  assert.match(foot[0], /<span class="official-note">Not an official Church app<\/span>/, 'footer must show the official-app note');
+  const es = spanishMap();
+  assert.equal(es['Not an official Church app'], 'No es una aplicación oficial de la Iglesia');
+  assert.equal(
+    es['Independent personal study tool • Scripture links open ChurchofJesusChrist.org'],
+    'Herramienta independiente de estudio personal • Los enlaces abren ChurchofJesusChrist.org'
+  );
+});
