@@ -16,6 +16,7 @@
   var PANEL_FOOT = 'Each source is linked so you can read the full statement or passage.';
   var CLAIM_PREFIX = 'Common political claim: ';
   var REPLY_PREFIX = 'In short: ';
+  var CHAPTER_LABEL = 'Read the whole chapter';
 
   var TOPICS = [
     {
@@ -965,7 +966,8 @@
     'Scripture context check': 'Revisión del contexto en las Escrituras',
     'Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. Left-leaning movements do the same. These passages and statements from modern Church leaders say something different.': 'Los movimientos políticos —especialmente los de derecha y conservadores— suelen citar las Escrituras para defender su agenda. Los movimientos de izquierda hacen lo mismo. Estos pasajes y declaraciones de líderes modernos de la Iglesia dicen algo diferente.',
     'Each source is linked so you can read the full statement or passage.': 'Cada fuente está enlazada para que puedas leer el texto completo.',
-    'Read source': 'Leer la fuente'
+    'Read source': 'Leer la fuente',
+    'Read the whole chapter': 'Leer todo el capítulo'
   };
   var CLAIM_PREFIX_ES = 'Afirmación política común: ';
   var REPLY_PREFIX_ES = 'En resumen: ';
@@ -1040,6 +1042,14 @@
     return localUrl(p.url, lang);
   }
 
+  /* Verse links point to one verse (id=...). The chapter link drops the verse
+     anchor so the reader can see the whole chapter. Talks have no chapter. */
+  function chapterUrl(url, lang) {
+    if (!url || !/\/study\/scriptures\//.test(url) || !/[?&]id=/.test(url)) return '';
+    var u = url.replace(/[?&]id=[^#&]+/, '').replace(/#.*$/, '');
+    return localUrl(u, lang);
+  }
+
   /* Return the context panel HTML for a query, or an empty string. */
   function html(query, lang) {
     var hits = match(query);
@@ -1053,9 +1063,12 @@
         '<p class="context-reply">' + esc(REPLY_PREFIX + t.reply) + '</p>' +
         '<p class="context-topic-intro">' + esc(t.intro) + '</p>';
       t.points.forEach(function (p) {
+        var cu = chapterUrl(p.url, lang);
         out += '<div class="context-point"><p class="context-quote">\u201c' + esc(p.text) + '\u201d</p>' +
           '<div class="context-meta"><small class="context-source">' + esc(p.source) + '</small>' +
-          '<a href="' + esc(sourceUrl(p, lang)) + '"' + (p.esUrl ? ' data-keep-lang' : '') + ' target="_blank" rel="noopener">Read source \u2197</a></div></div>';
+          '<a href="' + esc(sourceUrl(p, lang)) + '"' + (p.esUrl ? ' data-keep-lang' : '') + ' target="_blank" rel="noopener">Read source \u2197</a>' +
+          (cu ? '<a class="context-chapter" href="' + esc(cu) + '" target="_blank" rel="noopener">' + CHAPTER_LABEL + ' \u2197</a>' : '') +
+          '</div></div>';
       });
       out += '</div>';
     });

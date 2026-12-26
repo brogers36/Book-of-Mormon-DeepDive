@@ -38,7 +38,7 @@ test('every context topic has sourced scripture and modern leader points', () =>
     }
     assert.ok(SC.spanish[t.label] && SC.spanish[t.intro], 'missing Spanish topic text for ' + t.id);
   }
-  for (const key of ['Scripture context check', 'Read source']) assert.ok(SC.spanish[key], 'missing UI translation: ' + key);
+  for (const key of ['Scripture context check', 'Read source', 'Read the whole chapter']) assert.ok(SC.spanish[key], 'missing UI translation: ' + key);
 });
 
 test('the notes carry the verified core counterpoints', () => {
@@ -131,6 +131,29 @@ test('matching uses whole words and ignores punctuation', () => {
   assert.match(h, /class="context-note"/);
   assert.match(h, /Abortion, life, and political platforms/);
   assert.match(h, /href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/dc-testament\/dc\/59\?lang=eng&amp;id=p6#p6"/);
+  assert.match(h, /href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/dc-testament\/dc\/59\?lang=eng"/);
+});
+
+test('each scripture quote links to its whole chapter and talks keep only the source link', () => {
+  for (const t of SC.TOPICS) {
+    const h = SC.html(t.triggers[0], 'eng');
+    const verseCount = t.points.filter(p => /\/study\/scriptures\//.test(p.url) && /[?&]id=/.test(p.url)).length;
+    const chapterCount = (h.match(/class="context-chapter"/g) || []).length;
+    assert.equal(chapterCount, verseCount, 'chapter link count for ' + t.id);
+  }
+  const h = SC.html('second amendment', 'eng');
+  assert.match(h, /<a class="context-chapter" href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/bofm\/3-ne\/12\?lang=eng" target="_blank" rel="noopener">Read the whole chapter ↗<\/a>/);
+  assert.match(h, /href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/bofm\/3-ne\/12\?lang=eng&amp;id=p9#p9" target="_blank" rel="noopener">Read source ↗<\/a>/);
+  assert.doesNotMatch(h, /3-ne\/12\?lang=eng&amp;id=p9#p9"[^>]*>Read the whole chapter/);
+  assert.doesNotMatch(h, /general-conference[^>]*>Read the whole chapter/);
+  const talk = SC.html('peace through strength', 'eng');
+  assert.match(talk, /Read source ↗/);
+  assert.doesNotMatch(talk, /general-conference[^>]*>Read the whole chapter/);
+  const chapHrefs = [...talk.matchAll(/class="context-chapter" href="([^"]+)"/g)].map(m => m[1]);
+  assert.ok(chapHrefs.length === 2 && chapHrefs.every(u => /\/scriptures\//.test(u) && !/id=/.test(u)), 'only verse quotes get a chapter link, without a verse id');
+  const es = SC.html('pro-life', 'spa');
+  assert.match(es, /class="context-chapter" href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/dc-testament\/dc\/59\?lang=spa"/);
+  assert.doesNotMatch(es, /dc\/59\?lang=spa&amp;id=p6#p6"[^>]*class="context-chapter/);
 });
 
 test('rendered notes link every source and use the current language', () => {
