@@ -225,6 +225,24 @@ test('points with an English-only source keep the English link in Spanish mode',
   assert.doesNotMatch(es, /dc\/134\?lang=spa&amp;id=p5#p5" data-keep-lang/);
 });
 
+test('notes stay short: one quote and one topic show first, and a note can be copied', () => {
+  const h = SC.html('christian nation', 'eng');
+  assert.match(h, /<h2 class="result-group">Scripture context check<\/h2>/);
+  assert.match(h, /class="context-share" data-query="christian nation">Share this note<\/button>/);
+  assert.match(h, /<button type="button" class="context-toggle context-quotes-toggle" aria-expanded="false">Show all quotes<\/button>/);
+  assert.equal((h.match(/context-extra"/g) || []).length, 5, 'christian nation has 6 quotes: 1 shown, 5 extra');
+  assert.doesNotMatch(h, /context-topics-toggle/, 'a single topic has no second-topic toggle');
+  const two = SC.html('immigrants on welfare', 'eng');
+  assert.match(two, /<button type="button" class="context-toggle context-topics-toggle" aria-expanded="false" data-first-label="Wealth, poverty, and the ‘lazy poor’"><span class="ctx-prefix">Also: <\/span><span class="ctx-label">Wealth, poverty, and the ‘lazy poor’<\/span><\/button>/);
+  assert.match(two, /<div class="context-extra-topics"><div class="context-topic">/);
+  assert.equal((two.match(/class="context-note"/g) || []).length, 1, 'both topics are in one note');
+  for (const key of ['Show all quotes', 'Show fewer quotes', 'Also:', 'Show fewer topics', 'Share this note', 'Copied']) {
+    assert.ok(SC.spanish[key], 'missing UI translation: ' + key);
+  }
+  assert.equal(SC.spanish['Show all quotes'], 'Mostrar todas las citas');
+  assert.equal(SC.spanish['Share this note'], 'Compartir esta nota');
+});
+
 test('the search page shows the context panel automatically and the offline cache includes it', () => {
   assert.ok(existsSync(join(root, 'search-context.js')));
   assert.match(html, /<script src="\.\/search-context\.js\?v=\d+" defer><\/script>/);
@@ -234,6 +252,10 @@ test('the search page shows the context panel automatically and the offline cach
   assert.match(html, /\.context-claim\{/);
   assert.match(html, /\.context-reply\{/);
   assert.match(html, /a\[href\*="churchofjesuschrist\.org"\]:not\(\[data-keep-lang\]\)/);
+  assert.match(html, /\.context-extra\{display:none\}/);
+  assert.match(html, /\.context-note\.topics-open \.context-extra-topics\{display:block\}/);
+  assert.match(html, /function ctxToggle\(/);
+  assert.match(html, /function ctxShare\(/);
   assert.ok(sw.includes("'./search-context.js'"), 'search-context.js must be in the service worker CORE list');
   assert.match(locale, /SearchContext\.spanish/);
 });

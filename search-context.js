@@ -17,6 +17,11 @@
   var CLAIM_PREFIX = 'Common political claim: ';
   var REPLY_PREFIX = 'In short: ';
   var CHAPTER_LABEL = 'Read the whole chapter';
+  var SHOW_ALL_LABEL = 'Show all quotes';
+  var SHOW_FEWER_LABEL = 'Show fewer quotes';
+  var ALSO_PREFIX = 'Also: ';
+  var SHOW_FEWER_TOPICS_LABEL = 'Show fewer topics';
+  var SHARE_LABEL = 'Share this note';
 
   var TOPICS = [
     {
@@ -967,7 +972,13 @@
     'Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. Left-leaning movements do the same. These passages and statements from modern Church leaders say something different.': 'Los movimientos políticos —especialmente los de derecha y conservadores— suelen citar las Escrituras para defender su agenda. Los movimientos de izquierda hacen lo mismo. Estos pasajes y declaraciones de líderes modernos de la Iglesia dicen algo diferente.',
     'Each source is linked so you can read the full statement or passage.': 'Cada fuente está enlazada para que puedas leer el texto completo.',
     'Read source': 'Leer la fuente',
-    'Read the whole chapter': 'Leer todo el capítulo'
+    'Read the whole chapter': 'Leer todo el capítulo',
+    'Show all quotes': 'Mostrar todas las citas',
+    'Show fewer quotes': 'Mostrar menos citas',
+    'Also:': 'También:',
+    'Show fewer topics': 'Mostrar menos temas',
+    'Share this note': 'Compartir esta nota',
+    'Copied': 'Copiado'
   };
   var CLAIM_PREFIX_ES = 'Afirmación política común: ';
   var REPLY_PREFIX_ES = 'En resumen: ';
@@ -1051,27 +1062,46 @@
   }
 
   /* Return the context panel HTML for a query, or an empty string. */
+  function pointHtml(p, lang, extra) {
+    var cu = chapterUrl(p.url, lang);
+    return '<div class="context-point' + (extra ? ' context-extra' : '') + '"><p class="context-quote">\u201c' + esc(p.text) + '\u201d</p>' +
+      '<div class="context-meta"><small class="context-source">' + esc(p.source) + '</small>' +
+      '<a href="' + esc(sourceUrl(p, lang)) + '"' + (p.esUrl ? ' data-keep-lang' : '') + ' target="_blank" rel="noopener">Read source \u2197</a>' +
+      (cu ? '<a class="context-chapter" href="' + esc(cu) + '" target="_blank" rel="noopener">' + CHAPTER_LABEL + ' \u2197</a>' : '') +
+      '</div></div>';
+  }
+
+  /* The first quote shows at once. Older notes stay one click away, so the
+     panel stays short. */
+  function topicHtml(t, lang) {
+    var out = '<div class="context-topic"><h3>' + esc(t.label) + '</h3>' +
+      '<p class="context-claim">' + esc(CLAIM_PREFIX + t.claim) + '</p>' +
+      '<p class="context-reply">' + esc(REPLY_PREFIX + t.reply) + '</p>' +
+      '<p class="context-topic-intro">' + esc(t.intro) + '</p>';
+    t.points.forEach(function (p, i) {
+      out += pointHtml(p, lang, i > 0);
+    });
+    if (t.points.length > 1) {
+      out += '<button type="button" class="context-toggle context-quotes-toggle" aria-expanded="false">' + SHOW_ALL_LABEL + '</button>';
+    }
+    out += '</div>';
+    return out;
+  }
+
   function html(query, lang) {
     var hits = match(query);
     if (!hits.length) return '';
     var out = '<div class="context-note" role="note">';
-    out += '<p class="result-group">' + esc(PANEL_TITLE) + '</p>';
+    out += '<div class="context-head"><h2 class="result-group">' + esc(PANEL_TITLE) + '</h2>' +
+      '<button type="button" class="context-share" data-query="' + esc(query) + '">' + SHARE_LABEL + '</button></div>';
     out += '<p class="context-intro">' + esc(PANEL_INTRO) + '</p>';
-    hits.forEach(function (t) {
-      out += '<div class="context-topic"><h3>' + esc(t.label) + '</h3>' +
-        '<p class="context-claim">' + esc(CLAIM_PREFIX + t.claim) + '</p>' +
-        '<p class="context-reply">' + esc(REPLY_PREFIX + t.reply) + '</p>' +
-        '<p class="context-topic-intro">' + esc(t.intro) + '</p>';
-      t.points.forEach(function (p) {
-        var cu = chapterUrl(p.url, lang);
-        out += '<div class="context-point"><p class="context-quote">\u201c' + esc(p.text) + '\u201d</p>' +
-          '<div class="context-meta"><small class="context-source">' + esc(p.source) + '</small>' +
-          '<a href="' + esc(sourceUrl(p, lang)) + '"' + (p.esUrl ? ' data-keep-lang' : '') + ' target="_blank" rel="noopener">Read source \u2197</a>' +
-          (cu ? '<a class="context-chapter" href="' + esc(cu) + '" target="_blank" rel="noopener">' + CHAPTER_LABEL + ' \u2197</a>' : '') +
-          '</div></div>';
-      });
+    out += topicHtml(hits[0], lang);
+    if (hits.length > 1) {
+      out += '<button type="button" class="context-toggle context-topics-toggle" aria-expanded="false" data-first-label="' + esc(hits[1].label) + '"><span class="ctx-prefix">' + ALSO_PREFIX + '</span><span class="ctx-label">' + esc(hits[1].label) + '</span></button>';
+      out += '<div class="context-extra-topics">';
+      hits.slice(1).forEach(function (t) { out += topicHtml(t, lang); });
       out += '</div>';
-    });
+    }
     out += '<p class="context-foot">' + esc(PANEL_FOOT) + '</p></div>';
     return out;
   }

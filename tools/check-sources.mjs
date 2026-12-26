@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Check every quote in search-context.js against the page it links to.
    For Church pages it also checks the Spanish quote against the official
-   Spanish page (lang=spa). Usage: node tools/check-sources.mjs [--es-only]
-   Exit code 1 when an English quote or its link fails. */
+   Spanish page (lang=spa) and fails when that Spanish page is missing.
+   Usage: node tools/check-sources.mjs [--es-only]
+   Exit code 1 when an English quote, its link, or a Spanish link fails. */
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -119,7 +120,7 @@ await runPool(esUrls.filter(u => !pages.has(u)), CONCURRENCY, async url => {
   pages.set(url, r.ok ? { ok: true, text: pageText(r.html) } : r);
 });
 
-let enFail = 0, esFail = 0, esChecked = 0, esNone = 0;
+let enFail = 0, esFail = 0, esChecked = 0, esNone = 0, esBroken = 0;
 for (const { topic, p } of points) {
   const pg = pages.get(p.url);
   const tag = `[${topic}] ${p.source}`;
@@ -141,7 +142,9 @@ for (const { topic, p } of points) {
   if (!su || !pg || !pg.ok) { esNone++; continue; }
   const sp = pages.get(su);
   if (!sp || !sp.ok) {
-    esNone++;
+    /* The note links here with lang=spa, so a missing page is a broken link. */
+    esBroken++;
+    console.log(`ES-BROKEN ${tag} -> Spanish link error (${sp && (sp.status || sp.error)}) ${su}`);
     continue;
   }
   esChecked++;
@@ -153,5 +156,5 @@ for (const { topic, p } of points) {
 }
 
 console.log(`\nEnglish quotes checked: ${points.length}, failures: ${enFail}`);
-console.log(`Spanish quotes checked on official pages: ${esChecked}, differences: ${esFail}, no official Spanish page: ${esNone}`);
-process.exit(enFail ? 1 : 0);
+console.log(`Spanish quotes checked on official pages: ${esChecked}, differences: ${esFail}, broken Spanish links: ${esBroken}, no official Spanish page: ${esNone}`);
+process.exit(enFail || esBroken ? 1 : 0);
