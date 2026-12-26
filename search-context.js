@@ -12,13 +12,17 @@
   'use strict';
 
   var PANEL_TITLE = 'Scripture context check';
-  var PANEL_INTRO = 'Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. Left-leaning movements do the same. These passages and statements from modern Church leaders say something different.';
-  var PANEL_FOOT = 'Each source is linked so you can read the full statement or passage.';
+  var PANEL_INTRO = 'Political movements often quote scripture to defend their agenda. These passages and statements from modern Church leaders say something different.';
   var CLAIM_PREFIX = 'Common political claim: ';
   var REPLY_PREFIX = 'In short: ';
-  var CHAPTER_LABEL = 'Read the whole chapter';
+  var CHAPTER_LABEL = 'Whole chapter';
   var SHOW_ALL_LABEL = 'Show all quotes';
   var SHOW_FEWER_LABEL = 'Show fewer quotes';
+
+  /* The quote toggle tells how many quotes are still hidden. */
+  function moreLabel(n) {
+    return n === 1 ? 'Show 1 more quote' : 'Show ' + n + ' more quotes';
+  }
   var ALSO_PREFIX = 'Also: ';
   var SHOW_FEWER_TOPICS_LABEL = 'Show fewer topics';
   var SHARE_LABEL = 'Share this note';
@@ -969,10 +973,8 @@
 
   var SPANISH_UI = {
     'Scripture context check': 'Revisión del contexto en las Escrituras',
-    'Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. Left-leaning movements do the same. These passages and statements from modern Church leaders say something different.': 'Los movimientos políticos —especialmente los de derecha y conservadores— suelen citar las Escrituras para defender su agenda. Los movimientos de izquierda hacen lo mismo. Estos pasajes y declaraciones de líderes modernos de la Iglesia dicen algo diferente.',
-    'Each source is linked so you can read the full statement or passage.': 'Cada fuente está enlazada para que puedas leer el texto completo.',
-    'Read source': 'Leer la fuente',
-    'Read the whole chapter': 'Leer todo el capítulo',
+    'Political movements often quote scripture to defend their agenda. These passages and statements from modern Church leaders say something different.': 'Los movimientos políticos suelen citar las Escrituras para defender su agenda. Estos pasajes y declaraciones de líderes modernos de la Iglesia dicen algo diferente.',
+    'Whole chapter': 'Todo el capítulo',
     'Show all quotes': 'Mostrar todas las citas',
     'Show fewer quotes': 'Mostrar menos citas',
     'Also:': 'También:',
@@ -1065,8 +1067,8 @@
   function pointHtml(p, lang, extra) {
     var cu = chapterUrl(p.url, lang);
     return '<div class="context-point' + (extra ? ' context-extra' : '') + '"><p class="context-quote">\u201c' + esc(p.text) + '\u201d</p>' +
-      '<div class="context-meta"><small class="context-source">' + esc(p.source) + '</small>' +
-      '<a href="' + esc(sourceUrl(p, lang)) + '"' + (p.esUrl ? ' data-keep-lang' : '') + ' target="_blank" rel="noopener">Read source \u2197</a>' +
+      '<div class="context-meta">' +
+      '<a class="context-source" href="' + esc(sourceUrl(p, lang)) + '"' + (p.esUrl ? ' data-keep-lang' : '') + ' target="_blank" rel="noopener">' + esc(p.source) + ' \u2197</a>' +
       (cu ? '<a class="context-chapter" href="' + esc(cu) + '" target="_blank" rel="noopener">' + CHAPTER_LABEL + ' \u2197</a>' : '') +
       '</div></div>';
   }
@@ -1076,13 +1078,13 @@
   function topicHtml(t, lang) {
     var out = '<div class="context-topic"><h3>' + esc(t.label) + '</h3>' +
       '<p class="context-claim">' + esc(CLAIM_PREFIX + t.claim) + '</p>' +
-      '<p class="context-reply">' + esc(REPLY_PREFIX + t.reply) + '</p>' +
-      '<p class="context-topic-intro">' + esc(t.intro) + '</p>';
+      '<p class="context-reply">' + esc(REPLY_PREFIX + t.reply) + '</p>';
     t.points.forEach(function (p, i) {
       out += pointHtml(p, lang, i > 0);
     });
     if (t.points.length > 1) {
-      out += '<button type="button" class="context-toggle context-quotes-toggle" aria-expanded="false">' + SHOW_ALL_LABEL + '</button>';
+      var more = t.points.length - 1;
+      out += '<button type="button" class="context-toggle context-quotes-toggle" aria-expanded="false" data-more="' + more + '">' + moreLabel(more) + '</button>';
     }
     out += '</div>';
     return out;
@@ -1102,7 +1104,7 @@
       hits.slice(1).forEach(function (t) { out += topicHtml(t, lang); });
       out += '</div>';
     }
-    out += '<p class="context-foot">' + esc(PANEL_FOOT) + '</p></div>';
+    out += '</div>';
     return out;
   }
 
@@ -1112,6 +1114,9 @@
     var m = {};
     var k;
     for (k in SPANISH_UI) m[k] = SPANISH_UI[k];
+    for (var n = 1; n <= 10; n++) {
+      m[moreLabel(n)] = n === 1 ? 'Mostrar 1 cita m\u00e1s' : 'Mostrar ' + n + ' citas m\u00e1s';
+    }
     TOPICS.forEach(function (t) {
       m[t.label] = t.es.label;
       m[t.intro] = t.es.intro;

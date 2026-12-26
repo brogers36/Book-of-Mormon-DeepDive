@@ -38,7 +38,7 @@ test('every context topic has sourced scripture and modern leader points', () =>
     }
     assert.ok(SC.spanish[t.label] && SC.spanish[t.intro], 'missing Spanish topic text for ' + t.id);
   }
-  for (const key of ['Scripture context check', 'Read source', 'Read the whole chapter']) assert.ok(SC.spanish[key], 'missing UI translation: ' + key);
+  for (const key of ['Scripture context check', 'Whole chapter', 'Show 3 more quotes', 'Share this note', 'Copied']) assert.ok(SC.spanish[key], 'missing UI translation: ' + key);
 });
 
 test('the notes carry the verified core counterpoints', () => {
@@ -134,7 +134,7 @@ test('matching uses whole words and ignores punctuation', () => {
   assert.match(h, /href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/dc-testament\/dc\/59\?lang=eng"/);
 });
 
-test('each scripture quote links to its whole chapter and talks keep only the source link', () => {
+test('each source is a link, and each scripture quote also links to its whole chapter', () => {
   for (const t of SC.TOPICS) {
     const h = SC.html(t.triggers[0], 'eng');
     const verseCount = t.points.filter(p => /\/study\/scriptures\//.test(p.url) && /[?&]id=/.test(p.url)).length;
@@ -142,13 +142,14 @@ test('each scripture quote links to its whole chapter and talks keep only the so
     assert.equal(chapterCount, verseCount, 'chapter link count for ' + t.id);
   }
   const h = SC.html('second amendment', 'eng');
-  assert.match(h, /<a class="context-chapter" href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/bofm\/3-ne\/12\?lang=eng" target="_blank" rel="noopener">Read the whole chapter ↗<\/a>/);
-  assert.match(h, /href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/bofm\/3-ne\/12\?lang=eng&amp;id=p9#p9" target="_blank" rel="noopener">Read source ↗<\/a>/);
-  assert.doesNotMatch(h, /3-ne\/12\?lang=eng&amp;id=p9#p9"[^>]*>Read the whole chapter/);
-  assert.doesNotMatch(h, /general-conference[^>]*>Read the whole chapter/);
+  assert.match(h, /<a class="context-chapter" href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/bofm\/3-ne\/12\?lang=eng" target="_blank" rel="noopener">Whole chapter ↗<\/a>/);
+  assert.match(h, /<a class="context-source" href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/bofm\/3-ne\/12\?lang=eng&amp;id=p9#p9" target="_blank" rel="noopener">3 Nephi 12:9 ↗<\/a>/);
+  assert.doesNotMatch(h, /Read source/);
+  assert.doesNotMatch(h, /3-ne\/12\?lang=eng&amp;id=p9#p9"[^>]*>Whole chapter/);
+  assert.doesNotMatch(h, /general-conference[^>]*>Whole chapter/);
   const talk = SC.html('peace through strength', 'eng');
-  assert.match(talk, /Read source ↗/);
-  assert.doesNotMatch(talk, /general-conference[^>]*>Read the whole chapter/);
+  assert.match(talk, /<a class="context-source" href="https:\/\/www\.churchofjesuschrist\.org\/study\/general-conference\//);
+  assert.doesNotMatch(talk, /general-conference[^>]*>Whole chapter/);
   const chapHrefs = [...talk.matchAll(/class="context-chapter" href="([^"]+)"/g)].map(m => m[1]);
   assert.ok(chapHrefs.length === 2 && chapHrefs.every(u => /\/scriptures\//.test(u) && !/id=/.test(u)), 'only verse quotes get a chapter link, without a verse id');
   const es = SC.html('pro-life', 'spa');
@@ -165,7 +166,10 @@ test('rendered notes link every source and use the current language', () => {
   assert.match(en, /class="context-reply"/);
   assert.match(en, /In short: God belongs to all people, and the Constitution protects every faith, not one culture\./);
   assert.match(en, /class="context-quote"/);
-  assert.match(en, />Read source ↗<\/a>/);
+  assert.match(en, /<a class="context-source" href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/dc-testament\/dc\/98\?lang=eng&amp;id=p5#p5" target="_blank" rel="noopener">Doctrine and Covenants 98:5 ↗<\/a>/);
+  assert.match(en, /<a class="context-chapter" href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/dc-testament\/dc\/98\?lang=eng" target="_blank" rel="noopener">Whole chapter ↗<\/a>/);
+  assert.doesNotMatch(en, /context-foot/);
+  assert.doesNotMatch(en, /context-topic-intro/);
   const es = SC.html('christian nation', 'spa');
   assert.match(es, /href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\/dc-testament\/dc\/98\?lang=spa&amp;id=p5#p5"/);
   assert.match(es, /class="context-note"/);
@@ -210,7 +214,7 @@ test('left-leaning proof-texts get notes that also quote the law', () => {
   assert.equal(SC.spanish['‘All things common’ and forced sharing'], '«Todas las cosas en común» y el reparto forzado');
   assert.equal(SC.spanish['In short: Scripture tells God\'s people to love the stranger, and it also tells them to obey the law.'], 'En resumen: Las Escrituras dicen al pueblo de Dios que ame al extranjero, y también que obedezca la ley.');
   assert.equal(SC.spanish['Revelations in Context, ‘The Law’'], 'Revelaciones en contexto, «La ley»');
-  assert.match(SC.spanish['Political movements — especially right-wing and conservative ones — often quote scripture to defend their agenda. Left-leaning movements do the same. These passages and statements from modern Church leaders say something different.'], /Los movimientos de izquierda hacen lo mismo/);
+  assert.match(SC.spanish['Political movements often quote scripture to defend their agenda. These passages and statements from modern Church leaders say something different.'], /Estos pasajes y declaraciones de líderes modernos de la Iglesia dicen algo diferente/);
 });
 
 test('points with an English-only source keep the English link in Spanish mode', () => {
@@ -229,17 +233,20 @@ test('notes stay short: one quote and one topic show first, and a note can be co
   const h = SC.html('christian nation', 'eng');
   assert.match(h, /<h2 class="result-group">Scripture context check<\/h2>/);
   assert.match(h, /class="context-share" data-query="christian nation">Share this note<\/button>/);
-  assert.match(h, /<button type="button" class="context-toggle context-quotes-toggle" aria-expanded="false">Show all quotes<\/button>/);
+  assert.match(h, /<button type="button" class="context-toggle context-quotes-toggle" aria-expanded="false" data-more="5">Show 5 more quotes<\/button>/);
   assert.equal((h.match(/context-extra"/g) || []).length, 5, 'christian nation has 6 quotes: 1 shown, 5 extra');
   assert.doesNotMatch(h, /context-topics-toggle/, 'a single topic has no second-topic toggle');
   const two = SC.html('immigrants on welfare', 'eng');
   assert.match(two, /<button type="button" class="context-toggle context-topics-toggle" aria-expanded="false" data-first-label="Wealth, poverty, and the ‘lazy poor’"><span class="ctx-prefix">Also: <\/span><span class="ctx-label">Wealth, poverty, and the ‘lazy poor’<\/span><\/button>/);
   assert.match(two, /<div class="context-extra-topics"><div class="context-topic">/);
   assert.equal((two.match(/class="context-note"/g) || []).length, 1, 'both topics are in one note');
-  for (const key of ['Show all quotes', 'Show fewer quotes', 'Also:', 'Show fewer topics', 'Share this note', 'Copied']) {
+  for (const key of ['Show all quotes', 'Show fewer quotes', 'Show 1 more quote', 'Show 5 more quotes', 'Also:', 'Show fewer topics', 'Share this note', 'Copied']) {
     assert.ok(SC.spanish[key], 'missing UI translation: ' + key);
   }
   assert.equal(SC.spanish['Show all quotes'], 'Mostrar todas las citas');
+  assert.equal(SC.spanish['Show 5 more quotes'], 'Mostrar 5 citas más');
+  assert.match(html, /b\.dataset\.more/);
+  assert.match(html, /src\.textContent\.replace/);
   assert.equal(SC.spanish['Share this note'], 'Compartir esta nota');
 });
 
@@ -251,6 +258,8 @@ test('the search page shows the context panel automatically and the offline cach
   assert.match(html, /\.context-note\{/);
   assert.match(html, /\.context-claim\{/);
   assert.match(html, /\.context-reply\{/);
+  assert.doesNotMatch(html, /\.context-foot\{/);
+  assert.doesNotMatch(html, /Show all quotes':'Show all quotes'\}/);
   assert.match(html, /a\[href\*="churchofjesuschrist\.org"\]:not\(\[data-keep-lang\]\)/);
   assert.match(html, /\.context-extra\{display:none\}/);
   assert.match(html, /\.context-note\.topics-open \.context-extra-topics\{display:block\}/);
