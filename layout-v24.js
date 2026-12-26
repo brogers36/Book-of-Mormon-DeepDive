@@ -5,6 +5,21 @@
 const $=id=>document.getElementById(id);
 const es=()=>{try{return localStorage.getItem('deepdive-language')==='es'}catch(e){return false}};
 const L=(en,sp)=>es()?sp:en;
+/* Optional background colours for the dark look. */
+const BG_KEY='deepdive-bg';
+const BGS=[
+ {id:'midnight',en:'Midnight',es:'Medianoche',color:'#14233d',sw:'linear-gradient(135deg,#273779,#163f68)'},
+ {id:'plum',en:'Plum',es:'Ciruela',color:'#140e24',sw:'linear-gradient(135deg,#3a2a6e,#5a2458)'},
+ {id:'forest',en:'Forest',es:'Bosque',color:'#06130d',sw:'linear-gradient(135deg,#194d39,#2c4b23)'},
+ {id:'espresso',en:'Espresso',es:'Espresso',color:'#160e0a',sw:'linear-gradient(135deg,#4a2a1c,#4b2333)'},
+ {id:'graphite',en:'Graphite',es:'Grafito',color:'#0f0f11',sw:'linear-gradient(135deg,#35353d,#2b2b32)'},
+ {id:'wine',en:'Wine',es:'Vino',color:'#170b13',sw:'linear-gradient(135deg,#54203f,#4f2a1f)'}
+];
+let bgState='midnight',bgBtn=null,bgMenu=null,themeBtn=null;
+function readBg(){try{const v=localStorage.getItem(BG_KEY);return BGS.some(p=>p.id===v)?v:'midnight'}catch(e){return 'midnight'}}
+function paintBg(){const p=BGS.find(x=>x.id===bgState)||BGS[0];document.body.dataset.ddBg=p.id;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',document.body.classList.contains('v11-light')?'#f3f6fa':p.color);if(bgMenu)bgMenu.querySelectorAll('[data-dd-bg-pick]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.ddBgPick===p.id)));}
+function applyBg(id,save){const p=BGS.find(x=>x.id===id)||BGS[0];bgState=p.id;if(save){try{localStorage.setItem(BG_KEY,p.id)}catch(e){}}paintBg();}
+bgState=readBg();paintBg();
 const NAV=[
  ['Discover','Descubrir',[['explore','Topics','Temas'],['map','Connection map','Mapa de conexiones'],['search','Search','Buscar']]],
  ['Go deeper','Profundizar',[['research','Research','Investigación'],['linguistic','Voices & language','Voces y lenguaje'],['zion','Zion & justice','Sion y justicia'],['imperfection','Imperfection','Imperfección']]],
@@ -18,6 +33,38 @@ document.body.classList.add('dd22');
 const brand=document.createElement('button');brand.type='button';brand.className='dd-brand';brand.innerHTML='✦ <span>DeepDive</span>';
 brand.onclick=()=>$('v12Home')?.click();
 topNav.insertBefore(brand,topNav.firstChild);
+
+/* Background colour picker. It opens under the palette button and saves the choice. */
+const navRight=topNav.querySelector('.v12-nav-right');
+themeBtn=$('v11Theme');
+bgBtn=document.createElement('button');bgBtn.type='button';bgBtn.id='ddBgBtn';bgBtn.setAttribute('aria-haspopup','dialog');bgBtn.setAttribute('aria-expanded','false');bgBtn.setAttribute('aria-controls','ddBgMenu');
+if(navRight&&themeBtn)navRight.insertBefore(bgBtn,themeBtn);else if(navRight)navRight.appendChild(bgBtn);else topNav.appendChild(bgBtn);
+bgMenu=document.createElement('div');bgMenu.id='ddBgMenu';bgMenu.className='dd-bg-menu hidden';bgMenu.setAttribute('role','dialog');document.body.appendChild(bgMenu);
+function bgName(p){return L(p.en,p.es)}
+function buildBgMenu(){
+ bgMenu.innerHTML='<p class="dd-bg-title" id="ddBgTitle">'+L('Background color','Color de fondo')+'</p><p class="dd-bg-hint">'+L('Pick a color for the dark look. Your choice is saved on this device.','Elige un color para el aspecto oscuro. Tu elección se guarda en este dispositivo.')+'</p><div class="dd-bg-grid" role="radiogroup" aria-labelledby="ddBgTitle">'+
+  BGS.map(p=>'<button type="button" class="dd-bg-opt" role="radio" data-dd-bg-pick="'+p.id+'" aria-checked="'+(p.id===bgState)+'"><span class="dd-bg-swatch" style="background:'+p.sw+'" aria-hidden="true"></span><span>'+bgName(p)+'</span><span class="dd-bg-check" aria-hidden="true">✓</span></button>').join('')+'</div>';
+ bgMenu.setAttribute('aria-label',L('Background color','Color de fondo'));
+ bgMenu.querySelectorAll('[data-dd-bg-pick]').forEach(b=>{b.onclick=()=>{if(document.body.classList.contains('v11-light'))themeBtn?.click();applyBg(b.dataset.ddBgPick,true)}});
+}
+function labelBg(){
+ const lbl=L('Background color','Color de fondo');
+ bgBtn.textContent='🎨';bgBtn.setAttribute('aria-label',lbl);bgBtn.title=lbl;
+ const open=!bgMenu.classList.contains('hidden');buildBgMenu();
+ if(open){placeBgMenu();const sel=bgMenu.querySelector('[aria-checked=true]')||bgMenu.querySelector('.dd-bg-opt');if(sel)sel.focus()}
+}
+function placeBgMenu(){const r=bgBtn.getBoundingClientRect();bgMenu.style.top=Math.round(r.bottom+8)+'px';bgMenu.style.right=Math.max(10,Math.round(window.innerWidth-r.right))+'px'}
+function openBgMenu(){if(!bgMenu.classList.contains('hidden'))return;bgMenu.classList.remove('hidden');bgBtn.setAttribute('aria-expanded','true');placeBgMenu();const sel=bgMenu.querySelector('[aria-checked=true]')||bgMenu.querySelector('.dd-bg-opt');if(sel)sel.focus()}
+function closeBgMenu(refocus){if(bgMenu.classList.contains('hidden'))return;bgMenu.classList.add('hidden');bgBtn.setAttribute('aria-expanded','false');if(refocus)bgBtn.focus()}
+bgBtn.onclick=()=>{if(bgMenu.classList.contains('hidden'))openBgMenu();else closeBgMenu(false)};
+document.addEventListener('click',e=>{if(bgMenu.classList.contains('hidden'))return;if(e.target===bgBtn||bgBtn.contains(e.target)||bgMenu.contains(e.target))return;closeBgMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bgMenu.classList.contains('hidden')){e.preventDefault();closeBgMenu(true)}});
+bgMenu.addEventListener('keydown',e=>{const opts=[...bgMenu.querySelectorAll('.dd-bg-opt')],i=opts.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();opts[(i+1+opts.length)%opts.length]?.focus()}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();opts[(i-1+opts.length)%opts.length]?.focus()}});
+window.addEventListener('resize',()=>{if(!bgMenu.classList.contains('hidden'))placeBgMenu()});
+window.addEventListener('scroll',()=>{if(!bgMenu.classList.contains('hidden'))placeBgMenu()},{passive:true});
+themeBtn?.addEventListener('click',()=>setTimeout(paintBg,0));
+$('v12Language')?.addEventListener('click',()=>setTimeout(labelBg,40));
+labelBg();
 
 /* Persistent section navigation. */
 const sections=document.createElement('nav');sections.className='dd-sections';sections.setAttribute('aria-label','Sections');
