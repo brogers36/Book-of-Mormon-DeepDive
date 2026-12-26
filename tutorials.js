@@ -147,6 +147,7 @@
       '.dd27-tut-btn:hover,.dd27-tut-btn:focus-visible{border-color:#9fc0ea;background:#203a58}',
       '#home .dd27-tut-btn{margin:6px 0 16px}',
       '.dd27-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:#050b16cc}',
+      '.dd27-overlay.hidden{display:none!important}',
       '.dd27-card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(145deg,#1b2b43,#152339);border:1px solid #6b7ab5;border-radius:18px;box-shadow:0 24px 60px #000a;padding:20px 22px;color:#e9efff}',
       '.dd27-top{display:flex;align-items:center;justify-content:space-between;gap:10px}',
       '.dd27-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ad7e8}',

@@ -27,6 +27,11 @@ test('tutorials only exist for real sections', () => {
   for (const id of Object.keys(T)) assert.ok(sectionIds.includes(id), id + ' has no section');
 });
 
+test('the closed tutorial overlay is hidden even though the modal uses flex', () => {
+  const js = readFileSync(new URL('../tutorials.js', import.meta.url), 'utf8');
+  assert.match(js, /\.dd27-overlay\.hidden\{display:none!important\}/);
+});
+
 test('the tutorial script is loaded and pre-cached for offline use', () => {
   assert.match(html, /<script src="\.\/tutorials\.js\?v=\d+" defer><\/script>/);
   assert.match(sw, /'\.\/tutorials\.js'/);

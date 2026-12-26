@@ -30,7 +30,7 @@ function renderNav(){
 }
 function current(){const s=[...document.querySelectorAll('main>section')].find(x=>!x.classList.contains('hidden'));return s?s.id:'home'}
 function markActive(){
- const id=current();document.body.classList.toggle('dd-home',id==='home');
+ const id=current();document.body.classList.toggle('dd-home',id==='home');document.body.dataset.ddSection=id;
  sections.querySelectorAll('[data-dd-go]').forEach(b=>{const on=b.dataset.ddGo===id;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  const active=sections.querySelector('.active');if(active&&active.scrollIntoView&&window.innerWidth<760)active.scrollIntoView({block:'nearest',inline:'center'});
 }
