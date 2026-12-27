@@ -9,6 +9,10 @@
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  /* Spanish report text, notes, references and per-language fields live in savior-study-es.js. */
+  var ES = (typeof window !== 'undefined' && window.DeepDiveSaviorEs) ||
+    (typeof module === 'object' && module.exports ? (function () { try { return require('./savior-study-es.js'); } catch (e) { return {}; } })() : {});
+
   /* One row per language variety:
      [language, region, form, transliteration, literal gloss, strategy, source, confidence, IPA, breakdown].
      Source: "The Savior in different languages", comparative study, 2 October 2026. */
@@ -274,7 +278,9 @@ var REFS_HTML = [
 ];
 
   var ENTRIES = RAW.map(function (r) {
-    return { lang: r[0], region: r[1], form: r[2], translit: r[3], gloss: r[4], strategy: r[5], source: r[6], conf: r[7], ipa: r[8], breakdown: r[9] };
+    var es = ES.entries && ES.entries[r[0]] || {};
+    return { lang: r[0], region: r[1], form: r[2], translit: r[3], gloss: r[4], strategy: r[5], source: r[6], conf: r[7], ipa: r[8], breakdown: r[9],
+      langEs: es.lang || r[0], glossEs: es.gloss || r[4], breakdownEs: es.breakdown || r[9] };
   });
   var REGIONS = [];
   var STRATEGIES = [];
@@ -284,13 +290,16 @@ var REFS_HTML = [
   });
 
   /* Alphabetical by the language name the reader sees, for every filter. */
-  function sortEntries(list) {
+  function sortEntries(list, es) {
     return list.slice().sort(function (a, b) {
-      return String(a.lang).localeCompare(String(b.lang), undefined, { sensitivity: 'base' }) || (a.lang < b.lang ? -1 : a.lang > b.lang ? 1 : 0);
+      var x = String(es ? a.langEs : a.lang), y = String(es ? b.langEs : b.lang);
+      return x.localeCompare(y, undefined, { sensitivity: 'base' }) || (x < y ? -1 : x > y ? 1 : 0);
     });
   }
   var api = { entries: ENTRIES, regions: REGIONS, strategies: STRATEGIES, chapters: CHAPTERS,
-    patterns: PATTERNS, outliers: OUTLIERS, refs: REFS_HTML, count: ENTRIES.length, sortEntries: sortEntries };
+    patterns: PATTERNS, outliers: OUTLIERS, refs: REFS_HTML, count: ENTRIES.length, sortEntries: sortEntries,
+    chaptersEs: ES.chapters || {}, patternsEs: ES.patterns || {}, outliersEs: ES.outliers || [],
+    refsEs: ES.refs || [], overview2Es: ES.overview2 || '' };
 
 /* ---------------- Page section ---------------- */
   function init(api) {
@@ -360,7 +369,7 @@ var REFS_HTML = [
         '<h2 class="dd-sav-h2">' + esc(L('The Savior in different languages', 'El Salvador en distintos idiomas')) + '</h2>' +
         '<p class="dd-sav-lead">' + esc(L('A comparative exploratory study of 125 languages and language varieties', 'Un estudio comparativo exploratorio de 125 lenguas y variedades lingüísticas')) + '</p>' +
         '<p class="dd-sav-meta">' + esc(L('Prepared 2 October 2026 · 125 languages · 11 regions · 8 translation strategies', 'Preparado el 2 de octubre de 2026 · 125 lenguas · 11 regiones · 8 estrategias de traducción')) + '</p>' +
-        '<p class="dd-sav-note">' + esc(L('This section presents a comparative study of 125 languages and language varieties (2 October 2026). The report text is in English. Buttons, filters, and menus are in your language. Counts and bars are calculated from the data table.', 'Esta sección presenta un estudio comparativo de 125 lenguas y variedades lingüísticas (2 de octubre de 2026). El texto del informe está en inglés. Los botones, filtros y menús están en tu idioma. Los conteos y las barras se calculan con la tabla de datos.')) + '</p>' +
+        '<p class="dd-sav-note">' + esc(L('This section presents a comparative study of 125 languages and language varieties (2 October 2026). The report text, language names, notes, and references are in your language. Counts and bars are calculated from the data table.', 'Esta sección presenta un estudio comparativo de 125 lenguas y variedades lingüísticas (2 de octubre de 2026). El texto del informe, los nombres de las lenguas, las notas y las referencias están en tu idioma. Los conteos y las barras se calculan con la tabla de datos.')) + '</p>' +
         '<button type="button" class="dd-sav-cta" data-sav-explore>' + esc(L('Explore the 125 languages', 'Explora las 125 lenguas')) + ' →</button>' +
         '</div>' +
         '<div class="dd-sav-list">' + cards + '</div>';
@@ -383,7 +392,8 @@ var REFS_HTML = [
     function outlierTable() {
       var cols = [L('Language and expression', 'Lengua y expresión'), L('Broad IPA guide', 'Guía IPA aproximada'), L('Outlier strategy', 'Estrategia atípica'), L('Analytical note', 'Nota analítica')];
       var head = '<thead><tr>' + cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead>';
-      var body = '<tbody>' + api.outliers.map(function (r) {
+      var rows = isEs() && api.outliersEs.length ? api.outliersEs : api.outliers;
+      var body = '<tbody>' + rows.map(function (r) {
         return '<tr>' + r.map(function (cell, i) { return '<td data-label="' + esc(cols[i]) + '" dir="auto">' + esc(cell) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody>';
       return '<div class="dd-sav-tablewrap"><table class="dd-sav-table">' + head + body + '</table></div>';
@@ -392,10 +402,11 @@ var REFS_HTML = [
     function patternHtml(id) {
       var p = findPattern(id);
       if (!p) return hubHtml();
+      var pe = isEs() ? (api.patternsEs[id] || {}) : {};
       var h = '<div class="dd-sav-topwrap">' + backBtn() + '</div><h2 class="dd-sav-h2">' + esc(id + ' ' + L(p.en, p.es)) + '</h2>';
-      if (p.html) h += textBlock(p.html);
+      if (p.html) h += textBlock(pe.html || p.html);
       if (p.table === 'outliers') h += outlierTable();
-      if (p.after) h += textBlock(p.after);
+      if (p.after) h += textBlock(pe.after || p.after);
       if (p.sub) {
         h += '<div class="dd-sav-list">' + p.sub.map(function (s) {
           return '<button type="button" class="dd-sav-card" data-sav-pattern="' + esc(s.id) + '">' +
@@ -404,7 +415,7 @@ var REFS_HTML = [
             '<span class="dd-sav-arrow" aria-hidden="true">→</span></button>';
         }).join('') + '</div>';
       }
-      if (p.close) h += textBlock(p.close);
+      if (p.close) h += textBlock(pe.close || p.close);
       return h + bottom();
     }
 
@@ -430,11 +441,11 @@ var REFS_HTML = [
       var c = api.chapters.overview;
       return '<div class="dd-sav-topwrap">' + backBtn() + '</div>' +
         '<h2 class="dd-sav-h2">' + esc(chapterTitle('overview')) + '</h2>' +
-        textBlock(c.html) +
+        textBlock(isEs() && api.chaptersEs.overview ? api.chaptersEs.overview : c.html) +
         '<h3 class="dd-sav-h3">' + esc(L('Languages by region', 'Lenguas por región')) + '</h3>' +
         '<p class="dd-sav-sub">' + esc(L('Tap a region to see its languages in the data table.', 'Toca una región para ver sus lenguas en la tabla de datos.')) + '</p>' +
         bars('r') +
-        textBlock(OVERVIEW2) +
+        textBlock(isEs() && api.overview2Es ? api.overview2Es : OVERVIEW2) +
         '<h3 class="dd-sav-h3">' + esc(L('Languages by translation strategy', 'Lenguas por estrategia de traducción')) + '</h3>' +
         '<p class="dd-sav-sub">' + esc(L('Tap a strategy to see its languages in the data table.', 'Toca una estrategia para ver sus lenguas en la tabla de datos.')) + '</p>' +
         bars('s') +
@@ -448,14 +459,15 @@ var REFS_HTML = [
       if (f.conf && e.conf !== f.conf) return false;
       var q = (f.q || '').trim().toLowerCase();
       if (!q) return true;
-      var hay = [e.lang, e.form, e.translit, e.gloss, e.strategy, e.source, e.conf, e.ipa, e.breakdown, e.region, REGION_ES[e.region] || '', STRATEGY_ES[e.strategy] || ''].join(' ').toLowerCase();
+      var hay = [e.lang, e.form, e.translit, e.gloss, e.strategy, e.source, e.conf, e.ipa, e.breakdown, e.region, REGION_ES[e.region] || '', STRATEGY_ES[e.strategy] || '', e.langEs, e.glossEs, e.breakdownEs].join(' ').toLowerCase();
       return q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
     }
     function rowHtml(e) {
+      var es = isEs();
       return '<button type="button" class="dd-sav-row" data-sav-entry="' + esc(e.lang) + '">' +
-        '<span class="dd-sav-row-top"><strong>' + esc(e.lang) + '</strong><span class="dd-sav-form" dir="auto">' + esc(e.form) + '</span></span>' +
+        '<span class="dd-sav-row-top"><strong>' + esc(es ? e.langEs : e.lang) + '</strong><span class="dd-sav-form" dir="auto">' + esc(e.form) + '</span></span>' +
         '<span class="dd-sav-row-ipa" dir="auto">' + esc(e.translit) + ' · ' + esc(e.ipa) + '</span>' +
-        '<span class="dd-sav-row-gloss">' + esc(e.gloss) + '</span>' +
+        '<span class="dd-sav-row-gloss">' + esc(es ? e.glossEs : e.gloss) + '</span>' +
         '<span class="dd-sav-row-meta"><span>' + esc(cat('r', e.region)) + '</span><span>' + esc(cat('s', e.strategy)) + '</span><span>' + esc(L('confidence: ', 'confianza: ') + cat('c', e.conf)) + '</span></span>' +
         '<span class="dd-sav-arrow" aria-hidden="true">→</span></button>';
     }
@@ -463,7 +475,7 @@ var REFS_HTML = [
       var rows = document.getElementById('ddSavRows');
       var cnt = document.getElementById('ddSavCount');
       if (!rows || !state.filters) return;
-      var list = sortEntries(api.entries.filter(function (e) { return matchEntry(e, state.filters); }));
+      var list = sortEntries(api.entries.filter(function (e) { return matchEntry(e, state.filters); }), isEs());
       rows.innerHTML = list.length ? list.map(rowHtml).join('') : '<p class="dd-sav-empty">' + esc(L('No language matches these filters. Try another word or clear the filters.', 'Ninguna lengua coincide con estos filtros. Prueba otra palabra o borra los filtros.')) + '</p>';
       if (cnt) cnt.textContent = L('Showing ' + list.length + ' of ' + api.entries.length + ' languages', 'Mostrando ' + list.length + ' de ' + api.entries.length + ' lenguas');
     }
@@ -477,7 +489,7 @@ var REFS_HTML = [
       var confOpts = '<option value="">' + esc(L('All confidence levels', 'Todos los niveles de confianza')) + '</option>' + ['high', 'medium', 'low'].map(function (v) { return '<option value="' + v + '"' + (f.conf === v ? ' selected' : '') + '>' + esc(L('Confidence: ', 'Confianza: ') + cat('c', v)) + '</option>'; }).join('');
       return '<div class="dd-sav-topwrap">' + backBtn() + '</div>' +
         '<h2 class="dd-sav-h2">' + esc(chapterTitle(key)) + '</h2>' +
-        textBlock(c.html) +
+        textBlock(isEs() && api.chaptersEs[key] ? api.chaptersEs[key] : c.html) +
         '<div class="dd-sav-filters">' +
           '<input type="search" id="ddSavQ" class="dd-sav-input" value="' + esc(f.q) + '" placeholder="' + esc(L('Search language, word, or meaning', 'Busca lengua, palabra o significado')) + '" aria-label="' + esc(L('Search the languages', 'Buscar en las lenguas')) + '">' +
           '<select id="ddSavRegion" class="dd-sav-select" aria-label="' + esc(L('Region', 'Región')) + '">' + regionOpts + '</select>' +
@@ -495,21 +507,22 @@ var REFS_HTML = [
       var e = null;
       for (var i = 0; i < api.entries.length; i++) if (api.entries[i].lang === lang) { e = api.entries[i]; break; }
       if (!e) return hubHtml();
+      var es = isEs();
       var d = function (label, val) { return '<div class="dd-sav-dl-row"><dt>' + esc(label) + '</dt><dd dir="auto">' + esc(val) + '</dd></div>'; };
       return '<div class="dd-sav-topwrap">' + backBtn() + '</div>' +
         '<div class="dd-sav-entry">' +
-        '<div class="dd-sav-entry-lang">' + esc(e.lang) + '</div>' +
+        '<div class="dd-sav-entry-lang">' + esc(es ? e.langEs : e.lang) + '</div>' +
         '<div class="dd-sav-entry-form" dir="auto">' + esc(e.form) + '</div>' +
         '<div class="dd-sav-entry-translit" dir="auto">' + esc(e.translit) + '</div>' +
         '<div class="dd-sav-entry-ipa" dir="auto">' + esc(e.ipa) + '</div>' +
         '<dl class="dd-sav-dl">' +
-          d(L('Literal gloss', 'Significado literal'), e.gloss) +
+          d(L('Literal gloss', 'Significado literal'), es ? e.glossEs : e.gloss) +
           d(L('Translation strategy', 'Estrategia de traducción'), cat('s', e.strategy)) +
           d(L('Region', 'Región'), cat('r', e.region)) +
           d(L('Source', 'Fuente'), e.source) +
           d(L('Confidence', 'Confianza'), cat('c', e.conf)) +
         '</dl>' +
-        '<div class="dd-sav-breakdown"><h3 class="dd-sav-h3">' + esc(L('Breakdown', 'Desglose')) + '</h3><p dir="auto">' + esc(e.breakdown) + '</p></div>' +
+        '<div class="dd-sav-breakdown"><h3 class="dd-sav-h3">' + esc(L('Breakdown', 'Desglose')) + '</h3><p dir="auto">' + esc(es ? e.breakdownEs : e.breakdown) + '</p></div>' +
         '<p class="dd-sav-note">' + esc(L('Source codes are explained in section 2, “Corpus construction and evidence”. From the study “The Savior in different languages” (2 October 2026).', 'Los códigos de fuente se explican en la sección 2, «Cómo se creó el corpus y qué pruebas usa». Del estudio «El Salvador en distintos idiomas» (2 de octubre de 2026).')) + '</p>' +
         '</div>' + bottom();
     }
@@ -518,7 +531,7 @@ var REFS_HTML = [
       return '<div class="dd-sav-topwrap">' + backBtn() + '</div>' +
         '<h2 class="dd-sav-h2">' + esc(chapterTitle('refs')) + '</h2>' +
         '<p class="dd-sav-sub">' + esc(L('All links open in a new tab and need internet.', 'Todos los enlaces se abren en una pestaña nueva y necesitan internet.')) + '</p>' +
-        '<ol class="dd-sav-refs">' + api.refs.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ol>' + bottom();
+        '<ol class="dd-sav-refs">' + (isEs() && api.refsEs.length ? api.refsEs : api.refs).map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ol>' + bottom();
     }
 
     function viewHtml() {
@@ -526,7 +539,7 @@ var REFS_HTML = [
         case 'chapter':
           var c = api.chapters[state.id];
           if (!c || !c.html) return hubHtml();
-          return '<div class="dd-sav-topwrap">' + backBtn() + '</div><h2 class="dd-sav-h2">' + esc(chapterTitle(state.id)) + '</h2>' + textBlock(c.html) + bottom();
+          return '<div class="dd-sav-topwrap">' + backBtn() + '</div><h2 class="dd-sav-h2">' + esc(chapterTitle(state.id)) + '</h2>' + textBlock(isEs() && api.chaptersEs[state.id] ? api.chaptersEs[state.id] : c.html) + bottom();
         case 'overview': return overviewHtml();
         case 'patterns': return patternsHtml();
         case 'pattern': return patternHtml(state.id);

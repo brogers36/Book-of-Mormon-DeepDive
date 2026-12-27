@@ -27,12 +27,12 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 ## The Savior in different languages
 
-`#savior` presents a comparative study of 125 languages and language varieties (2 October 2026) as an explorable section. `savior-study.js` holds the report text, the 125-language data table (one row per language: language, region, form, transliteration, literal gloss, strategy, source, confidence, IPA, breakdown), the outlier table, the references, and the study heading **The Savior in different languages**. The hub opens each part. Every part, list, and language card has a **← Go back** button at the top and at the bottom; it returns to the list you came from.
+`#savior` presents a comparative study of 125 languages and language varieties (2 October 2026) as an explorable section. `savior-study.js` holds the report text, the 125-language data table (one row per language: language, region, form, transliteration, literal gloss, strategy, source, confidence, IPA, breakdown), the outlier table, the references, and the study heading **The Savior in different languages**. `savior-study-es.js` holds the Spanish report text, notes, references, and the Spanish language name, literal gloss, and breakdown for each entry. The hub opens each part. Every part, list, and language card has a **← Go back** button at the top and at the bottom; it returns to the list you came from.
 
-- The report text and language data are in English. Buttons, filters, and menus follow the app language (EN and ES).
-- The Data table list is sorted alphabetically by language name for every filter and search.
+- The report text, language names, notes, and references are in English and Spanish. Buttons, filters, and menus follow the app language (EN and ES).
+- The Data table list is sorted alphabetically by the language name the reader sees, for every filter and search.
 - The counts and bars in **Corpus overview** are calculated from the 125 rows. The original report's figures are not included.
-- To change an entry, edit its row in `savior-study.js`, bump the `?v=` number on its script tag in `index.html`, and bump `CACHE` in `sw.js`.
+- To change an entry, edit its row in `savior-study.js` and its Spanish text in `savior-study-es.js`, bump the `?v=` numbers on their script tags in `index.html`, and bump `CACHE` in `sw.js`.
 
 ## Prophetic voices
 
