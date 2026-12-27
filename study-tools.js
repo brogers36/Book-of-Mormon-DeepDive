@@ -1,6 +1,9 @@
-/* DeepDive 47: study tools that work across every section.
+/* DeepDive 49: study tools that work across every section.
    - Text size buttons (A− / A+) for reading cards. The choice is saved on this device.
    - Listen button on verse cards and search verse results (uses the browser's own speech).
+   - Save a verse on any verse card, with a Saved verses list in My study.
+   - Reading mode: hide the bars and extras, and read in one calm column.
+   - Search from anywhere: a Search button in the top bar and the / key.
    - Continue card on Home for the last topic, search, guided path, or built path. */
 (function () {
   'use strict';
@@ -55,6 +58,127 @@
     tsUp.setAttribute('aria-label', larger); tsUp.title = larger;
   }
   applyText(false);
+
+  /* ---------------- Search from anywhere + Reading mode ---------------- */
+  const activeSection = () => {
+    const s = [...document.querySelectorAll('main>section')].find(x => !x.classList.contains('hidden'));
+    return s ? s.id : 'home';
+  };
+  let readBtn = null, readExit = null, reading = false;
+  let searchNavBtn = null;
+  if (navRight) {
+    const mkBtn = (id, glyph) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.id = id; b.className = 'dd-icon-btn'; b.textContent = glyph;
+      return b;
+    };
+    readBtn = mkBtn('ddReadBtn', '📖');
+    readBtn.setAttribute('aria-pressed', 'false');
+    searchNavBtn = mkBtn('ddSearchBtn', '🔍');
+    /* Put Search and Reading mode next to Home, so the right-hand controls stay on one row on phones. */
+    const homeBtn = $('v12Home');
+    if (homeBtn && homeBtn.parentNode) {
+      homeBtn.parentNode.insertBefore(readBtn, homeBtn.nextSibling);
+      homeBtn.parentNode.insertBefore(searchNavBtn, readBtn);
+    } else if (tsWrap && tsWrap.parentNode === navRight) {
+      navRight.insertBefore(readBtn, tsWrap);
+      navRight.insertBefore(searchNavBtn, readBtn);
+    } else {
+      navRight.appendChild(readBtn);
+      navRight.appendChild(searchNavBtn);
+    }
+    readBtn.onclick = () => setReading(!reading);
+    searchNavBtn.onclick = openSearch;
+  }
+  readExit = document.createElement('button');
+  readExit.type = 'button'; readExit.id = 'ddReadExit'; readExit.className = 'dd-read-exit'; readExit.hidden = true;
+  readExit.onclick = () => setReading(false);
+  document.body.appendChild(readExit);
+  function setReading(on) {
+    reading = !!on && activeSection() !== 'home';
+    document.body.classList.toggle('dd-reading', reading);
+    readExit.hidden = !reading;
+    if (readBtn) readBtn.setAttribute('aria-pressed', String(reading));
+    if (reading) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
+  }
+  function labelNavTools() {
+    if (searchNavBtn) {
+      const l = L('Search from anywhere', 'Buscar desde cualquier lugar');
+      searchNavBtn.setAttribute('aria-label', l); searchNavBtn.title = l + ' (/)';
+    }
+    if (readBtn) {
+      const l = L('Reading mode', 'Modo lectura');
+      readBtn.setAttribute('aria-label', l); readBtn.title = l;
+    }
+    if (readExit) readExit.textContent = '✕ ' + L('Exit reading mode', 'Salir del modo lectura');
+  }
+
+  /* Quick search dialog: works on every page. It runs the normal Search page. */
+  const searchDlg = document.createElement('div');
+  searchDlg.id = 'ddSearchDlg'; searchDlg.className = 'dd-search-dlg hidden';
+  searchDlg.setAttribute('role', 'dialog'); searchDlg.setAttribute('aria-modal', 'true'); searchDlg.setAttribute('aria-labelledby', 'ddSearchLabel');
+  searchDlg.innerHTML =
+    '<form id="ddSearchForm" class="dd-search-card" role="search" novalidate>' +
+      '<div class="dd-search-top"><label id="ddSearchLabel" for="ddSearchQuick"></label>' +
+      '<button type="button" id="ddSearchClose" class="dd-search-close">✕</button></div>' +
+      '<div class="dd-search-row"><input id="ddSearchQuick" type="search" autocomplete="off" spellcheck="false"><button type="submit" class="primary" id="ddSearchGo"></button></div>' +
+      '<p class="dd-search-hint" id="ddSearchHint"></p></form>';
+  document.body.appendChild(searchDlg);
+  const quickInput = $('ddSearchQuick');
+  let searchOpener = null;
+  function labelSearch() {
+    const l = $('ddSearchLabel'), b = $('ddSearchGo'), c = $('ddSearchClose'), h = $('ddSearchHint');
+    if (l) l.textContent = L('Search from anywhere', 'Buscar desde cualquier lugar');
+    if (quickInput) quickInput.placeholder = L('Enter a word or exact phrase', 'Escribe una palabra o frase exacta');
+    if (b) b.textContent = L('Search', 'Buscar');
+    if (c) { c.setAttribute('aria-label', L('Close search', 'Cerrar búsqueda')); c.title = L('Close', 'Cerrar'); }
+    if (h) h.textContent = L('Searches the whole Book of Mormon and opens the Search page. Tip: press / to open this box.', 'Busca en todo el Libro de Mormón y abre la página Buscar. Consejo: pulsa / para abrir esta caja.');
+    searchDlg.setAttribute('aria-label', L('Search from anywhere', 'Buscar desde cualquier lugar'));
+  }
+  function openSearch() {
+    if (!searchDlg.classList.contains('hidden')) { try { quickInput.focus(); } catch (e) {} return; }
+    searchOpener = document.activeElement;
+    const cur = $('searchInput');
+    quickInput.value = cur ? cur.value : '';
+    searchDlg.classList.remove('hidden');
+    labelSearch();
+    setTimeout(() => { try { quickInput.focus(); quickInput.select(); } catch (e) {} }, 20);
+  }
+  function closeSearch(refocus) {
+    if (searchDlg.classList.contains('hidden')) return;
+    searchDlg.classList.add('hidden');
+    if (refocus !== false && searchOpener && typeof searchOpener.focus === 'function' && document.body.contains(searchOpener)) {
+      try { searchOpener.focus(); } catch (e) {}
+    }
+    searchOpener = null;
+  }
+  function runQuickSearch(q) {
+    const v = clean(q == null ? '' : q);
+    if (!v) { try { quickInput.focus(); } catch (e) {} return; }
+    closeSearch(false);
+    setReading(false);
+    const target = $('searchInput');
+    if (target) target.value = v;
+    if (typeof window.tab === 'function') window.tab('search');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    setTimeout(() => { const b = $('searchBtn'); if (b) b.click(); else if (typeof window.search === 'function') window.search(); }, 50);
+  }
+  $('ddSearchForm').addEventListener('submit', e => { e.preventDefault(); runQuickSearch(quickInput.value); });
+  $('ddSearchClose').onclick = () => closeSearch(true);
+  searchDlg.addEventListener('click', e => { if (e.target === searchDlg) closeSearch(true); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!searchDlg.classList.contains('hidden')) { e.preventDefault(); closeSearch(true); return; }
+      if (reading && !document.querySelector('.dd27-overlay:not(.hidden)')) setReading(false);
+      return;
+    }
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (document.querySelector('.dd27-overlay:not(.hidden)')) return;
+    e.preventDefault();
+    openSearch();
+  });
 
   /* ---------------- Listen ---------------- */
   /* Browsers have speechSynthesis. Android WebView does not, so the app uses
@@ -205,15 +329,165 @@
   let scanTimer = 0;
   function scheduleScan() {
     if (scanTimer) return;
-    scanTimer = setTimeout(() => { scanTimer = 0; decorateListen(); relabelListen(); }, 80);
+    scanTimer = setTimeout(() => { scanTimer = 0; decorateListen(); decorateSave(); relabelListen(); refreshSaveButtons(); }, 80);
   }
   new MutationObserver(scheduleScan).observe(main, { childList: true, subtree: true });
   scheduleScan();
   if (typeof window.tab === 'function') {
     const origTab = window.tab;
-    window.tab = function () { stopSpeech(); return origTab.apply(this, arguments); };
+    window.tab = function () {
+      stopSpeech();
+      setReading(false);
+      if (typeof closeSearch === 'function') closeSearch(false);
+      const r = origTab.apply(this, arguments);
+      if (activeSection() === 'saved') renderSaved();
+      return r;
+    };
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeech(); });
+
+  /* ---------------- Saved verses ---------------- */
+  const SAVED_KEY = 'deepdive-saved-verses-v1';
+  let saved = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+    if (Array.isArray(raw)) {
+      saved = raw.filter(x => x && typeof x.ref === 'string' && typeof x.text === 'string' && clean(x.ref) && clean(x.text)).map(x => ({
+        ref: clean(x.ref), text: clean(x.text),
+        url: typeof x.url === 'string' ? x.url : '',
+        pdf: typeof x.pdf === 'string' ? x.pdf : ''
+      }));
+    }
+  } catch (e) { saved = []; }
+  function savedKey(d) { return clean(d.ref).toLowerCase() + '|' + clean(d.text).toLowerCase().slice(0, 60); }
+  function isSaved(d) { const k = savedKey(d); return saved.some(x => savedKey(x) === k); }
+  function persistSaved() { try { localStorage.setItem(SAVED_KEY, JSON.stringify(saved.slice(-300))); } catch (e) {} }
+  function verseData(card) {
+    if (!card) return null;
+    if (card.classList.contains('verse-result')) {
+      const b = card.querySelector(':scope > b'), p = card.querySelector(':scope > p');
+      if (!b || !p) return null;
+      const ref = clean(b.textContent), text = clean(p.textContent);
+      if (!ref || !text) return null;
+      const link = b.querySelector('a');
+      const pdf = card.querySelector(':scope > .result-actions a[href*="book-of-mormon.pdf"]');
+      return { ref: ref, text: text, url: link ? (link.getAttribute('href') || '') : '', pdf: pdf ? (pdf.getAttribute('href') || '') : '' };
+    }
+    const strong = card.querySelector(':scope > strong'), p = card.querySelector(':scope > p.scripture-summary');
+    if (!strong || !p) return null;
+    const ref = clean(strong.textContent), text = clean(p.textContent);
+    if (!ref || !text) return null;
+    const row = card.querySelector(':scope > .flex');
+    let url = '', pdf = '';
+    if (row) row.querySelectorAll('a[target]').forEach(a => {
+      const h = a.getAttribute('href') || '';
+      if (!h) return;
+      if (/\.pdf(?:#|$)/i.test(h)) { if (!pdf) pdf = h; }
+      else if (!url) url = h;
+    });
+    if (!url) {
+      try { if (window.VerseSearch && typeof VerseSearch.verseUrl === 'function') url = VerseSearch.verseUrl(ref, es() ? 'spa' : 'eng'); } catch (e) {}
+    }
+    return { ref: ref, text: text, url: url, pdf: pdf };
+  }
+  function setSaveBtn(btn) {
+    if (!btn) return;
+    const d = verseData(btn.closest('.verse, .verse-result'));
+    const on = d ? isSaved(d) : false;
+    const label = on ? '★ ' + L('Saved', 'Guardado') : '☆ ' + L('Save', 'Guardar');
+    if (btn.textContent !== label) btn.textContent = label;
+    const tip = on ? L('Remove from saved verses', 'Quitar de los versículos guardados') : L('Save this verse', 'Guardar este versículo');
+    if (btn.title !== tip) btn.title = tip;
+    if (btn.getAttribute('aria-label') !== tip) btn.setAttribute('aria-label', tip);
+    if (btn.getAttribute('aria-pressed') !== String(on)) btn.setAttribute('aria-pressed', String(on));
+  }
+  function refreshSaveButtons() { main.querySelectorAll('.dd-save').forEach(setSaveBtn); }
+  function makeSaveBtn() {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dd-save'; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => toggleSave(b);
+    setSaveBtn(b);
+    return b;
+  }
+  function decorateSave() {
+    main.querySelectorAll('.verse').forEach(card => {
+      if (card.querySelector('.dd-save')) return;
+      const row = card.querySelector(':scope > .flex');
+      if (!row || !verseData(card)) return;
+      row.appendChild(makeSaveBtn());
+    });
+    main.querySelectorAll('.result.verse-result').forEach(card => {
+      if (card.querySelector('.dd-save')) return;
+      const row = card.querySelector(':scope > .result-actions');
+      if (!row || !verseData(card)) return;
+      row.appendChild(makeSaveBtn());
+    });
+  }
+  function toggleSave(btn) {
+    const card = btn.closest('.verse, .verse-result');
+    const d = verseData(card);
+    if (!d) return;
+    const k = savedKey(d);
+    const idx = saved.findIndex(x => savedKey(x) === k);
+    const inSaved = !!(card && card.closest('#savedList'));
+    if (idx > -1) saved.splice(idx, 1);
+    else {
+      saved.push({ ref: d.ref, text: d.text, url: d.url || '', pdf: d.pdf || '' });
+      if (saved.length > 300) saved = saved.slice(-300);
+    }
+    persistSaved();
+    if (inSaved || activeSection() === 'saved') renderSaved();
+    else refreshSaveButtons();
+  }
+  function renderSaved() {
+    const host = $('savedList');
+    if (!host) return;
+    host.textContent = '';
+    if (!saved.length) {
+      const empty = document.createElement('p');
+      empty.className = 'dd-saved-empty';
+      empty.textContent = L('No saved verses yet. Tap ☆ Save on any verse card.', 'Aún no hay versículos guardados. Toca ☆ Guardar en cualquier tarjeta de versículo.');
+      host.appendChild(empty);
+      return;
+    }
+    saved.slice().reverse().forEach(d => {
+      const card = document.createElement('div');
+      card.className = 'verse';
+      card.dataset.ddSaved = savedKey(d);
+      const strong = document.createElement('strong');
+      strong.textContent = d.ref;
+      const p = document.createElement('p');
+      p.className = 'scripture-summary';
+      p.textContent = d.text;
+      const row = document.createElement('div');
+      row.className = 'flex';
+      row.style.marginTop = '9px';
+      if (d.url) {
+        const a = document.createElement('a');
+        a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = L('Read scripture ↗', 'Leer escritura ↗');
+        row.appendChild(a);
+      }
+      if (d.pdf) {
+        const a = document.createElement('a');
+        a.href = d.pdf; a.target = '_blank'; a.rel = 'noopener';
+        const m = d.pdf.match(/page=(\d+)/);
+        a.textContent = m ? L('Open PDF at page ' + m[1] + ' ↗', 'Abrir PDF en la página ' + m[1] + ' ↗') : L('Open PDF ↗', 'Abrir PDF ↗');
+        row.appendChild(a);
+      }
+      card.appendChild(strong); card.appendChild(p); card.appendChild(row);
+      host.appendChild(card);
+    });
+    scheduleScan();
+  }
+  function labelSaved() {
+    const sec = $('saved');
+    if (!sec) return;
+    const h = sec.querySelector('.panel > h2');
+    if (h) h.textContent = L('Saved verses', 'Versículos guardados');
+    const p = sec.querySelector('.panel > p.muted');
+    if (p) p.textContent = L('Verses you save stay on this device. Tap ★ Saved on a card to take it out.', 'Los versículos que guardas se quedan en este dispositivo. Toca ★ Guardado en una tarjeta para quitarlo.');
+  }
 
   /* ---------------- Continue card ---------------- */
   const CONT_KEY = 'deepdive-continue-v1';
@@ -379,8 +653,13 @@
     window.search.__ddWrapped = true;
   }
 
+  labelNavTools(); labelSearch(); labelSaved(); renderSaved();
+
   $('v12Language')?.addEventListener('click', () => {
     stopSpeech();
-    setTimeout(() => { labelText(); relabelListen(); renderContinue(); }, 320);
+    setTimeout(() => {
+      labelText(); relabelListen(); renderContinue();
+      labelNavTools(); labelSearch(); labelSaved(); renderSaved();
+    }, 320);
   });
 })();
