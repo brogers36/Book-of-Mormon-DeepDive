@@ -21,6 +21,10 @@ The script exits with code 1 when a quote, its link, or a Spanish link fails. A 
 
 The script exits with code 1 when an English quote or its link fails. Lines that start with `ES?` list Spanish quotes that differ from the official Spanish page.
 
+## Come Follow Me
+
+`come-follow-me.js` holds the weekly Come Follow Me lessons for 2026 (Old Testament) and 2027 (New Testament), with the DeepDive topics and Book of Mormon search words for each week. The section shows the lesson for today's date, links to the official lesson on ChurchofJesusChrist.org, and opens the related topics and searches in the app. Add the next year's manual to `YEARS` when the Church publishes it, and keep the `?v=` number in `index.html` and the cache name in `sw.js` current after a change.
+
 ## Privacy and offline use
 
 `privacy.html` is the privacy policy (English and Spanish). The footer of the app links to it. The privacy policy URL for the store is `https://brogers36.github.io/Book-of-Mormon-DeepDive/privacy.html`.
