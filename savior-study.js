@@ -293,7 +293,7 @@ var REFS_HTML = [
   function sortEntries(list, es) {
     return list.slice().sort(function (a, b) {
       var x = String(es ? a.langEs : a.lang), y = String(es ? b.langEs : b.lang);
-      return x.localeCompare(y, undefined, { sensitivity: 'base' }) || (x < y ? -1 : x > y ? 1 : 0);
+      return x.localeCompare(y, es ? 'es' : undefined, { sensitivity: 'base' }) || (x < y ? -1 : x > y ? 1 : 0);
     });
   }
   var api = { entries: ENTRIES, regions: REGIONS, strategies: STRATEGIES, chapters: CHAPTERS,
@@ -369,7 +369,7 @@ var REFS_HTML = [
         '<h2 class="dd-sav-h2">' + esc(L('The Savior in different languages', 'El Salvador en distintos idiomas')) + '</h2>' +
         '<p class="dd-sav-lead">' + esc(L('A comparative exploratory study of 125 languages and language varieties', 'Un estudio comparativo exploratorio de 125 lenguas y variedades lingüísticas')) + '</p>' +
         '<p class="dd-sav-meta">' + esc(L('Prepared 2 October 2026 · 125 languages · 11 regions · 8 translation strategies', 'Preparado el 2 de octubre de 2026 · 125 lenguas · 11 regiones · 8 estrategias de traducción')) + '</p>' +
-        '<p class="dd-sav-note">' + esc(L('This section presents a comparative study of 125 languages and language varieties (2 October 2026). The report text, language names, notes, and references are in your language. Counts and bars are calculated from the data table.', 'Esta sección presenta un estudio comparativo de 125 lenguas y variedades lingüísticas (2 de octubre de 2026). El texto del informe, los nombres de las lenguas, las notas y las referencias están en tu idioma. Los conteos y las barras se calculan con la tabla de datos.')) + '</p>' +
+        '<p class="dd-sav-note">' + esc(L('This section presents a comparative study of 125 languages and language varieties (2 October 2026). The report text, language names, notes, and references are in your language. Counts and bars are calculated from the data table.', 'Esta sección presenta un estudio comparativo de 125 lenguas y variedades lingüísticas (2 de octubre de 2026). El texto del informe, los nombres de las lenguas, las notas y las referencias están en tu idioma. Los conteos y las barras se calculan a partir de la tabla de datos.')) + '</p>' +
         '<button type="button" class="dd-sav-cta" data-sav-explore>' + esc(L('Explore the 125 languages', 'Explora las 125 lenguas')) + ' →</button>' +
         '</div>' +
         '<div class="dd-sav-list">' + cards + '</div>';
@@ -449,7 +449,7 @@ var REFS_HTML = [
         '<h3 class="dd-sav-h3">' + esc(L('Languages by translation strategy', 'Lenguas por estrategia de traducción')) + '</h3>' +
         '<p class="dd-sav-sub">' + esc(L('Tap a strategy to see its languages in the data table.', 'Toca una estrategia para ver sus lenguas en la tabla de datos.')) + '</p>' +
         bars('s') +
-        '<p class="dd-sav-note">' + esc(L('Figures 1–3 of the original report (coverage, strategy frequency, word cloud) are not included here. The counts above come from the data table.', 'Las figuras 1–3 del informe original (cobertura, frecuencia de estrategias, nube de palabras) no están incluidas aquí. Los conteos de arriba salen de la tabla de datos.')) + '</p>' +
+        '<p class="dd-sav-note">' + esc(L('Figures 1–3 of the original report (coverage, strategy frequency, word cloud) are not included here. The counts above come from the data table.', 'Las figuras 1–3 del informe original (cobertura, frecuencia de estrategias, nube de palabras) no están incluidas aquí. Los conteos de arriba se calculan a partir de la tabla de datos.')) + '</p>' +
         bottom();
     }
 

@@ -119,8 +119,9 @@ test('all 125 languages show a Spanish name, gloss and breakdown, sorted by the 
   }
   assert.equal(new Set(S.entries.map(e => e.langEs)).size, 125, 'Spanish language names must be unique');
   const sorted = S.sortEntries(S.entries, true).map(e => e.langEs);
-  const expected = S.entries.map(e => e.langEs).slice().sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const expected = S.entries.map(e => e.langEs).slice().sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
   assert.deepEqual(sorted, expected);
+  assert.ok(sorted.indexOf("Ñe'engatú") > sorted.indexOf('Niuano'), 'Spanish order puts Ñ after N');
   assert.ok(js.includes('sortEntries(api.entries.filter'), 'fillRows must sort the filtered list');
   assert.ok(js.includes('}), isEs());'), 'fillRows must sort by the Spanish name when Spanish is on');
   assert.ok(js.includes('es ? e.langEs : e.lang'), 'rows and entry view must show the Spanish name');
