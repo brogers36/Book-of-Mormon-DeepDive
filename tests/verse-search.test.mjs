@@ -89,6 +89,17 @@ test('a verse reference links to the Church site in the current language', () =>
   assert.equal(VS.verseUrl(''), '');
 });
 
+test('verse links also work for the Bible, Doctrine and Covenants, and Pearl of Great Price', () => {
+  assert.equal(VS.verseUrl('John 3:16'), 'https://www.churchofjesuschrist.org/study/scriptures/nt/john/3?lang=eng&id=p16#p16');
+  assert.equal(VS.verseUrl('John 3:16', 'spa'), 'https://www.churchofjesuschrist.org/study/scriptures/nt/john/3?lang=spa&id=p16#p16');
+  assert.equal(VS.verseUrl('Genesis 1:1'), 'https://www.churchofjesuschrist.org/study/scriptures/ot/gen/1?lang=eng&id=p1#p1');
+  assert.equal(VS.verseUrl('D&C 19:16-19'), 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/19?lang=eng&id=p16#p16');
+  assert.equal(VS.verseUrl('Moses 4:2'), 'https://www.churchofjesuschrist.org/study/scriptures/pgp/moses/4?lang=eng&id=p2#p2');
+  assert.equal(VS.verseUrl('Articles of Faith 1:4'), 'https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng&id=p4#p4');
+  /* The exported BOOKS map stays Book of Mormon only, because the full text is the Book of Mormon. */
+  assert.ok(Object.keys(VS.BOOKS).every(book => !['John', 'Genesis', 'D&C', 'Moses'].includes(book)));
+});
+
 test('the search snippet keeps the query in view', () => {
   const v = byRef()['Moroni 7:45'];
   const snip = VS.snippet(v.text, 'charity');

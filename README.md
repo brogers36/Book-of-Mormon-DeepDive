@@ -54,6 +54,10 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 The Topics study page and Search show the first results and add **Show more verses**, **Show more topics**, or **Show more PDF pages** buttons when more matches exist. `TopicWeb.build` returns every matching topic; the page shows six at first.
 
+## Standard works in topics
+
+Every study topic in `TOPICS` (in `index.html`) has references from the Bible, the Book of Mormon, the Doctrine and Covenants, and the Pearl of Great Price. `topic-web.js` reads citations from all four works, in English or Spanish (for example `John 3:16`, `D&C 19:16-19`, `Moses 4:2`, `Juan 3:16`, `DyC 19:16-19`, `Moisés 4:2`), and links each one to ChurchofJesusChrist.org in the app language. The full-text search scans only the extracted text of the Book of Mormon PDF that comes with the app (2013 English edition). In Spanish, the quiz is named **Prueba de conocimiento**.
+
 ## Footer
 
 The footer links to the LDS scriptures online on ChurchofJesusChrist.org (English or Spanish, following the app language). It also shows **© 2026 Brandon M. A. Rogers. All rights reserved.** and says that no part of the work may be used to train artificial intelligence (AI) models.

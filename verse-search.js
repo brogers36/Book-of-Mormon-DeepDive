@@ -25,6 +25,11 @@
 
   var SINGLE = { 'Enos': 1, 'Jarom': 1, 'Omni': 1, 'Words of Mormon': 1, '4 Nephi': 1 };
   var SLUGS = { '1 Nephi': '1-ne', '2 Nephi': '2-ne', '3 Nephi': '3-ne', '4 Nephi': '4-ne', 'Words of Mormon': 'w-of-m', 'Jacob': 'jacob', 'Enos': 'enos', 'Jarom': 'jarom', 'Omni': 'omni', 'Mosiah': 'mosiah', 'Alma': 'alma', 'Helaman': 'hel', 'Mormon': 'morm', 'Ether': 'ether', 'Moroni': 'moro' };
+  /* Every standard work, for verse links outside the Book of Mormon full text. */
+  var ALL_SLUGS = { '1 Nephi': 'bofm/1-ne', '2 Nephi': 'bofm/2-ne', '3 Nephi': 'bofm/3-ne', '4 Nephi': 'bofm/4-ne', 'Words of Mormon': 'bofm/w-of-m', 'Jacob': 'bofm/jacob', 'Enos': 'bofm/enos', 'Jarom': 'bofm/jarom', 'Omni': 'bofm/omni', 'Mosiah': 'bofm/mosiah', 'Alma': 'bofm/alma', 'Helaman': 'bofm/hel', 'Mormon': 'bofm/morm', 'Ether': 'bofm/ether', 'Moroni': 'bofm/moro',
+    'Genesis': 'ot/gen', 'Exodus': 'ot/ex', 'Leviticus': 'ot/lev', 'Numbers': 'ot/num', 'Deuteronomy': 'ot/deut', 'Joshua': 'ot/josh', 'Judges': 'ot/judg', 'Ruth': 'ot/ruth', '1 Samuel': 'ot/1-sam', '2 Samuel': 'ot/2-sam', '1 Kings': 'ot/1-kgs', '2 Kings': 'ot/2-kgs', '1 Chronicles': 'ot/1-chr', '2 Chronicles': 'ot/2-chr', 'Ezra': 'ot/ezra', 'Nehemiah': 'ot/neh', 'Esther': 'ot/esth', 'Job': 'ot/job', 'Psalm': 'ot/ps', 'Proverbs': 'ot/prov', 'Ecclesiastes': 'ot/eccl', 'Song of Solomon': 'ot/song', 'Isaiah': 'ot/isa', 'Jeremiah': 'ot/jer', 'Lamentations': 'ot/lam', 'Ezekiel': 'ot/ezek', 'Daniel': 'ot/dan', 'Hosea': 'ot/hosea', 'Joel': 'ot/joel', 'Amos': 'ot/amos', 'Obadiah': 'ot/obad', 'Jonah': 'ot/jonah', 'Micah': 'ot/micah', 'Nahum': 'ot/nahum', 'Habakkuk': 'ot/hab', 'Zephaniah': 'ot/zeph', 'Haggai': 'ot/hag', 'Zechariah': 'ot/zech', 'Malachi': 'ot/mal',
+    'Matthew': 'nt/matt', 'Mark': 'nt/mark', 'Luke': 'nt/luke', 'John': 'nt/john', 'Acts': 'nt/acts', 'Romans': 'nt/rom', '1 Corinthians': 'nt/1-cor', '2 Corinthians': 'nt/2-cor', 'Galatians': 'nt/gal', 'Ephesians': 'nt/eph', 'Philippians': 'nt/philip', 'Colossians': 'nt/col', '1 Thessalonians': 'nt/1-thess', '2 Thessalonians': 'nt/2-thess', '1 Timothy': 'nt/1-tim', '2 Timothy': 'nt/2-tim', 'Titus': 'nt/titus', 'Philemon': 'nt/philem', 'Hebrews': 'nt/heb', 'James': 'nt/james', '1 Peter': 'nt/1-pet', '2 Peter': 'nt/2-pet', '1 John': 'nt/1-john', '2 John': 'nt/2-john', '3 John': 'nt/3-john', 'Jude': 'nt/jude', 'Revelation': 'nt/rev',
+    'D&C': 'dc-testament/dc', 'Moses': 'pgp/moses', 'Abraham': 'pgp/abr', 'Joseph Smith—Matthew': 'pgp/js-m', 'Joseph Smith—History': 'pgp/js-h', 'Articles of Faith': 'pgp/a-of-f' };
 
   function normBook(name) {
     return String(name || '').replace(/\s+/g, ' ').trim()
@@ -222,9 +227,9 @@
   function verseUrl(ref, lang) {
     var m = String(ref || '').match(/^(.+?)\s+(\d+)(?::\s*(\d+))?/);
     if (!m) return '';
-    var slug = SLUGS[m[1]];
+    var slug = ALL_SLUGS[m[1]];
     if (!slug) return '';
-    var base = 'https://www.churchofjesuschrist.org/study/scriptures/bofm/' + slug + '/' + m[2] + '?lang=' + (lang === 'spa' ? 'spa' : 'eng');
+    var base = 'https://www.churchofjesuschrist.org/study/scriptures/' + slug + '/' + m[2] + '?lang=' + (lang === 'spa' ? 'spa' : 'eng');
     if (!m[3]) return base;
     return base + '&id=p' + m[3] + '#p' + m[3];
   }

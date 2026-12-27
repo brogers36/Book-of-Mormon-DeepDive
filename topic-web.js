@@ -10,9 +10,6 @@
   'use strict';
 
   var STOP = { the: 1, a: 1, an: 1, and: 1, or: 1, of: 1, in: 1, to: 1, for: 1, with: 1, on: 1, about: 1, is: 1, are: 1, be: 1, by: 1, from: 1, as: 1, at: 1, it: 1, its: 1, that: 1, this: 1, into: 1, how: 1, what: 1, why: 1, who: 1, de: 1, la: 1, el: 1, los: 1, las: 1, y: 1, en: 1, del: 1, al: 1, que: 1, un: 1, una: 1, sobre: 1, con: 1, por: 1, para: 1 };
-  var BOOKS = { 'words of mormon': 'Words of Mormon', '1 nephi': '1 Nephi', '2 nephi': '2 Nephi', '3 nephi': '3 Nephi', '4 nephi': '4 Nephi', 'jacob': 'Jacob', 'enos': 'Enos', 'jarom': 'Jarom', 'omni': 'Omni', 'mosiah': 'Mosiah', 'alma': 'Alma', 'helaman': 'Helaman', 'mormon': 'Mormon', 'ether': 'Ether', 'moroni': 'Moroni' };
-  var BOOK_PATTERN = /^(words of mormon|[1-4]\s+nephi|jacob|enos|jarom|omni|mosiah|alma|helaman|mormon|ether|moroni)\b\s*(\d+)?(?:\s*:\s*(\d+(?:\s*[-\u2013]\s*\d+)?))?/i;
-
   function normalize(text) {
     return String(text == null ? '' : text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
@@ -21,10 +18,125 @@
   function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function hasWord(normalizedText, word) { return new RegExp('(^| )' + escapeRegExp(word) + '( |$)').test(normalizedText); }
 
+  /* Standard works: Bible, Book of Mormon, Doctrine and Covenants, and
+     Pearl of Great Price. Each row is [work, citation name, URL slug, Spanish name]. */
+  var WORKS = [
+    ['bofm', '1 Nephi', '1-ne', '1 Nefi'],
+    ['bofm', '2 Nephi', '2-ne', '2 Nefi'],
+    ['bofm', '3 Nephi', '3-ne', '3 Nefi'],
+    ['bofm', '4 Nephi', '4-ne', '4 Nefi'],
+    ['bofm', 'Words of Mormon', 'w-of-m', 'Palabras de Mormón'],
+    ['bofm', 'Jacob', 'jacob', 'Jacob'],
+    ['bofm', 'Enos', 'enos', 'Enós'],
+    ['bofm', 'Jarom', 'jarom', 'Jarom'],
+    ['bofm', 'Omni', 'omni', 'Omni'],
+    ['bofm', 'Mosiah', 'mosiah', 'Mosíah'],
+    ['bofm', 'Alma', 'alma', 'Alma'],
+    ['bofm', 'Helaman', 'hel', 'Helamán'],
+    ['bofm', 'Mormon', 'morm', 'Mormón'],
+    ['bofm', 'Ether', 'ether', 'Éter'],
+    ['bofm', 'Moroni', 'moro', 'Moroni'],
+    ['ot', 'Genesis', 'gen', 'Génesis'],
+    ['ot', 'Exodus', 'ex', 'Éxodo'],
+    ['ot', 'Leviticus', 'lev', 'Levítico'],
+    ['ot', 'Numbers', 'num', 'Números'],
+    ['ot', 'Deuteronomy', 'deut', 'Deuteronomio'],
+    ['ot', 'Joshua', 'josh', 'Josué'],
+    ['ot', 'Judges', 'judg', 'Jueces'],
+    ['ot', 'Ruth', 'ruth', 'Rut'],
+    ['ot', '1 Samuel', '1-sam', '1 Samuel'],
+    ['ot', '2 Samuel', '2-sam', '2 Samuel'],
+    ['ot', '1 Kings', '1-kgs', '1 Reyes'],
+    ['ot', '2 Kings', '2-kgs', '2 Reyes'],
+    ['ot', '1 Chronicles', '1-chr', '1 Crónicas'],
+    ['ot', '2 Chronicles', '2-chr', '2 Crónicas'],
+    ['ot', 'Ezra', 'ezra', 'Esdras'],
+    ['ot', 'Nehemiah', 'neh', 'Nehemías'],
+    ['ot', 'Esther', 'esth', 'Ester'],
+    ['ot', 'Job', 'job', 'Job'],
+    ['ot', 'Psalm', 'ps', 'Salmos'],
+    ['ot', 'Proverbs', 'prov', 'Proverbios'],
+    ['ot', 'Ecclesiastes', 'eccl', 'Eclesiastés'],
+    ['ot', 'Song of Solomon', 'song', 'Cantares'],
+    ['ot', 'Isaiah', 'isa', 'Isaías'],
+    ['ot', 'Jeremiah', 'jer', 'Jeremías'],
+    ['ot', 'Lamentations', 'lam', 'Lamentaciones'],
+    ['ot', 'Ezekiel', 'ezek', 'Ezequiel'],
+    ['ot', 'Daniel', 'dan', 'Daniel'],
+    ['ot', 'Hosea', 'hosea', 'Oseas'],
+    ['ot', 'Joel', 'joel', 'Joel'],
+    ['ot', 'Amos', 'amos', 'Amós'],
+    ['ot', 'Obadiah', 'obad', 'Obadías'],
+    ['ot', 'Jonah', 'jonah', 'Jonás'],
+    ['ot', 'Micah', 'micah', 'Miqueas'],
+    ['ot', 'Nahum', 'nahum', 'Nahúm'],
+    ['ot', 'Habakkuk', 'hab', 'Habacuc'],
+    ['ot', 'Zephaniah', 'zeph', 'Sofonías'],
+    ['ot', 'Haggai', 'hag', 'Hageo'],
+    ['ot', 'Zechariah', 'zech', 'Zacarías'],
+    ['ot', 'Malachi', 'mal', 'Malaquías'],
+    ['nt', 'Matthew', 'matt', 'Mateo'],
+    ['nt', 'Mark', 'mark', 'Marcos'],
+    ['nt', 'Luke', 'luke', 'Lucas'],
+    ['nt', 'John', 'john', 'Juan'],
+    ['nt', 'Acts', 'acts', 'Hechos'],
+    ['nt', 'Romans', 'rom', 'Romanos'],
+    ['nt', '1 Corinthians', '1-cor', '1 Corintios'],
+    ['nt', '2 Corinthians', '2-cor', '2 Corintios'],
+    ['nt', 'Galatians', 'gal', 'Gálatas'],
+    ['nt', 'Ephesians', 'eph', 'Efesios'],
+    ['nt', 'Philippians', 'philip', 'Filipenses'],
+    ['nt', 'Colossians', 'col', 'Colosenses'],
+    ['nt', '1 Thessalonians', '1-thess', '1 Tesalonicenses'],
+    ['nt', '2 Thessalonians', '2-thess', '2 Tesalonicenses'],
+    ['nt', '1 Timothy', '1-tim', '1 Timoteo'],
+    ['nt', '2 Timothy', '2-tim', '2 Timoteo'],
+    ['nt', 'Titus', 'titus', 'Tito'],
+    ['nt', 'Philemon', 'philem', 'Filemón'],
+    ['nt', 'Hebrews', 'heb', 'Hebreos'],
+    ['nt', 'James', 'james', 'Santiago'],
+    ['nt', '1 Peter', '1-pet', '1 Pedro'],
+    ['nt', '2 Peter', '2-pet', '2 Pedro'],
+    ['nt', '1 John', '1-john', '1 Juan'],
+    ['nt', '2 John', '2-john', '2 Juan'],
+    ['nt', '3 John', '3-john', '3 Juan'],
+    ['nt', 'Jude', 'jude', 'Judas'],
+    ['nt', 'Revelation', 'rev', 'Apocalipsis'],
+    ['dc', 'D&C', 'dc', 'DyC'],
+    ['pgp', 'Moses', 'moses', 'Moisés'],
+    ['pgp', 'Abraham', 'abr', 'Abraham'],
+    ['pgp', 'Joseph Smith—Matthew', 'js-m', 'José Smith—Mateo'],
+    ['pgp', 'Joseph Smith—History', 'js-h', 'José Smith—Historia'],
+    ['pgp', 'Articles of Faith', 'a-of-f', 'Artículos de Fe']
+  ];
+  var SLUGS = {}, ES_NAME = {}, aliasToCanon = {};
+  function stripAccents(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function addAlias(a, canon) { if (a) aliasToCanon[String(a).toLowerCase()] = canon; }
+  WORKS.forEach(function (w) {
+    var group = w[0], name = w[1], slug = w[2], es = w[3];
+    var prefix = group === 'bofm' ? 'bofm/' : group === 'dc' ? 'dc-testament/' : group + '/';
+    SLUGS[name] = prefix + slug;
+    ES_NAME[name] = es;
+    var variants = [name, es];
+    [name, es].forEach(function (v) {
+      if (v.indexOf('\u2014') >= 0) variants.push(v.replace(/\u2014/g, '-'), v.replace(/\u2014/g, ' '));
+    });
+    variants.slice().forEach(function (v) { variants.push(stripAccents(v)); });
+    variants.forEach(function (v) { addAlias(v, name); });
+  });
+  /* Common alternate names. */
+  [['Psalms', 'Psalm'], ['Song of Songs', 'Song of Solomon'], ['Doctrine and Covenants', 'D&C'],
+   ['Doctrine & Covenants', 'D&C'], ['D and C', 'D&C'], ['DC', 'D&C'], ['A of F', 'Articles of Faith'],
+   ['JS-H', 'Joseph Smith—History'], ['JS—H', 'Joseph Smith—History'], ['JS-M', 'Joseph Smith—Matthew'], ['JS—M', 'Joseph Smith—Matthew']
+  ].forEach(function (p) { addAlias(p[0], p[1]); });
+  var ALIAS_PATTERN = Object.keys(aliasToCanon).sort(function (a, b) { return b.length - a.length; }).map(escapeRegExp).join('|');
+  var BOOK_PATTERN = new RegExp('^(' + ALIAS_PATTERN + ')\\b\\s*(\\d+)?(?:\\s*:\\s*(\\d+(?:\\s*[-\\u2013]\\s*\\d+)?))?', 'i');
+  var REF_TEXT = new RegExp('(^|[^A-Za-z0-9\\u00c0-\\u024f])(' + ALIAS_PATTERN + ')\\s+(\\d+)(?:\\s*:\\s*(\\d+(?:\\s*[-\\u2013]\\s*\\d+)?))?', 'i');
+
   function parseReference(input) {
     var m = clean(input).match(BOOK_PATTERN);
     if (!m) return null;
-    var book = BOOKS[m[1].toLowerCase().replace(/\s+/g, ' ')];
+    var book = aliasToCanon[m[1].toLowerCase()];
     if (!book) return null;
     var chapter = m[2] ? Number(m[2]) : null;
     var verses = m[3] ? m[3].replace(/\s+/g, '') : null;
@@ -35,26 +147,27 @@
     if (!m) return null;
     return { book: m[1], chapter: Number(m[2]), verses: m[3] ? m[3].replace(/\s+/g, '') : null, chapterKey: m[1] + ' ' + m[2] };
   }
-  var SLUGS = { '1 Nephi': '1-ne', '2 Nephi': '2-ne', '3 Nephi': '3-ne', '4 Nephi': '4-ne', 'Words of Mormon': 'w-of-m', 'Jacob': 'jacob', 'Enos': 'enos', 'Jarom': 'jarom', 'Omni': 'omni', 'Mosiah': 'mosiah', 'Alma': 'alma', 'Helaman': 'hel', 'Mormon': 'morm', 'Ether': 'ether', 'Moroni': 'moro' };
-  var REF_NAMES = 'palabras de morm[o\u00f3]n|words of mormon|[1-4]\\s*nefi|[1-4]\\s*nephi|en[o\u00f3]s|jarom|omni|jacob|mos[i\u00ed]ah|alma|helam[a\u00e1]n|morm[o\u00f3]n|[e\u00e9]ther|moroni';
-  var REF_TEXT = new RegExp('(^|[^A-Za-z0-9\\u00c0-\\u024f])(' + REF_NAMES + ')\\s+(\\d+)(?:\\s*:\\s*(\\d+(?:\\s*[-\\u2013]\\s*\\d+)?))?', 'i');
-  var BOOK_CANON = { 'palabras de mormon': 'Words of Mormon', 'words of mormon': 'Words of Mormon', '1 nefi': '1 Nephi', '2 nefi': '2 Nephi', '3 nefi': '3 Nephi', '4 nefi': '4 Nephi', '1 nephi': '1 Nephi', '2 nephi': '2 Nephi', '3 nephi': '3 Nephi', '4 nephi': '4 Nephi', 'enos': 'Enos', 'jarom': 'Jarom', 'omni': 'Omni', 'jacob': 'Jacob', 'mosiah': 'Mosiah', 'alma': 'Alma', 'helaman': 'Helaman', 'mormon': 'Mormon', 'ether': 'Ether', 'moroni': 'Moroni' };
   /* Find the first chapter or verse reference shown in a reason, in English or Spanish. */
   function referenceFromText(text) {
     var m = clean(text).match(REF_TEXT);
     if (!m) return null;
-    var book = BOOK_CANON[normalize(m[2])];
+    var book = aliasToCanon[m[2].toLowerCase()];
     if (!book) return null;
     var ref = book + ' ' + m[3];
     if (m[4]) ref += ':' + m[4].replace(/\s+/g, '');
     return ref;
+  }
+  function locRef(ref, spanish) {
+    if (!spanish) return ref;
+    var m = String(ref).match(/^(.+?)(\s+\d+[\s\S]*)$/);
+    return m ? (ES_NAME[m[1]] || m[1]) + m[2] : ref;
   }
   function verseUrl(ref, lang) {
     var m = clean(ref || '').match(/^(.+?)\s+(\d+)(?::\s*(\d+))?/);
     if (!m) return '';
     var slug = SLUGS[m[1]];
     if (!slug) return '';
-    var base = 'https://www.churchofjesuschrist.org/study/scriptures/bofm/' + slug + '/' + m[2] + '?lang=' + (lang === 'spa' ? 'spa' : 'eng');
+    var base = 'https://www.churchofjesuschrist.org/study/scriptures/' + slug + '/' + m[2] + '?lang=' + (lang === 'spa' ? 'spa' : 'eng');
     if (!m[3]) return base;
     return base + '&id=p' + m[3] + '#p' + m[3];
   }
@@ -75,16 +188,16 @@
       sharesWord: function (w) { return 'Comparte la palabra \u00ab' + w + '\u00bb con tu tema.'; },
       guideMentions: function (f) { return 'Su gu\u00eda de estudio menciona \u00ab' + f + '\u00bb.'; },
       guideDiscusses: function (w) { return 'Su gu\u00eda de estudio trata \u00ab' + w + '\u00bb.'; },
-      includesVerse: function (r) { return 'Incluye ' + r + '.'; },
-      includesChapter: function (b, c) { return 'Incluye pasajes de ' + b + ' ' + c + '.'; },
-      containsRefs: function (n, b) { return 'Contiene ' + n + (n === 1 ? ' referencia' : ' referencias') + ' de ' + b + '.'; },
-      sharesContext: function (c) { return 'Lee el mismo contexto del pasaje: ' + c + '.'; },
-      sharesContextWith: function (c, t) { return 'Comparte el contexto de ' + c + ' con \u00ab' + t + '\u00bb.'; },
+      includesVerse: function (r) { return 'Incluye ' + locRef(r, true) + '.'; },
+      includesChapter: function (b, c) { return 'Incluye pasajes de ' + locRef(b + ' ' + c, true) + '.'; },
+      containsRefs: function (n, b) { return 'Contiene ' + n + (n === 1 ? ' referencia' : ' referencias') + ' de ' + (ES_NAME[b] || b) + '.'; },
+      sharesContext: function (c) { return 'Lee el mismo contexto del pasaje: ' + locRef(c, true) + '.'; },
+      sharesContextWith: function (c, t) { return 'Comparte el contexto de ' + locRef(c, true) + ' con \u00ab' + t + '\u00bb.'; },
       connectedThrough: function (t, w) { return 'Conectado por \u00ab' + t + '\u00bb: ' + w; },
       sharesTheme: function (w) { return 'Comparte la palabra tem\u00e1tica \u00ab' + w + '\u00bb.'; },
-      passageDiscusses: function (c, w) { return 'Un pasaje que estudia (' + c + ') trata \u00ab' + w + '\u00bb.'; },
+      passageDiscusses: function (c, w) { return 'Un pasaje que estudia (' + locRef(c, true) + ') trata \u00ab' + w + '\u00bb.'; },
       guideRelated: function (f) { return 'Su gu\u00eda de estudio contiene una forma relacionada de \u00ab' + f + '\u00bb.'; },
-      passageRelated: function (c, f) { return 'Un pasaje que estudia (' + c + ') contiene una forma relacionada de \u00ab' + f + '\u00bb.'; }
+      passageRelated: function (c, f) { return 'Un pasaje que estudia (' + locRef(c, true) + ') contiene una forma relacionada de \u00ab' + f + '\u00bb.'; }
     };
     return {
       nameMatch: function (f) { return 'Its name matches \u201c' + f + '\u201d.'; },

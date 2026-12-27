@@ -23,7 +23,7 @@ bgState=readBg();paintBg();
 const NAV=[
  ['Discover','Descubrir',[['cfm','Come Follow Me','Ven, sígueme'],['explore','Topics','Temas'],['map','Connection map','Mapa de conexiones'],['search','Search','Buscar']]],
  ['Go deeper','Profundizar',[['research','Research','Investigación'],['linguistic','Voices & language','Voces y lenguaje'],['idiolects','Spiritual idiolects','Idiolectos espirituales'],['savior','The Savior in different languages','El Salvador en distintos idiomas']]],
- ['My study','Mi estudio',[['path','Guided paths','Rutas guiadas'],['builder','Build a path','Crear una ruta'],['quiz','Quiz','Cuestionario'],['journal','Journal','Diario'],['saved','Saved verses','Versículos guardados']]]
+ ['My study','Mi estudio',[['path','Guided paths','Rutas guiadas'],['builder','Build a path','Crear una ruta'],['quiz','Quiz','Prueba de conocimiento'],['journal','Journal','Diario'],['saved','Saved verses','Versículos guardados']]]
 ];
 const topNav=document.querySelector('.v12-nav');
 if(!topNav||typeof tab!=='function')return;

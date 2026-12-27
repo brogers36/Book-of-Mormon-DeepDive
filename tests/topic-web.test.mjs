@@ -190,3 +190,121 @@ test('the connection web keeps all matches and the pages offer a Show more butto
   assert.ok(html.includes('Show more topics'));
   assert.ok(html.includes('Show more verses'));
 });
+
+const BOM_BOOKS = ['1 Nephi', '2 Nephi', '3 Nephi', '4 Nephi', 'Words of Mormon', 'Jacob', 'Enos', 'Jarom', 'Omni', 'Mosiah', 'Alma', 'Helaman', 'Mormon', 'Ether', 'Moroni'];
+const PGP_BOOKS = ['Moses', 'Abraham', 'Joseph Smith—Matthew', 'Joseph Smith—History', 'Articles of Faith'];
+function workOf(ref) {
+  const m = ref.match(/^(.+?)\s+\d+/);
+  assert.ok(m, 'unreadable reference ' + ref);
+  const book = m[1];
+  if (BOM_BOOKS.includes(book)) return 'Book of Mormon';
+  if (book === 'D&C') return 'Doctrine and Covenants';
+  if (PGP_BOOKS.includes(book)) return 'Pearl of Great Price';
+  return 'Bible';
+}
+
+test('every study topic has connections from all four standard works', () => {
+  const works = ['Bible', 'Book of Mormon', 'Doctrine and Covenants', 'Pearl of Great Price'];
+  for (const topic of topicNames) {
+    const set = new Set(data.topics[topic].map(workOf));
+    for (const work of works) assert.ok(set.has(work), topic + ' has no reference from ' + work);
+    for (const ref of data.topics[topic]) assert.ok(TopicWeb.parseReference(ref), topic + ' has an unreadable reference: ' + ref);
+  }
+});
+
+test('references from the Bible, Doctrine and Covenants, and Pearl of Great Price are parsed', () => {
+  const cases = [
+    ['John 3:16', 'John', 3, '16'],
+    ['1 Corinthians 13:4-7', '1 Corinthians', 13, '4-7'],
+    ['D&C 19:16-19', 'D&C', 19, '16-19'],
+    ['Doctrine and Covenants 64:9-11', 'D&C', 64, '9-11'],
+    ['DyC 19:16-19', 'D&C', 19, '16-19'],
+    ['Moses 4:2', 'Moses', 4, '2'],
+    ['Abraham 3:22-23', 'Abraham', 3, '22-23'],
+    ['Joseph Smith—History 1:14-17', 'Joseph Smith—History', 1, '14-17'],
+    ['Articles of Faith 1:4', 'Articles of Faith', 1, '4'],
+    ['Artículos de Fe 1:4', 'Articles of Faith', 1, '4'],
+    ['Juan 3:16', 'John', 3, '16'],
+    ['Salmos 82:6', 'Psalm', 82, '6']
+  ];
+  for (const [input, book, chapter, verses] of cases) {
+    const ref = TopicWeb.parseReference(input);
+    assert.ok(ref, input + ' should parse');
+    assert.deepEqual({ book: ref.book, chapter: ref.chapter, verses: ref.verses }, { book, chapter, verses }, input);
+  }
+});
+
+test('verse links open the Church site for every standard work', () => {
+  assert.equal(TopicWeb.verseUrl('John 3:16', 'eng'), 'https://www.churchofjesuschrist.org/study/scriptures/nt/john/3?lang=eng&id=p16#p16');
+  assert.equal(TopicWeb.verseUrl('Genesis 17:7', 'eng'), 'https://www.churchofjesuschrist.org/study/scriptures/ot/gen/17?lang=eng&id=p7#p7');
+  assert.equal(TopicWeb.verseUrl('D&C 19:16-19', 'spa'), 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/19?lang=spa&id=p16#p16');
+  assert.equal(TopicWeb.verseUrl('Moses 4:2', 'eng'), 'https://www.churchofjesuschrist.org/study/scriptures/pgp/moses/4?lang=eng&id=p2#p2');
+  assert.equal(TopicWeb.verseUrl('Articles of Faith 1:4', 'eng'), 'https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng&id=p4#p4');
+});
+
+test('typed references from every standard work connect to their topics', () => {
+  const cases = [
+    ['John 3:16', 'Jesus Christ'],
+    ['D&C 64:9-11', 'Forgiveness'],
+    ['Moses 4:2', 'Jesus Christ'],
+    ['Articles of Faith 1:4', 'Faith'],
+    ['Joseph Smith—History 1:14-17', 'Prayer'],
+    ['Psalm 82:6', 'Identity and Divine Potential']
+  ];
+  for (const [q, topic] of cases) {
+    const web = TopicWeb.build(q, data);
+    const hit = web.matches.find(m => m.topic === topic);
+    assert.ok(hit, q + ' should connect to ' + topic);
+    assert.ok(hit.ref, q + ' should give a reference to open');
+  }
+});
+
+test('Spanish references are understood and labelled in Spanish', () => {
+  const web = TopicWeb.build('Juan 3:16', data, { spanish: true });
+  assert.ok(web.matches.some(m => m.topic === 'Jesus Christ' && m.why === 'Incluye Juan 3:16.' && m.ref === 'John 3:16'));
+  const dc = TopicWeb.build('DyC 19:16-19', data, { spanish: true });
+  assert.ok(dc.matches.some(m => m.topic === 'Grace and Atonement' && m.why === 'Incluye DyC 19:16-19.'));
+});
+
+test('reference reasons in other standard works and Spanish are recognised', () => {
+  assert.equal(TopicWeb.referenceFromText('Includes John 3:16.'), 'John 3:16');
+  assert.equal(TopicWeb.referenceFromText('Incluye Juan 3:16.'), 'John 3:16');
+  assert.equal(TopicWeb.referenceFromText('Includes D&C 64:9-11.'), 'D&C 64:9-11');
+  assert.equal(TopicWeb.referenceFromText('Incluye DyC 19:16-19.'), 'D&C 19:16-19');
+  assert.equal(TopicWeb.referenceFromText('Includes Moses 4:2.'), 'Moses 4:2');
+  assert.equal(TopicWeb.referenceFromText('Incluye Artículos de Fe 1:3.'), 'Articles of Faith 1:3');
+  assert.equal(TopicWeb.referenceFromText('Includes Joseph Smith—History 1:14-17.'), 'Joseph Smith—History 1:14-17');
+  assert.equal(TopicWeb.referenceFromText('Includes 1 John 3:17-18.'), '1 John 3:17-18');
+  assert.equal(TopicWeb.referenceFromText('Contains 2 references from John.'), null);
+});
+
+test('the page builds links for every standard work and reads the current language', () => {
+  const bStart = html.indexOf('BOOKS={') + 'BOOKS='.length;
+  const bEnd = html.indexOf(',DATA=', bStart);
+  const books = JSON.parse(html.slice(bStart, bEnd));
+  for (const key of ['Alma', 'John', '1 Corinthians', 'Psalm', 'D&C', 'Moses', 'Joseph Smith—History', 'Articles of Faith']) assert.ok(books[key], 'missing URL path for ' + key);
+  const uStart = html.indexOf('function url(ref){');
+  const uEnd = html.indexOf('}const VERSE_SUMMARIES=', uStart);
+  const makeUrl = lang => new Function('BOOKS', 'localStorage', html.slice(uStart, uEnd + 1) + '; return url;')(books, { getItem: () => lang });
+  assert.equal(makeUrl(null)('John 3:16'), 'https://www.churchofjesuschrist.org/study/scriptures/nt/john/3?lang=eng&id=p16#p16');
+  assert.equal(makeUrl('es')('D&C 19:16-19'), 'https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/19?lang=spa&id=p16#p16');
+  assert.equal(makeUrl(null)('Moses 4:2'), 'https://www.churchofjesuschrist.org/study/scriptures/pgp/moses/4?lang=eng&id=p2#p2');
+  assert.equal(makeUrl(null)('Alma 32:21'), 'https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/32?lang=eng&id=p21#p21');
+});
+
+test('Spanish names the quiz Prueba de conocimiento and the search copy names the built-in PDF', () => {
+  const layout = readFileSync(new URL('../layout-v24.js', import.meta.url), 'utf8');
+  const locale = readFileSync(new URL('../locale-es-complete.js', import.meta.url), 'utf8');
+  const tutorials = readFileSync(new URL('../tutorials.js', import.meta.url), 'utf8');
+  assert.ok(layout.includes("['quiz','Quiz','Prueba de conocimiento']"));
+  assert.ok(locale.includes('"Quiz": "Prueba de conocimiento"'));
+  assert.ok(locale.includes('"Scripture quiz": "Prueba de conocimiento"'));
+  assert.ok(tutorials.includes('la prueba de conocimiento'));
+  for (const [name, text] of [['index.html', html], ['layout-v24.js', layout], ['locale-es-complete.js', locale], ['tutorials.js', tutorials]]) {
+    assert.ok(!/cuestionario/i.test(text), name + ' still says cuestionario');
+  }
+  assert.ok(!/uploaded edition/i.test(html));
+  assert.ok(!/uploaded 2013/i.test(html) && !/uploaded 2013/i.test(locale));
+  assert.ok(html.includes('comes with the app (2013 English edition)'));
+  assert.ok(locale.includes('incluida en la aplicación'));
+});
