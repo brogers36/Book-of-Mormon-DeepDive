@@ -121,6 +121,29 @@ of the repo.
       copy script reads that list. Run `node --test tests/*.test.mjs` before
       each build.
 
+## Beta APK builds (every web change)
+
+Every new web change must go into the Android APK in the same task. Do not
+leave the APK behind the website. The phone app has no service worker, so it
+only gets new files when it is rebuilt.
+
+1. Run the tests: `node --test tests/*.test.mjs`.
+2. Build the web files for the app: `node tools/build-www.mjs mobile/www`.
+3. Copy them into the Android project: `cd mobile && npx cap sync android`.
+4. Bump `versionCode` by 1 and set a new `versionName` in
+   `mobile/android/app/build.gradle`.
+5. Build the signed release APK: `cd mobile/android && ./gradlew assembleRelease --no-daemon`.
+   Use JDK 21 and Android SDK platform 37.
+6. Check the APK with `apksigner verify` and `aapt2 dump badging`. Check that
+   `assets/public/` holds the new web files.
+7. Copy the APK to `release/deepdive-android-beta-N.apk`, create the SHA-256
+   hash, and publish a new pre-release on GitHub with tag `android-beta-N`.
+   Keep the old releases for testers who have not updated yet.
+
+Keep `mobile/android/deepdive-beta.jks` and
+`mobile/android/keystore.properties` safe and out of git. Every update must be
+signed with the same key.
+
 ## Known risks
 
 - The app name and topic text quote the Book of Mormon and Church leaders.
