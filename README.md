@@ -25,13 +25,25 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 `come-follow-me.js` holds the weekly Come Follow Me lessons for 2026 (Old Testament) and 2027 (New Testament), with the DeepDive topics and Book of Mormon search words for each week. The section shows the lesson for today's date, links to the official lesson on ChurchofJesusChrist.org, and opens the related topics and searches in the app. Add the next year's manual to `YEARS` when the Church publishes it, and keep the `?v=` number in `index.html` and the cache name in `sw.js` current after a change.
 
-## Savior study (Savior in the Religious Sense)
+## The Savior in different languages
 
-`#savior` presents the attached report *Savior in the Religious Sense* (2 October 2026) as an explorable section. `savior-study.js` holds the report text, the 125-language data table (one row per language: language, region, form, transliteration, literal gloss, strategy, source, confidence, IPA, breakdown), the outlier table, and the references. The hub opens each report part. Every part, list, and language card has a **← Go back** button at the top and at the bottom; it returns to the list you came from.
+`#savior` presents a comparative study of 125 languages and language varieties (2 October 2026) as an explorable section. `savior-study.js` holds the report text, the 125-language data table (one row per language: language, region, form, transliteration, literal gloss, strategy, source, confidence, IPA, breakdown), the outlier table, the references, and the study heading **The Savior in different languages**. The hub opens each part. Every part, list, and language card has a **← Go back** button at the top and at the bottom; it returns to the list you came from.
 
 - The report text and language data are in English. Buttons, filters, and menus follow the app language (EN and ES).
 - The counts and bars in **Corpus overview** are calculated from the 125 rows. The original report's figures are not included.
 - To change an entry, edit its row in `savior-study.js`, bump the `?v=` number on its script tag in `index.html`, and bump `CACHE` in `sw.js`.
+
+## Prophetic voices
+
+`#linguistic` compares 29 voices in four groups: **Book of Mormon voices** (Nephi, Jacob, Alma, Mormon, Moroni, Lehi, King Benjamin, Abinadi, Captain Moroni, Helaman), **Women of scripture** (Sariah, Abish, Mary, the mothers of the stripling warriors), **Modern prophetic voices — men** (David O. McKay, Neal A. Maxwell, Thomas S. Monson, Russell M. Nelson, Jeffrey R. Holland, Dieter F. Uchtdorf, Dallin H. Oaks, Henry B. Eyring), and **Modern prophetic voices — women** (Sheri L. Dew, Chieko N. Okazaki, Elaine S. Dalton, Reyna I. Aburto, Tamara W. Runia, Emily Belle Freeman, Kristin M. Yee). Voices live in `V10_DATA.voices` in `index.html`; modern voices link to talks and writings on ChurchofJesusChrist.org. The Spanish voice cards use the `E.voices` array in `index.html` (same order as `V10_DATA.voices`).
+
+## Research Studio examples
+
+`#research` keeps the five lenses, the comparison studio, and the difficult questions. The topic list is labeled **Example topic**: the topics are examples, not the only topics. Zion and social justice and Imperfection and grace are no longer sections of their own. They are two worked examples inside **Examples of what the research lab can do**.
+
+## Spiritual idiolects
+
+`#idiolects` is a lesson based on the slides "Speaking the Language of the Spirit: Spiritual Idiolects". `spiritual-idiolects.js` holds the text, the opening definitions (idiolect, dialect, spiritual idiolect), and the five parts. The definition of idiolect is at the top of the section. Every part has a **← Go back** button at the top and at the bottom. UI labels and the definition box follow the app language (EN and ES); the lesson text is in English. To change the text, edit `spiritual-idiolects.js`, bump the `?v=` number on its script tag in `index.html`, and bump `CACHE` in `sw.js`.
 
 ## Privacy and offline use
 

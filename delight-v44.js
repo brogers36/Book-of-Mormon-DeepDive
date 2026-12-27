@@ -191,7 +191,7 @@
 
   /* ---------- short cards: fold long paragraphs ---------- */
   const CLAMP_AT = 150;
-  const SKIP = '.result,.context-note,#quizQuestion,.prompt,.v19-section-guide,.dd44-status,footer,.dd44-live,pre,code,.dd-sav-text,.dd-sav-entry,.dd-sav-note';
+  const SKIP = '.result,.context-note,#quizQuestion,.prompt,.v19-section-guide,.dd44-status,footer,.dd44-live,pre,code,.dd-sav-text,.dd-sav-entry,.dd-sav-note,.dd-id-text,.dd-id-def,.dd-id-note';
   function scanLong() {
     const main = document.querySelector('main'); if (!main) return;
     main.querySelectorAll('p').forEach(p => {

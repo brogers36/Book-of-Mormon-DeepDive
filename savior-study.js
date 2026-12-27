@@ -1,4 +1,4 @@
-/* DeepDive: "Savior in the Religious Sense" — an explorable section for the attached
+/* DeepDive: "The Savior in Different Languages" — an explorable section for the
    comparative study of 125 languages and language varieties (2 October 2026).
    The data part also loads in Node for tests. The UI part renders the hub, the report
    chapters, the 125-language explorer, and a Go back button on every view. */
@@ -11,7 +11,7 @@
 
   /* One row per language variety:
      [language, region, form, transliteration, literal gloss, strategy, source, confidence, IPA, breakdown].
-     Source: "Savior in the Religious Sense", comparative exploratory study, 2 October 2026. */
+     Source: "The Savior in Different Languages", comparative study, 2 October 2026. */
   var RAW = [
     ["English","Europe","Savior","savior","one who saves","Agentive one who saves","WT","high","/ˈseɪvjər/","save + -er; agent noun “one who saves.”"],
     ["Spanish","Europe","Salvador","salvador","savior / redeemer","Salvation or redeemer","WT/DCC","high","/salβaˈðoɾ/","salva- “save” + -dor “agent”; historically a Romance agent noun."],
@@ -351,10 +351,10 @@ var REFS_HTML = [
       }).join('');
       return '<div class="dd-sav-hub-head">' +
         '<div class="dd-sav-eyebrow">' + esc(L('A COMPARATIVE EXPLORATORY STUDY', 'UN ESTUDIO COMPARATIVO EXPLORATORIO')) + '</div>' +
-        '<h2 class="dd-sav-h2">' + esc(L('Savior in the Religious Sense', 'El Salvador en el sentido religioso')) + '</h2>' +
+        '<h2 class="dd-sav-h2">' + esc(L('The Savior in Different Languages', 'El Salvador en distintos idiomas')) + '</h2>' +
         '<p class="dd-sav-lead">' + esc(L('A comparative exploratory study of 125 languages and language varieties', 'Un estudio comparativo exploratorio de 125 lenguas y variedades lingüísticas')) + '</p>' +
         '<p class="dd-sav-meta">' + esc(L('Prepared 2 October 2026 · 125 languages · 11 regions · 8 translation strategies', 'Preparado el 2 de octubre de 2026 · 125 lenguas · 11 regiones · 8 estrategias de traducción')) + '</p>' +
-        '<p class="dd-sav-note">' + esc(L('This section presents the attached report. The report text is in English. Buttons, filters, and menus are in your language. Counts and bars are calculated from the report’s 125-language data table.', 'Esta sección presenta el informe adjunto. El texto del informe está en inglés. Los botones, filtros y menús están en tu idioma. Los conteos y las barras se calculan con la tabla de datos de 125 lenguas del informe.')) + '</p>' +
+        '<p class="dd-sav-note">' + esc(L('This section presents a comparative study of 125 languages and language varieties (2 October 2026). The report text is in English. Buttons, filters, and menus are in your language. Counts and bars are calculated from the data table.', 'Esta sección presenta un estudio comparativo de 125 lenguas y variedades lingüísticas (2 de octubre de 2026). El texto del informe está en inglés. Los botones, filtros y menús están en tu idioma. Los conteos y las barras se calculan con la tabla de datos.')) + '</p>' +
         '<button type="button" class="dd-sav-cta" data-sav-explore>' + esc(L('Explore the 125 languages', 'Explora las 125 lenguas')) + ' →</button>' +
         '</div>' +
         '<div class="dd-sav-list">' + cards + '</div>';
@@ -504,7 +504,7 @@ var REFS_HTML = [
           d(L('Confidence', 'Confianza'), cat('c', e.conf)) +
         '</dl>' +
         '<div class="dd-sav-breakdown"><h3 class="dd-sav-h3">' + esc(L('Breakdown', 'Desglose')) + '</h3><p dir="auto">' + esc(e.breakdown) + '</p></div>' +
-        '<p class="dd-sav-note">' + esc(L('Source codes are explained in section 2, “Corpus construction and evidence”. From “Savior in the Religious Sense” (2 October 2026).', 'Los códigos de fuente se explican en la sección 2, «Cómo se creó el corpus y qué pruebas usa». De «El Salvador en el sentido religioso» (2 de octubre de 2026).')) + '</p>' +
+        '<p class="dd-sav-note">' + esc(L('Source codes are explained in section 2, “Corpus construction and evidence”. From the study “The Savior in Different Languages” (2 October 2026).', 'Los códigos de fuente se explican en la sección 2, «Cómo se creó el corpus y qué pruebas usa». Del estudio «El Salvador en distintos idiomas» (2 de octubre de 2026).')) + '</p>' +
         '</div>' + bottom();
     }
 

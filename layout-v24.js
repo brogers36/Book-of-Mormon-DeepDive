@@ -22,7 +22,7 @@ function applyBg(id,save){const p=BGS.find(x=>x.id===id)||BGS[0];bgState=p.id;if
 bgState=readBg();paintBg();
 const NAV=[
  ['Discover','Descubrir',[['cfm','Come Follow Me','Ven, sígueme'],['explore','Topics','Temas'],['map','Connection map','Mapa de conexiones'],['search','Search','Buscar']]],
- ['Go deeper','Profundizar',[['research','Research','Investigación'],['linguistic','Voices & language','Voces y lenguaje'],['zion','Zion & justice','Sion y justicia'],['imperfection','Imperfection','Imperfección'],['savior','Savior in 125 languages','El Salvador en 125 idiomas']]],
+ ['Go deeper','Profundizar',[['research','Research','Investigación'],['linguistic','Voices & language','Voces y lenguaje'],['idiolects','Spiritual idiolects','Idiolectos espirituales'],['savior','The Savior in different languages','El Salvador en distintos idiomas']]],
  ['My study','Mi estudio',[['path','Guided paths','Rutas guiadas'],['builder','Build a path','Crear una ruta'],['quiz','Quiz','Cuestionario'],['journal','Journal','Diario'],['saved','Saved verses','Versículos guardados']]]
 ];
 const topNav=document.querySelector('.v12-nav');
@@ -89,7 +89,7 @@ renderNav();
 
 
 /* Home: choosing Discover / Go deeper / My study opens its own screen instead of a list below the cards. */
-const DESC={cfm:['This week’s Come Follow Me lesson, linked to topics and search','La lección Ven, sígueme de esta semana, enlazada a temas y búsqueda'],explore:['Pick a theme and read curated passages','Elige un tema y lee pasajes seleccionados'],map:['See how topics connect in a constellation','Mira cómo se conectan los temas en una constelación'],search:['Search the full text for a word or phrase','Busca una palabra o frase en todo el texto'],research:['Study one topic through different lenses','Estudia un tema desde distintos enfoques'],linguistic:['Compare the voices of Nephi, Jacob, Alma, Mormon and Moroni','Compara las voces de Nefi, Jacob, Alma, Mormón y Moroni'],zion:['Wealth, poverty, prejudice and community','Riqueza, pobreza, prejuicios y comunidad'],imperfection:['Weakness, grace and growth','Debilidad, gracia y crecimiento'],path:['Follow a ready-made path step by step','Sigue paso a paso una ruta preparada'],builder:['Choose topics and build your own path','Elige temas y crea tu propia ruta'],quiz:['Match scriptures to their topics','Relaciona escrituras con sus temas'],journal:['Write and save your reflections','Escribe y guarda tus reflexiones'],saved:['Read the verses you saved','Lee los versículos que guardaste'],savior:['Explore the study of “Savior” in 125 languages','Explora el estudio de «Salvador» en 125 idiomas']};
+const DESC={cfm:['This week’s Come Follow Me lesson, linked to topics and search','La lección Ven, sígueme de esta semana, enlazada a temas y búsqueda'],explore:['Pick a theme and read curated passages','Elige un tema y lee pasajes seleccionados'],map:['See how topics connect in a constellation','Mira cómo se conectan los temas en una constelación'],search:['Search the full text for a word or phrase','Busca una palabra o frase en todo el texto'],research:['Apply five study lenses to example topics and two worked examples','Aplica cinco enfoques de estudio a temas de ejemplo y a dos ejemplos desarrollados'],linguistic:['Compare Book of Mormon voices, women of scripture, and modern voices','Compara voces del Libro de Mormón, mujeres de las Escrituras y voces modernas'],idiolects:['A lesson on dialects, idiolects, and how the Spirit speaks to you','Una lección sobre dialectos, idiolectos y cómo te habla el Espíritu'],path:['Follow a ready-made path step by step','Sigue paso a paso una ruta preparada'],builder:['Choose topics and build your own path','Elige temas y crea tu propia ruta'],quiz:['Match scriptures to their topics','Relaciona escrituras con sus temas'],journal:['Write and save your reflections','Escribe y guarda tus reflexiones'],saved:['Read the verses you saved','Lee los versículos que guardaste'],savior:['Explore 125 languages and how they name the Savior','Explora 125 lenguas y cómo nombran al Salvador']};
 const groupPanel=$('v12GroupPanel');
 function decorate(){if(!groupPanel)return;groupPanel.querySelectorAll('[data-v12-go]').forEach(b=>{const d=DESC[b.dataset.v12Go],span=b.querySelector('span');if(d&&span){const t=L(d[0],d[1])+' →';if(span.textContent!==t)span.textContent=t}})}
 function openGroup(g){document.body.classList.add('dd-group-open');document.body.dataset.ddGroup=g||'';decorate();window.scrollTo({top:0});try{if(!history.state||!history.state.ddGroup)history.pushState({ddGroup:g},'')}catch(e){}}
@@ -104,23 +104,21 @@ if(groupPanel)new MutationObserver(decorate).observe(groupPanel,{childList:true,
 if(groupPanel)new MutationObserver(()=>{const shown=!groupPanel.classList.contains('hidden');const open=document.body.classList.contains('dd-group-open');if(shown&&!open){const t=groupPanel.querySelector('.v12-group-title')?.textContent||'';const g=[...document.querySelectorAll('[data-v12-group]')].find(b=>b.querySelector('strong')?.textContent===t)?.dataset.v12Group;openGroup(g)}else if(!shown&&open){document.body.classList.remove('dd-group-open')}}).observe(groupPanel,{attributes:true,attributeFilter:['class']});
 if(groupPanel&&!groupPanel.classList.contains('hidden'))openGroup();
 
-/* Research: put each optional tool in its own clearly labelled fold. */
+/* Research: fold the comparison studio and difficult questions; the two worked examples are folds too. */
 const research=document.querySelector('#research .panel');
 if(research){
- const heads=[...research.querySelectorAll(':scope>h3')];
- const compareHead=heads[0],questionsHead=heads[1];
- const compareIntro=compareHead&&compareHead.nextElementSibling&&compareHead.nextElementSibling.matches('p')?compareHead.nextElementSibling:null;
- function fold(head){const d=document.createElement('details');d.className='dd-fold';const s=document.createElement('summary');if(head)s.appendChild(head);d.appendChild(s);return d}
+ const researchHead=t=>[...research.querySelectorAll(':scope>h3')].find(h=>h.textContent.trim()===t)||null;
+ function fold(head,content){const d=document.createElement('details');d.className='dd-fold';const s=document.createElement('summary');if(head)s.appendChild(head);d.appendChild(s);(content||[]).forEach(el=>{if(el)d.appendChild(el)});research.appendChild(d);return d}
+ const compareHead=researchHead('Scripture Comparison Studio');
  if(compareHead&&$('v10CompareA')){
-  const d1=fold(compareHead);
-  if(compareIntro)d1.appendChild(compareIntro);
+  const intro=compareHead.nextElementSibling&&compareHead.nextElementSibling.matches('p')?compareHead.nextElementSibling:null;
   const row=document.createElement('div');row.className='dd-compare-row';
   ['v10CompareA','v10CompareB','v10CompareBtn'].forEach(id=>{const el=$(id);if(el)row.appendChild(el)});
-  d1.appendChild(row);if($('v10CompareOutput'))d1.appendChild($('v10CompareOutput'));
-  research.appendChild(d1);
+  fold(compareHead,[intro,row,$('v10CompareOutput')]);
  }
- if(questionsHead&&$('v10Questions')){const d2=fold(questionsHead);d2.appendChild($('v10Questions'));research.appendChild(d2)}
- research.querySelectorAll('details.v19-disclosure').forEach(d=>{if(!d.querySelector('select,button,#v10Questions,#v10CompareOutput'))d.remove()});
+ const questionsHead=researchHead('Difficult questions');
+ if(questionsHead&&$('v10Questions'))fold(questionsHead,[$('v10Questions')]);
+ research.querySelectorAll('details.v19-disclosure').forEach(d=>{if(!d.querySelector('select,button,#v10Questions,#v10CompareOutput,#v10ZionStages,#v10ImperfectionChoices'))d.remove()});
  research.querySelectorAll('.v10-two').forEach(x=>{if(!x.querySelector('select,div,p,button'))x.remove()});
 }
 })();

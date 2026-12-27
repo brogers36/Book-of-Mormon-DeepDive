@@ -46,10 +46,14 @@ test('the report text, patterns, outliers and references are complete', () => {
 test('the section is wired with nav, accents, tutorial, script and offline cache', () => {
   assert.match(html, /<section id="savior" class="hidden"><div class="panel" id="saviorPanel"><\/div><\/section>/);
   assert.match(html, /<script src="\.\/savior-study\.js\?v=\d+" defer><\/script>/);
-  assert.match(html, /deep:\[\['research','▤'\],\['linguistic','✎'\],\['zion','❋'\],\['imperfection','♡'\],\['savior','✺'\]\]/);
-  assert.match(html, /cfm:'Come Follow Me',savior:'Savior in 125 languages'/);
-  assert.match(html, /cfm:'Ven, sígueme',savior:'El Salvador en 125 idiomas'/);
-  assert.match(layout, /\['savior','Savior in 125 languages','El Salvador en 125 idiomas'\]/);
+  assert.match(html, /deep:\[\['research','▤'\],\['linguistic','✎'\],\['idiolects','❖'\],\['savior','✺'\]\]/);
+  assert.match(html, /cfm:'Come Follow Me',savior:'The Savior in different languages'/);
+  assert.match(html, /savior:'El Salvador en distintos idiomas'/);
+  assert.match(layout, /\['savior','The Savior in different languages','El Salvador en distintos idiomas'\]/);
+  assert.doesNotMatch(layout, /'zion','Zion & justice'/);
+  assert.doesNotMatch(layout, /'imperfection','Imperfection'/);
+  assert.ok(!js.includes('Religious Sense'), 'the old study title must not remain');
+  assert.ok(!html.includes('Religious Sense'), 'the old study title must not remain in index.html');
   assert.match(sw, /'\.\/savior-study\.js'/);
   assert.match(css, /body\.dd22\[data-dd-section=savior\]\{--dd-acc:#[0-9a-f]{6};--dd-line:#[0-9a-f]{6}\}/);
   assert.match(css, /body\.dd22\.v11-light\[data-dd-section=savior\]\{--dd-acc:#[0-9a-f]{6};--dd-line:#[0-9a-f]{6}\}/);
