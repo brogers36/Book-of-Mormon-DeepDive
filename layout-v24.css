@@ -502,3 +502,101 @@ body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .dd-cfm-cta{backgrou
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .dd-cfm-note,body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .dd-cfm-sub{color:var(--dd-muted)}
 body.dd-reading #cfm .dd-cfm-intro,body.dd-reading #cfm .dd-cfm-controls,body.dd-reading #cfm .dd-cfm-foot{display:none!important}
 @media(max-width:560px){.dd-cfm-title{font-size:21px}.dd-cfm-card{padding:17px 16px}.dd-cfm-controls{gap:6px}.dd-cfm-nav{flex:1 1 auto}#ddCfmPick{flex:1 1 100%;order:3}}
+
+/* DeepDive 52: Savior study explorer ("Savior in the Religious Sense" — 125 languages).
+   Every view inside the section has a Go back button at the top and at the bottom. */
+body.dd22[data-dd-section=savior]{--dd-acc:#e0b3ff;--dd-line:#5f3f80}
+body.dd22.v11-light[data-dd-section=savior]{--dd-acc:#7a2fa0;--dd-line:#d9bce6}
+#savior .panel{--sv-card:var(--dd-card-a,#151d31);--sv-card-b:var(--dd-card-b,#1b2439);--sv-line:var(--dd-card-border,#2c3450);--sv-text:#eef1fb;--sv-muted:var(--dd-muted,#95a2bc);--sv-input:var(--dd-btn-bg,#101829);--sv-input-line:var(--dd-btn-border,#3b4b72);--sv-acc:#e0b3ff}
+body.dd22[data-dd-section=savior] #savior .panel{--sv-acc:var(--dd-acc)}
+body.v11-light #savior .panel{--sv-card:#f8f5fc;--sv-card-b:#f0eafa;--sv-line:#d6c6e6;--sv-text:#28183a;--sv-muted:#57617a;--sv-input:#fff;--sv-input-line:#b9b2d6}
+#savior .dd-sav-topwrap{margin:0 0 10px}
+#savior .dd-sav-bottom{margin:24px 0 4px}
+#savior .dd-sav-back{display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 15px;border-radius:999px;border:1px solid var(--sv-acc);background:var(--sv-input);color:var(--sv-acc);font:inherit;font-size:13.5px;font-weight:750;line-height:1.2;cursor:pointer;min-height:0}
+#savior .dd-sav-back:hover,#savior .dd-sav-back:focus-visible{background:var(--sv-card-b);border-color:var(--sv-acc);color:var(--sv-acc)}
+#savior .dd-sav-eyebrow{margin:4px 0 4px;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--sv-acc)}
+#savior .dd-sav-h2{margin:6px 0 8px;font-family:Georgia,serif;font-size:25px;line-height:1.22;font-weight:700;color:var(--sv-acc)}
+body.dd22 #savior .dd-sav-h2{color:var(--sv-acc)!important}
+#savior .dd-sav-h3{margin:18px 0 6px;font-size:17px;line-height:1.3;font-weight:750;color:var(--sv-acc)}
+body.dd22 #savior .dd-sav-h3{color:var(--sv-acc)!important}
+#savior .dd-sav-lead{margin:0 0 4px;font-size:15px;line-height:1.45;color:var(--sv-text)}
+#savior .dd-sav-meta{margin:0 0 10px;font-size:12.5px;color:var(--sv-muted)}
+#savior .dd-sav-sub{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--sv-muted)}
+#savior .dd-sav-note{margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--sv-muted)}
+#savior .dd-sav-text{max-width:74ch}
+#savior .dd-sav-text p{margin:0 0 14px;font-size:16px;line-height:1.72;color:var(--sv-text)}
+#savior .dd-sav-cta{display:inline-block;margin:12px 0 4px;padding:10px 16px;border-radius:12px;border:1px solid var(--sv-acc);background:var(--sv-input);color:var(--sv-acc);font-size:14px;font-weight:750;line-height:1.3;cursor:pointer}
+#savior .dd-sav-cta:hover,#savior .dd-sav-cta:focus-visible{background:var(--sv-card-b);border-color:var(--sv-acc);color:var(--sv-acc)}
+#savior .dd-sav-list{display:grid;gap:8px;margin:14px 0}
+#savior .dd-sav-card{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:11px 14px;border-radius:14px;border:1px solid var(--sv-line);background:var(--sv-card);color:var(--sv-text);text-align:left;font:inherit;line-height:1.35;cursor:pointer;min-height:0;text-transform:none;letter-spacing:0}
+#savior .dd-sav-card:hover,#savior .dd-sav-card:focus-visible{border-color:var(--sv-acc);background:var(--sv-card-b)}
+#savior .dd-sav-num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 7px;border-radius:10px;border:1px solid var(--sv-line);background:var(--sv-input);color:var(--sv-acc);font-size:13px;font-weight:800;line-height:1}
+#savior .dd-sav-num-id{min-width:52px;font-size:12px}
+#savior .dd-sav-card-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+#savior .dd-sav-card-t strong{font-size:14.5px;font-weight:750;color:var(--sv-text)}
+#savior .dd-sav-card-t span{font-size:12.5px;color:var(--sv-muted);line-height:1.4}
+#savior .dd-sav-arrow{flex:0 0 auto;color:var(--sv-acc);font-size:15px;line-height:1}
+#savior .dd-sav-filters{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0 8px}
+@media(min-width:680px){#savior .dd-sav-filters{grid-template-columns:minmax(160px,1.8fr) minmax(120px,1fr) minmax(150px,1.25fr) minmax(120px,1fr) auto;align-items:center}}
+#savior .dd-sav-input,#savior .dd-sav-select{width:100%;min-width:0;height:auto;margin:0;padding:9px 11px;border-radius:11px;border:1px solid var(--sv-input-line);background:var(--sv-input);color:var(--sv-text);font:inherit;font-size:14px;line-height:1.3}
+#savior .dd-sav-input::placeholder{color:var(--sv-muted);opacity:.9}
+#savior .dd-sav-clear{padding:9px 14px;border-radius:11px;border:1px solid var(--sv-input-line);background:transparent;color:var(--sv-muted);font:inherit;font-size:13.5px;font-weight:700;line-height:1.3;cursor:pointer;min-height:0}
+#savior .dd-sav-clear:hover,#savior .dd-sav-clear:focus-visible{border-color:var(--sv-acc);color:var(--sv-acc)}
+#savior .dd-sav-count{margin:4px 0 8px;font-size:12.5px;font-weight:750;color:var(--sv-acc)}
+#savior .dd-sav-rows{display:grid;gap:8px}
+#savior .dd-sav-row{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;margin:0;padding:11px 40px 11px 14px;border-radius:14px;border:1px solid var(--sv-line);background:var(--sv-card);color:var(--sv-text);text-align:left;font:inherit;line-height:1.35;cursor:pointer;min-height:0;text-transform:none;letter-spacing:0;white-space:normal}
+#savior .dd-sav-row:hover,#savior .dd-sav-row:focus-visible{border-color:var(--sv-acc);background:var(--sv-card-b)}
+#savior .dd-sav-row .dd-sav-arrow{position:absolute;right:15px;top:50%;transform:translateY(-50%)}
+#savior .dd-sav-row-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+#savior .dd-sav-row-top strong{font-size:14.5px;font-weight:750;color:var(--sv-text)}
+#savior .dd-sav-form{font-family:Georgia,serif;font-size:18px;font-weight:700;line-height:1.3;color:var(--sv-acc)}
+#savior .dd-sav-row-ipa{font-size:12.5px;color:var(--sv-muted);overflow-wrap:anywhere}
+#savior .dd-sav-row-gloss{font-size:13.5px;color:var(--sv-text);overflow-wrap:anywhere}
+#savior .dd-sav-row-meta{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:3px;font-size:11.5px;color:var(--sv-muted)}
+#savior .dd-sav-row-meta span{padding:2px 8px;border-radius:999px;border:1px solid var(--sv-line);background:var(--sv-card-b);line-height:1.4}
+#savior .dd-sav-empty{margin:8px 0;font-size:14px;line-height:1.5;color:var(--sv-muted)}
+#savior .dd-sav-entry{margin:8px 0 0;padding:18px 18px 16px;border:1px solid var(--sv-line);border-radius:18px;background:var(--sv-card)}
+#savior .dd-sav-entry-lang{margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--sv-acc)}
+#savior .dd-sav-entry-form{margin:0 0 2px;font-family:Georgia,serif;font-size:34px;line-height:1.25;font-weight:700;color:var(--sv-text);overflow-wrap:anywhere}
+#savior .dd-sav-entry-translit{margin:0 0 2px;font-size:16px;color:var(--sv-muted);overflow-wrap:anywhere}
+#savior .dd-sav-entry-ipa{margin:0 0 12px;font-size:15px;color:var(--sv-acc);overflow-wrap:anywhere}
+#savior .dd-sav-dl{display:grid;gap:0;margin:0 0 4px;padding:0;border-top:1px solid var(--sv-line)}
+#savior .dd-sav-dl-row{display:flex;flex-wrap:wrap;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--sv-line)}
+#savior .dd-sav-dl-row dt{flex:0 0 150px;font-size:12.5px;font-weight:750;color:var(--sv-muted)}
+#savior .dd-sav-dl-row dd{flex:1 1 160px;margin:0;font-size:14.5px;line-height:1.45;color:var(--sv-text);overflow-wrap:anywhere}
+#savior .dd-sav-breakdown{margin:14px 0 0}
+#savior .dd-sav-breakdown .dd-sav-h3{margin:0 0 4px}
+#savior .dd-sav-breakdown p{margin:0;font-size:15px;line-height:1.65;color:var(--sv-text);overflow-wrap:anywhere}
+#savior .dd-sav-tablewrap{margin:12px 0;border:1px solid var(--sv-line);border-radius:14px;background:var(--sv-card);overflow-x:auto}
+#savior .dd-sav-table{width:100%;min-width:660px;margin:0;border-collapse:collapse;font-size:13.5px;color:var(--sv-text)}
+#savior .dd-sav-table th{text-align:left;padding:10px 12px;font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--sv-acc);border-bottom:1px solid var(--sv-line);background:var(--sv-card-b)}
+#savior .dd-sav-table td{padding:10px 12px;vertical-align:top;line-height:1.5;border-bottom:1px solid var(--sv-line);overflow-wrap:anywhere}
+#savior .dd-sav-table tr:last-child td{border-bottom:0}
+@media(max-width:660px){
+ #savior .dd-sav-table{min-width:0;display:block}
+ #savior .dd-sav-table thead{display:none}
+ #savior .dd-sav-table tbody,#savior .dd-sav-table tr,#savior .dd-sav-table td{display:block}
+ #savior .dd-sav-table tr{padding:10px 2px;border-bottom:1px solid var(--sv-line)}
+ #savior .dd-sav-table tr:first-child{padding-top:4px}
+ #savior .dd-sav-table tr:last-child{border-bottom:0}
+ #savior .dd-sav-table td{border:0;padding:3px 10px}
+ #savior .dd-sav-table td:first-child{font-size:15px;font-weight:700}
+ #savior .dd-sav-table td::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--sv-muted);margin-bottom:1px}
+}
+#savior .dd-sav-bars{display:grid;gap:6px;margin:8px 0 4px}
+#savior .dd-sav-bar{display:grid;grid-template-columns:minmax(104px,1.15fr) minmax(60px,3fr) 34px;align-items:center;gap:10px;width:100%;margin:0;padding:6px 10px;border-radius:11px;border:1px solid var(--sv-line);background:var(--sv-card);color:var(--sv-text);text-align:left;font:inherit;line-height:1.3;cursor:pointer;min-height:0;text-transform:none;letter-spacing:0}
+#savior .dd-sav-bar:hover,#savior .dd-sav-bar:focus-visible{border-color:var(--sv-acc);background:var(--sv-card-b)}
+#savior .dd-sav-bar-l{font-size:13px;font-weight:650;color:var(--sv-text)}
+#savior .dd-sav-bar-track{display:block;height:9px;border-radius:999px;background:var(--sv-input);overflow:hidden}
+#savior .dd-sav-bar-fill{display:block;height:100%;border-radius:999px;background:var(--sv-acc)}
+#savior .dd-sav-bar-n{text-align:right;font-size:13.5px;font-weight:800;color:var(--sv-acc)}
+#savior .dd-sav-refs{margin:10px 0 0;padding:0 0 0 22px;display:grid;gap:10px}
+#savior .dd-sav-refs li{margin:0;font-size:14px;line-height:1.6;color:var(--sv-text);overflow-wrap:anywhere}
+#savior .dd-sav-refs a{color:var(--sv-acc);text-decoration:underline;text-underline-offset:2px;word-break:break-word}
+@media(max-width:560px){
+ #savior .dd-sav-h2{font-size:21px}
+ #savior .dd-sav-entry-form{font-size:28px}
+ #savior .dd-sav-entry{padding:15px 14px 14px}
+ #savior .dd-sav-dl-row dt{flex-basis:100%}
+ #savior .dd-sav-bar{grid-template-columns:minmax(90px,1.1fr) minmax(40px,2.4fr) 28px;gap:8px}
+}

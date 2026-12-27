@@ -25,6 +25,14 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 `come-follow-me.js` holds the weekly Come Follow Me lessons for 2026 (Old Testament) and 2027 (New Testament), with the DeepDive topics and Book of Mormon search words for each week. The section shows the lesson for today's date, links to the official lesson on ChurchofJesusChrist.org, and opens the related topics and searches in the app. Add the next year's manual to `YEARS` when the Church publishes it, and keep the `?v=` number in `index.html` and the cache name in `sw.js` current after a change.
 
+## Savior study (Savior in the Religious Sense)
+
+`#savior` presents the attached report *Savior in the Religious Sense* (2 October 2026) as an explorable section. `savior-study.js` holds the report text, the 125-language data table (one row per language: language, region, form, transliteration, literal gloss, strategy, source, confidence, IPA, breakdown), the outlier table, and the references. The hub opens each report part. Every part, list, and language card has a **← Go back** button at the top and at the bottom; it returns to the list you came from.
+
+- The report text and language data are in English. Buttons, filters, and menus follow the app language (EN and ES).
+- The counts and bars in **Corpus overview** are calculated from the 125 rows. The original report's figures are not included.
+- To change an entry, edit its row in `savior-study.js`, bump the `?v=` number on its script tag in `index.html`, and bump `CACHE` in `sw.js`.
+
 ## Privacy and offline use
 
 `privacy.html` is the privacy policy (English and Spanish). The footer of the app links to it. The privacy policy URL for the store is `https://brogers36.github.io/Book-of-Mormon-DeepDive/privacy.html`.
