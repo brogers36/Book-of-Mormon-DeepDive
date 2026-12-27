@@ -63,7 +63,10 @@ bgMenu.addEventListener('keydown',e=>{const opts=[...bgMenu.querySelectorAll('.d
 window.addEventListener('resize',()=>{if(!bgMenu.classList.contains('hidden'))placeBgMenu()});
 window.addEventListener('scroll',()=>{if(!bgMenu.classList.contains('hidden'))placeBgMenu()},{passive:true});
 themeBtn?.addEventListener('click',()=>setTimeout(paintBg,0));
-$('v12Language')?.addEventListener('click',()=>setTimeout(labelBg,40));
+/* The footer scripture link opens the English or Spanish scriptures site. */
+function labelFooter(){const a=$('ddScripturesLink');if(a)a.href='https://www.churchofjesuschrist.org/study/scriptures?lang='+(es()?'spa':'eng')}
+labelFooter();
+$('v12Language')?.addEventListener('click',()=>{setTimeout(labelBg,40);setTimeout(labelFooter,40)});
 labelBg();
 
 /* Persistent section navigation. */

@@ -105,3 +105,18 @@ test('the page loads the verse search script and each result has a web button', 
   assert.match(html, /window\.v26OpenWeb\(ref\)/);
   assert.match(readFileSync(join(root, 'topic-web.js'), 'utf8'), /window\.v26OpenWeb = openWeb;/);
 });
+
+test('search keeps every hit and offers a Show more button for verses and PDF pages', () => {
+  assert.match(html, /id="ddMoreVerses"/);
+  assert.match(html, /Show more verses/);
+  assert.match(html, /id="ddMorePages"/);
+  assert.match(html, /Show more PDF pages/);
+  assert.ok(!html.includes('verseHits.slice(0,25)'), 'search must not cut verses at 25 before rendering');
+  assert.ok(!html.includes('matches.slice(0,35)'), 'search must not cut PDF pages at 35 before rendering');
+  assert.match(html, /limitV:25,limitP:35/);
+  assert.match(html, /st\.limitV\+=25/);
+  assert.match(html, /st\.limitP\+=35/);
+  const locale = readFileSync(join(root, 'locale-es-complete.js'), 'utf8');
+  assert.match(locale, /"Show more verses":"Mostrar más versículos"/);
+  assert.match(locale, /"Show more PDF pages":"Mostrar más páginas del PDF"/);
+});

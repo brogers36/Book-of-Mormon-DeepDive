@@ -173,3 +173,20 @@ test('the topic explorer builds any typed term from the connection web and the f
   const start2 = html.indexOf('function study(q){');
   assert.ok(start2 > 0);
 });
+
+test('the connection web keeps all matches and the pages offer a Show more button', () => {
+  let most = 0;
+  for (const q of topicNames.concat(['god', 'faith', 'jesus', 'prayer', 'grace', 'poor', 'charity', 'spirit', 'love', 'repentance', 'hope', 'light'])) {
+    const web = TopicWeb.build(q, data);
+    if (web.matches.length > most) most = web.matches.length;
+  }
+  assert.ok(most > 6, 'some query should return more than six connections, got ' + most);
+  const tweb = readFileSync(new URL('../topic-web.js', import.meta.url), 'utf8');
+  assert.match(tweb, /showAllTopics/);
+  assert.ok(tweb.includes('v26MoreTopics'));
+  assert.ok(tweb.includes('Show more topics'));
+  assert.ok(html.includes('id="studyMoreTopics"'));
+  assert.ok(html.includes('id="studyMoreVerses"'));
+  assert.ok(html.includes('Show more topics'));
+  assert.ok(html.includes('Show more verses'));
+});

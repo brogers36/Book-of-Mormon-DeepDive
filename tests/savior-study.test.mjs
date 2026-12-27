@@ -75,3 +75,12 @@ test('every view inside the section has a Go back button', () => {
   assert.ok(body('backBtn').includes("L('Go back', 'Volver')"), 'back button label must be bilingual');
   assert.ok(!body('hubHtml').includes('data-sav-back'), 'the hub is the start of the section and has no back button');
 });
+
+test('the languages the reader sees are in alphabetical order for every filter', () => {
+  const sorted = S.sortEntries(S.entries).map(e => e.lang);
+  const expected = S.entries.map(e => e.lang).slice().sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  assert.deepEqual(sorted, expected);
+  assert.notDeepEqual(sorted, S.entries.map(e => e.lang), 'the data order is not alphabetical, so the sort must be applied');
+  assert.ok(js.includes('sortEntries(api.entries.filter'), 'fillRows must sort the filtered list');
+  assert.ok(js.includes('Showing \' + list.length + \' of \''), 'the count text stays the same');
+});

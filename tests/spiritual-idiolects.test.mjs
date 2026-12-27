@@ -77,3 +77,26 @@ test('the section is wired with nav, accents, tutorial, script and offline cache
   const t = tut.idiolects;
   assert.ok(t && t.steps.length === 4, 'idiolects needs a 4-step tutorial');
 });
+
+test('all five lesson parts are translated to Spanish', () => {
+  for (const id of ['dialect', 'idiolect', 'language', 'research', 'voice']) {
+    const en = I.bodyFor(id, false);
+    const es = I.bodyFor(id, true);
+    assert.ok(en && en.length > 200, id + ' needs an English body');
+    assert.ok(es && es.length > 200, id + ' needs a Spanish body');
+    assert.notEqual(en, es, id + ' Spanish body must differ from the English body');
+    assert.notEqual(es, en, id + ' Spanish body must not be a placeholder');
+  }
+  assert.match(I.bodyFor('dialect', true), /Ejemplos lingüísticos/);
+  assert.match(I.bodyFor('idiolect', true), /Idiolectos en las Escrituras y la historia/);
+  assert.match(I.bodyFor('language', true), /Mente, corazón, voz/);
+  assert.match(I.bodyFor('language', true), /Ejemplo destacado: Abish/);
+  assert.match(I.bodyFor('research', true), /Dialectología y analogías espirituales/);
+  assert.match(I.bodyFor('research', true), /Rogers, análisis del corpus AVENUE/);
+  assert.match(I.bodyFor('voice', true), /Invitaciones para actuar/);
+  assert.ok(!/Dialectology and spiritual analogies/.test(I.bodyFor('research', true)));
+  assert.ok(!/Invitations to act/.test(I.bodyFor('voice', true)));
+  assert.match(js, /var BODY_ES = \{/);
+  assert.match(js, /BODY_ES\[pt\.id\]/);
+  assert.ok(!js.includes('Lesson text in English\''), 'the hub must not say the lesson text is English only');
+});

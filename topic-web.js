@@ -265,7 +265,7 @@
     var matches = Object.keys(base).map(function (t) { return base[t]; }).sort(function (a, b) {
       if (b.score !== a.score) return b.score - a.score;
       return a.topic < b.topic ? -1 : 1;
-    }).slice(0, 6);
+    });
 
     matches.forEach(function (m) { m.ref = referenceFromText(m.why); });
 
@@ -359,7 +359,7 @@
       };
     }
 
-    var currentFocus = '', WEB_KEY = 'deepdive-web-topic', historyStack = [];
+    var currentFocus = '', WEB_KEY = 'deepdive-web-topic', historyStack = [], showAllTopics = false, lastWeb = null;
     function remember(q) { try { localStorage.setItem(WEB_KEY, q); } catch (e) {} }
     function recall() { try { return localStorage.getItem(WEB_KEY) || ''; } catch (e) { return ''; } }
     function getData() {
@@ -521,7 +521,8 @@
       if (overview) html += '<p>' + esc(overview) + '</p>';
       html += '<h4>' + L('Connected constellations', 'Constelaciones relacionadas') + '</h4>';
       if (count) {
-        html += '<div class="v26-list">' + web.matches.map(function (x, i) {
+        var shown = showAllTopics ? web.matches : web.matches.slice(0, 6);
+        html += '<div class="v26-list">' + shown.map(function (x, i) {
           var body = '<div class="v26-body"><span class="v26-dot" style="background:' + palette[i % palette.length] + '"></span><div class="v26-text"><strong>' + esc(display(x.topic)) + '</strong><span>' + esc(x.why) + '</span></div></div>';
           var href = x.ref ? api.verseUrl(x.ref, esOn ? 'spa' : 'eng') : '';
           if (href) {
@@ -529,6 +530,7 @@
           }
           return '<button type="button" class="v9-related" data-v26-related="' + esc(x.topic) + '">' + body + '<em class="v26-open">' + esc(L('Explore topic \u2726', 'Explorar tema \u2726')) + '</em></button>';
         }).join('') + '</div>';
+        if (count > shown.length) html += '<button type="button" class="dd-more-btn v26-more" id="v26MoreTopics">' + L('Show more topics', 'Mostrar m\u00e1s temas') + '</button>';
       } else {
         html += '<div class="v26-empty"><p>' + L('No matching study topic yet. Try one word, or search the full text below.', 'A\u00fan no hay un tema de estudio que coincida. Prueba con una palabra o busca en todo el texto abajo.') + '</p>' + exampleChips() + '</div>';
       }
@@ -543,6 +545,8 @@
       details.querySelectorAll('[data-v26-example]').forEach(function (b) {
         b.onclick = function () { openWeb(b.getAttribute('data-v26-example')); };
       });
+      var moreTopics = $('v26MoreTopics');
+      if (moreTopics) moreTopics.onclick = function () { showAllTopics = true; drawDetails(lastWeb); };
       var back = $('v26Back');
       if (back) back.onclick = function () { var prev = historyStack.pop(); if (prev) render(prev, 'keep'); };
       var studyBtn2 = $('v9StudySelected');
@@ -579,6 +583,8 @@
       if (builtinName) select.value = builtinName;
       if (input && input.value.trim() !== focus) input.value = focus;
       remember(focus);
+      lastWeb = web;
+      showAllTopics = false;
       drawAtlas(web);
       drawDetails(web);
     }

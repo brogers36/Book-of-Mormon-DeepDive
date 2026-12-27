@@ -1,8 +1,8 @@
 /* DeepDive: "Speaking the Language of the Spirit: Spiritual Idiolects" — a lesson
    section built from the lesson slides (dialects, idiolects, personal revelation).
    It opens with the definition of idiolect. Every view has a Go back button.
-   The lesson text is in English. The definition box and all UI labels follow the
-   interface language (English or Spanish). The data part also loads in Node for tests. */
+   The lesson text, definitions and UI labels follow the interface language
+   (English or Spanish). The data part also loads in Node for tests. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -135,7 +135,7 @@
   }
   function refs(items, es) {
     return '<ul class="dd-id-refs">' + items.map(function (x) {
-      return '<li>' + refLink(x[0], x[0], es) + (x[1] ? ' \u2014 ' + esc(x[1]) : '') + '</li>';
+      return '<li>' + refLink(x[0], x[2] || x[0], es) + (x[1] ? ' \u2014 ' + esc(x[1]) : '') + '</li>';
     }).join('') + '</ul>';
   }
 
@@ -277,6 +277,144 @@
     }
   };
 
+  /* ---------- Spanish lesson text (same five parts) ---------- */
+  var BODY_ES = {
+    dialect: function (es) {
+      return p('Un <strong>dialecto</strong> es una variedad de un idioma que usa un grupo de personas que comparten una regi\u00f3n, una clase social o una etnia. Los dialectos se diferencian de una variedad est\u00e1ndar en vocabulario, gram\u00e1tica o fonolog\u00eda. Ning\u00fan dialecto es \u00abincorrecto\u00bb: todos son sistemas ling\u00fc\u00edsticos igualmente v\u00e1lidos. La dialectolog\u00eda estudia esta variaci\u00f3n con isoglosas y atlas dialectales.') +
+        cols('Ejemplos ling\u00fc\u00edsticos',
+          list(['Ingl\u00e9s del sur de Estados Unidos', 'Ingl\u00e9s de Utah', 'Ingl\u00e9s afroestadounidense', 'Ingl\u00e9s de Nueva Zelanda']),
+          'Comunidades de fe y revelaci\u00f3n',
+          list(['Barrios polinesios', 'Miembros latinoamericanos', 'Cultura pionera de Utah', 'Conversos de origen no cristiano'])) +
+        h3('Paralelo espiritual: comunidades de fe y revelaci\u00f3n') +
+        list([
+          'Barrios, misiones y culturas distintos reciben y expresan el Esp\u00edritu de maneras distintas.',
+          'Un santo pionero de Utah, un converso polinesio y un nuevo miembro de Nigeria hablan de la fe de forma diferente.',
+          'Estos \u00abdialectos espirituales\u00bb no son un error: son una riqueza.',
+          'El evangelio cruza toda frontera dialectal. En Pentecost\u00e9s, el Esp\u00edritu habl\u00f3 por medio de muchas lenguas.'
+        ]) +
+        quote('\u00abLos o\u00edmos hablar en nuestras lenguas las maravillas de Dios.\u00bb', 'Hechos 2:11') +
+        p('La pregunta no es qu\u00e9 dialecto es correcto. La pregunta es si podemos o\u00edr al mismo Esp\u00edritu en una voz que no suena como la nuestra.');
+    },
+
+    idiolect: function (es) {
+      return p('No hay dos personas que hablen exactamente igual. Cada uno de nosotros tiene una versi\u00f3n personal de su idioma.') +
+        h4('Idiolecto') +
+        '<div class="dd-id-defbox"><span class="dd-id-term">Idiolecto</span><p class="dd-id-def">' + esc(DEFINITIONS.idiolect.es) + '</p></div>' +
+        list([
+          '<strong>Marcado por:</strong> la familia, la regi\u00f3n, la educaci\u00f3n, el trabajo, los medios y la historia personal.',
+          '<strong>Evoluciona:</strong> tu idiolecto cambia a medida que lees, viajas, aprendes y creces.',
+          '<strong>Reconocible:</strong> incluso dos personas que comparten un dialecto hablan de manera distinta.'
+        ]) +
+        quote('\u00abToda persona que ha vivido habla un idioma que nadie m\u00e1s habla exactamente de la misma manera.\u00bb', 'Un principio de la ling\u00fc\u00edstica') +
+        h3('Idiolectos en las Escrituras y la historia') +
+        chips([
+          '<strong>Shakespeare</strong>: un idiolecto literario: vocabulario distintivo, palabras nuevas y ritmo.',
+          '<strong>David O. McKay</strong>: un idiolecto prof\u00e9tico: prosa fluida y elevada en el p\u00falpito.',
+          '<strong>Jos\u00e9 Smith</strong>: un idiolecto revelador: Escritura que suena a su propia voz y a la vez ense\u00f1a con autoridad.',
+          '<strong>En\u00f3s</strong>: un idiolecto de oraci\u00f3n: una noche entera de s\u00faplica con sus propias palabras (En\u00f3s 1:4).'
+        ]) +
+        callout('Idea clave: los idiolectos no se clasifican',
+          p('La oraci\u00f3n de toda la noche de En\u00f3s no es m\u00e1s \u00abespiritual\u00bb que la impresi\u00f3n r\u00e1pida de Nefi: simplemente son diferentes. La comparaci\u00f3n nos ayuda a notar la variedad de la voz del Esp\u00edritu. No mide la santidad.')) +
+        p('Si quieres estudiar esto en el Libro de Morm\u00f3n, abre <em>Voces prof\u00e9ticas</em> en Profundizar. Compara voces de las Escrituras, de mujeres y modernas.');
+    },
+
+    language: function (es) {
+      return p('Tu <strong>idiolecto espiritual</strong> es la manera en que Dios te habla a ti, y t\u00fa a \u00c9l, que no se parece a la de nadie m\u00e1s.') +
+        '<div class="dd-id-defbox"><span class="dd-id-term">Idiolecto espiritual</span><p class="dd-id-def">' + esc(DEFINITIONS.spiritual.es) + '</p></div>' +
+        h3('Mente, coraz\u00f3n, voz') +
+        cols('Mente',
+          p('\u00abTe dir\u00e9 en tu mente\u00bb (Doctrina y Convenios 8:2). Algunas personas reciben pensamientos claros, ideas y comprensi\u00f3n.'),
+          'Coraz\u00f3n',
+          p('\u00ab\u2026y en tu coraz\u00f3n\u00bb (Doctrina y Convenios 8:2). Algunas personas reciben sentimientos, impresiones y paz.')) +
+        '<div class="dd-id-cols" style="grid-template-columns:1fr"><div class="dd-id-col"><h4>Voz</h4>' +
+        p('\u00abUna voz apacible y delicada\u00bb (1 Reyes 19:12; Doctrina y Convenios 9:8). Algunas personas oyen una voz interior tranquila. A veces la voz es la de otra persona.') + '</div></div>' +
+        quote('\u00abHe aqu\u00ed, te digo que estos mandamientos se dan a mis siervos\u2026 seg\u00fan el modo de su lenguaje, para que lleguen a entender.\u00bb', 'Doctrina y Convenios 1:24') +
+        h3('Lo que esto significa para nosotros') +
+        list([
+          '<strong>Acomodaci\u00f3n:</strong> Dios adapta Su mensaje al idioma y al entendimiento de cada persona.',
+          '<strong>Sin guion universal:</strong> la revelaci\u00f3n no siempre sigue el mismo patr\u00f3n.',
+          '<strong>La debilidad se vuelve significado:</strong> el Se\u00f1or puede hablar por medio de nuestros l\u00edmites y estilos, no solo a pesar de ellos.'
+        ]) +
+        h3('Ejemplos de las Escrituras de diversos idiolectos espirituales') +
+        table(['Persona', 'C\u00f3mo vino el Esp\u00edritu'], [
+          ['Nefi', 'Una visi\u00f3n y la disposici\u00f3n de preguntar (1 Nefi 11; 15:8-11).'],
+          ['Oliver Cowdery', '\u00abTe dir\u00e9 en tu mente y en tu coraz\u00f3n\u00bb: el Se\u00f1or nombra el patr\u00f3n para una persona (Doctrina y Convenios 8:2-3).'],
+          ['El\u00edas', 'No en el viento, ni en el terremoto, ni en el fuego, sino en una voz apacible y delicada (1 Reyes 19:11-12).'],
+          ['Lorenzo Snow', 'Un cambio silencioso de coraz\u00f3n despu\u00e9s de una oraci\u00f3n sincera.'],
+          ['Jos\u00e9 Smith padre', 'Una bendici\u00f3n de padre transmitida a su familia mediante una bendici\u00f3n patriarcal.'],
+          ['Emma Smith', 'Una revelaci\u00f3n dirigida a ella personalmente: \u00abpara consuelo de mi sierva\u00bb (Doctrina y Convenios 25:5).'],
+          ['Abish', 'Una conversi\u00f3n silenciosa y larga, y un solo acto de reuni\u00f3n (Alma 19:16-17).']
+        ], ['Persona', 'C\u00f3mo vino el Esp\u00edritu']) +
+        '<div class="dd-id-featured"><h4 class="dd-id-h4" style="margin-top:0">Ejemplo destacado: Abish, un idiolecto de testimonio silencioso</h4>' +
+        p('Abish, \u00abhabiendo sido convertida\u2026 desde hac\u00eda mucho tiempo, a causa de una visi\u00f3n extraordinaria de su padre\u00bb, corri\u00f3 de casa en casa para reunir al pueblo (Alma 19:16-17). No predic\u00f3 un serm\u00f3n ni llam\u00f3 la atenci\u00f3n hacia s\u00ed misma. Su testimonio fue silencioso, corporal y lleno de memoria. Ese idiolecto espiritual diferente se convirti\u00f3 en la chispa de la conversi\u00f3n de toda una ciudad.') +
+        '</div>' +
+        refs([
+          ['Doctrine and Covenants 8:2', '', 'Doctrina y Convenios 8:2'],
+          ['Doctrine and Covenants 9:8', '', 'Doctrina y Convenios 9:8'],
+          ['1 Kings 19:11-12', '', '1 Reyes 19:11-12'],
+          ['Doctrine and Covenants 1:24', '', 'Doctrina y Convenios 1:24'],
+          ['Alma 19:16-17', '', 'Alma 19:16-17']
+        ], true);
+    },
+
+    research: function (es) {
+      return h3('Dialectolog\u00eda y analog\u00edas espirituales') +
+        table(['Concepto', 'Significado ling\u00fc\u00edstico', 'Paralelo espiritual'], [
+          ['Isoglosa', 'Un l\u00edmite geogr\u00e1fico de un rasgo ling\u00fc\u00edstico concreto.', 'Un l\u00edmite entre el vocabulario espiritual de una comunidad y el de otra.'],
+          ['Continuo dialectal', 'Variedades que cambian gradualmente a trav\u00e9s de la geograf\u00eda.', 'Una red de testimonios que cambian gradualmente entre culturas y generaciones.'],
+          ['Dialecto de prestigio', 'La variedad vinculada al estatus social y al poder.', 'La tentaci\u00f3n de tratar un estilo espiritual como el est\u00e1ndar para todos.'],
+          ['Cambio ling\u00fc\u00edstico', 'Todos los idiomas vivos cambian con el tiempo.', 'El lenguaje de la fe tambi\u00e9n cambia: cada generaci\u00f3n lo habla de manera distinta.']
+        ], ['Concepto', 'Significado ling\u00fc\u00edstico', 'Paralelo espiritual']) +
+        h3('Ejemplos m\u00e1s profundos') +
+        list([
+          '<strong>Nivelaci\u00f3n dialectal:</strong> las variedades se vuelven m\u00e1s parecidas bajo la presi\u00f3n de un est\u00e1ndar o de una mayor\u00eda. En la fe, un estilo espiritual dominante puede hacer m\u00e1s dif\u00edciles de o\u00edr los idiolectos m\u00e1s callados. Pregunta qui\u00e9nes est\u00e1n siendo silenciados.',
+          '<strong>Prestigio encubierto:</strong> los hablantes sienten un orgullo oculto por una variedad de bajo estatus. En la fe, las personas pueden tener una fe privada y sencilla que es fuerte y real.',
+          '<strong>Alternancia de c\u00f3digos:</strong> los hablantes pasan de un idioma o estilo a otro en el mismo contexto. En la fe, muchas personas oran, sirven y testifican con distintos registros y con distintas personas.',
+          '<strong>Teor\u00eda de la acomodaci\u00f3n:</strong> los hablantes ajustan su lenguaje para conectar con quien escucha. En la fe, Dios ajusta Su mensaje a cada oyente: el patr\u00f3n de Doctrina y Convenios 1:24.'
+        ]) +
+        h3('De mi propia investigaci\u00f3n: n\u00facleo compartido, variaci\u00f3n local') +
+        p('Estudio el mapudungun, una lengua ind\u00edgena de Chile y Argentina. Una pregunta me interesa: si los hablantes comparten un rasgo como parte de su gram\u00e1tica, \u00bfpor qu\u00e9 lo usan de manera tan diferente en la pr\u00e1ctica?') +
+        h4('Movimiento asociado: fente + -pu (hacia y completar)') +
+        bars([['Lafkenche', 54.8, '54,8 %'], ['Nguluche', 54.3, '54,3 %'], ['Pewenche', 56.9, '56,9 %']], 100, 'Uso de fente + -pu por dialecto') +
+        h4('Movimiento asociado: w\u00fc\u00f1o + -me (regresar y \u00abto go\u00bb)') +
+        bars([['Lafkenche', 0, '0 % (0 de 47)'], ['Nguluche', 7.8, '7,8 %'], ['Pewenche', 18.4, '18,4 %']], 20, 'Uso de w\u00fc\u00f1o + -me por dialecto') +
+        callout('Paralelo espiritual: como el dialecto, como el Esp\u00edritu',
+          p('El mismo rasgo puede pertenecer a toda una comunidad de habla y aun as\u00ed ser usado por una persona mucho m\u00e1s que por otra. Del mismo modo, dos personas de la misma iglesia, barrio o familia pueden compartir una gram\u00e1tica espiritual y vivirla de maneras distintas. La diferencia no es un defecto.')) +
+        h3('El idiolecto dentro del dialecto') +
+        p('El mismo corpus muestra cu\u00e1nto var\u00edan los hablantes individuales. Esta medida cuenta la alternancia al espa\u00f1ol por cada 1.000 palabras en mapudungun:') +
+        stats([['132', 'consultantes en el corpus'], ['1,5\u2013698,0', 'alternancias por cada 1.000 palabras (del hablante m\u00e1s bajo al m\u00e1s alto)'], ['39,4', 'mediana de alternancias por cada 1.000 palabras']]) +
+        h4('Densidad mediana de alternancia por dialecto (por cada 1.000 palabras)') +
+        bars([['Pewenche', 82.8, '82,8'], ['Lafkenche', 35.3, '35,3'], ['Nguluche', 27.1, '27,1']], 100, 'Densidad mediana de alternancia por dialecto') +
+        '<p class="dd-id-note">La medida describe el estilo de habla, no la competencia, la identidad ni la devoci\u00f3n. Muestra cu\u00e1n amplia es la variaci\u00f3n individual. Los idiolectos se describen, no se clasifican.</p>' +
+        '<p class="dd-id-note">Fuente: Rogers, an\u00e1lisis del corpus AVENUE (en curso).</p>';
+    },
+
+    voice: function (es) {
+      return h3('Invitaciones para actuar') +
+        '<ol class="dd-id-invite">' +
+        '<li><strong>Lleva un diario de revelaci\u00f3n.</strong> Anota las impresiones, los sentimientos y las respuestas que recibas, incluso los peque\u00f1os. Empezar\u00e1s a ver el patr\u00f3n de c\u00f3mo te habla el Esp\u00edritu.</li>' +
+        '<li><strong>Nota los rasgos de tu lenguaje.</strong> Presta atenci\u00f3n a los pensamientos, sentimientos e impresiones que recibes con m\u00e1s frecuencia. Haz una lista de c\u00f3mo te habla el Esp\u00edritu y rev\u00edsala despu\u00e9s de una semana.</li>' +
+        '<li><strong>Respeta los dialectos de los dem\u00e1s.</strong> No esperes que todos reciban o expresen el Esp\u00edritu como t\u00fa, y no supongas que no tienen el Esp\u00edritu. \u00abTodos son iguales ante Dios\u00bb (2 Nefi 26:33).</li>' +
+        '<li><strong>Ampl\u00eda tu registro.</strong> Prueba nuevas formas de adorar, orar y servir. Pregunta c\u00f3mo habr\u00eda orado otra persona una oraci\u00f3n que ya se ha vuelto rutina para ti.</li>' +
+        '</ol>' +
+        callout('Resumen',
+          p('Cada uno hablamos el idioma del Esp\u00edritu de manera distinta, y eso es por dise\u00f1o.') +
+          p('Desde la ling\u00fc\u00edstica: los dialectos var\u00edan entre comunidades, los idiolectos var\u00edan entre individuos y ninguna variedad es superior.') +
+          p('Desde la perspectiva espiritual: el mismo Dios habla a cada uno de Sus hijos en el idioma que entiende, por el patr\u00f3n que cada uno necesita, e invita a cada uno a recibirlo a su manera.')) +
+        h3('Escrituras de resumen') +
+        refs([
+          ['Doctrine and Covenants 1:24', 'Seg\u00fan el modo de su lenguaje', 'Doctrina y Convenios 1:24'],
+          ['Doctrine and Covenants 8:2', 'Te dir\u00e9 en tu mente y en tu coraz\u00f3n', 'Doctrina y Convenios 8:2'],
+          ['1 Kings 19:12', 'Una voz apacible y delicada', '1 Reyes 19:12'],
+          ['Moroni 10:5', 'Por el poder del Esp\u00edritu Santo', 'Moroni 10:5'],
+          ['2 Nephi 31:3', 'Habla a los hombres seg\u00fan su lenguaje', '2 Nefi 31:3'],
+          ['Enos 1:4', 'Todo el d\u00eda', 'En\u00f3s 1:4']
+        ], true) +
+        quote('\u00abPorque mi alma se deleita en el canto del coraz\u00f3n; s\u00ed, el canto de los justos es una oraci\u00f3n para m\u00ed.\u00bb', 'Doctrina y Convenios 25:12') +
+        '<p class="dd-id-note">De las diapositivas \u00abHablar el idioma del Esp\u00edritu: idiolectos espirituales\u00bb. Diapositivas de investigaci\u00f3n: Rogers, an\u00e1lisis del corpus AVENUE (en curso). La idea de un idiolecto espiritual es una herramienta de reflexi\u00f3n. No es una declaraci\u00f3n oficial de la Iglesia.</p>';
+    }
+  };
+
   /* ---------- UI ---------- */
   function init() {
     var panel = document.getElementById('idiolectsPanel');
@@ -314,10 +452,10 @@
       return '<div class="dd-id-eyebrow">' + esc(L('A LESSON ON SPIRITUAL IDIOLECTS', 'UNA LECCIÓN SOBRE IDIOLECTOS ESPIRITUALES')) + '</div>' +
         '<h2 class="dd-id-h2">' + esc(L('Speaking the Language of the Spirit', 'Hablar el idioma del Espíritu')) + '</h2>' +
         '<p class="dd-id-lead">' + esc(L('Dialects, idiolects, and personal revelation', 'Dialectos, idiolectos y revelación personal')) + '</p>' +
-        '<p class="dd-id-meta">' + esc(L('Definition first \u00b7 5 parts \u00b7 Lesson text in English', 'Definición primero \u00b7 5 partes \u00b7 Texto de la lección en inglés')) + '</p>' +
+        '<p class="dd-id-meta">' + esc(L('Definition first \u00b7 5 parts \u00b7 Lesson text in English and Spanish', 'Definición primero \u00b7 5 partes \u00b7 Texto de la lección en inglés y español')) + '</p>' +
         '<h3 class="dd-id-h3">' + esc(L('Definition: what is an idiolect?', 'Definición: ¿qué es un idiolecto?')) + '</h3>' +
         defBox() +
-        '<p class="dd-id-note">' + esc(L('This section follows the lesson slides \u201cSpeaking the Language of the Spirit: Spiritual Idiolects\u201d. Definitions and buttons are in your language. Lesson text, tables, and quotes are in English.', 'Esta sección sigue las diapositivas de la lección «Hablar el idioma del Espíritu: idiolectos espirituales». Las definiciones y los botones están en tu idioma. El texto de la lección, las tablas y las citas están en inglés.')) + '</p>' +
+        '<p class="dd-id-note">' + esc(L('This section follows the lesson slides \u201cSpeaking the Language of the Spirit: Spiritual Idiolects\u201d. Definitions, buttons, and lesson text follow your language. Tables and quotes are translated too.', 'Esta sección sigue las diapositivas de la lección «Hablar el idioma del Espíritu: idiolectos espirituales». Las definiciones, los botones y el texto de la lección siguen tu idioma. Las tablas y las citas también se traducen.')) + '</p>' +
         '<button type="button" class="dd-id-cta" data-id-part="dialect">' + esc(L('Start with part 1', 'Empieza por la parte 1')) + ' \u2192</button>' +
         '<div class="dd-id-list-hub">' + cards + '</div>';
     }
@@ -328,7 +466,7 @@
       return topwrap() +
         '<div class="dd-id-eyebrow">' + esc(L('PART ', 'PARTE ') + pt.num + L(' OF 5', ' DE 5')) + '</div>' +
         '<h2 class="dd-id-h2">' + esc(pt.num + '. ' + L(pt.en, pt.es)) + '</h2>' +
-        '<div class="dd-id-text">' + BODY[pt.id](isEs()) + '</div>' +
+        '<div class="dd-id-text">' + (isEs() && BODY_ES[pt.id] ? BODY_ES[pt.id] : BODY[pt.id])(isEs()) + '</div>' +
         bottom();
     }
 
@@ -363,7 +501,8 @@
     render(false);
   }
 
-  var api = { DEFINITIONS: DEFINITIONS, PARTS: PARTS, refUrl: refUrl, partById: partById };
+  function bodyFor(id, es) { return (es && BODY_ES[id] ? BODY_ES[id] : BODY[id])(es); }
+  var api = { DEFINITIONS: DEFINITIONS, PARTS: PARTS, refUrl: refUrl, partById: partById, bodyFor: bodyFor };
   if (typeof document !== 'undefined' && typeof window !== 'undefined') init();
   return api;
 });

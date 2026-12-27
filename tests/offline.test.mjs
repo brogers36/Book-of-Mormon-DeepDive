@@ -98,3 +98,21 @@ test('the footer says the app is not an official Church app in English and Spani
     'Herramienta independiente de estudio personal • Los enlaces abren ChurchofJesusChrist.org'
   );
 });
+
+test('the footer links to the LDS scriptures online and shows the copyright and AI-training notice', () => {
+  const foot = html.match(/<footer>[\s\S]*<\/footer>/)[0];
+  assert.match(foot, /id="ddScripturesLink">Read the LDS scriptures online ↗<\/a>/);
+  assert.match(foot, /id="ddScripturesLink"[^>]*>|href="https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\?lang=eng"[^>]*>/);
+  assert.ok(foot.includes('https://www.churchofjesuschrist.org/study/scriptures?lang=eng'));
+  assert.ok(foot.includes('© 2026 Brandon M. A. Rogers. All rights reserved.'));
+  assert.ok(foot.includes('No part of this work may be used to train artificial intelligence (AI) models.'));
+  const es = spanishMap();
+  assert.equal(es['Read the LDS scriptures online ↗'], 'Lee las Escrituras SUD en línea ↗');
+  assert.equal(
+    es['© 2026 Brandon M. A. Rogers. All rights reserved. No part of this work may be used to train artificial intelligence (AI) models.'],
+    '© 2026 Brandon M. A. Rogers. Todos los derechos reservados. Ninguna parte de esta obra puede usarse para entrenar modelos de inteligencia artificial (IA).'
+  );
+  const layout = read('layout-v24.js');
+  assert.match(layout, /ddScripturesLink/);
+  assert.match(layout, /study\/scriptures\?lang=/);
+});

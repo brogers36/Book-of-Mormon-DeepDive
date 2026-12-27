@@ -283,8 +283,14 @@ var REFS_HTML = [
     if (STRATEGIES.indexOf(e.strategy) < 0) STRATEGIES.push(e.strategy);
   });
 
+  /* Alphabetical by the language name the reader sees, for every filter. */
+  function sortEntries(list) {
+    return list.slice().sort(function (a, b) {
+      return String(a.lang).localeCompare(String(b.lang), undefined, { sensitivity: 'base' }) || (a.lang < b.lang ? -1 : a.lang > b.lang ? 1 : 0);
+    });
+  }
   var api = { entries: ENTRIES, regions: REGIONS, strategies: STRATEGIES, chapters: CHAPTERS,
-    patterns: PATTERNS, outliers: OUTLIERS, refs: REFS_HTML, count: ENTRIES.length };
+    patterns: PATTERNS, outliers: OUTLIERS, refs: REFS_HTML, count: ENTRIES.length, sortEntries: sortEntries };
 
 /* ---------------- Page section ---------------- */
   function init(api) {
@@ -457,7 +463,7 @@ var REFS_HTML = [
       var rows = document.getElementById('ddSavRows');
       var cnt = document.getElementById('ddSavCount');
       if (!rows || !state.filters) return;
-      var list = api.entries.filter(function (e) { return matchEntry(e, state.filters); });
+      var list = sortEntries(api.entries.filter(function (e) { return matchEntry(e, state.filters); }));
       rows.innerHTML = list.length ? list.map(rowHtml).join('') : '<p class="dd-sav-empty">' + esc(L('No language matches these filters. Try another word or clear the filters.', 'Ninguna lengua coincide con estos filtros. Prueba otra palabra o borra los filtros.')) + '</p>';
       if (cnt) cnt.textContent = L('Showing ' + list.length + ' of ' + api.entries.length + ' languages', 'Mostrando ' + list.length + ' de ' + api.entries.length + ' lenguas');
     }

@@ -1,5 +1,5 @@
 /* DeepDive offline cache: pre-cache the app shell so the first load can work offline. */
-const CACHE = 'deepdive-v53';
+const CACHE = 'deepdive-v54';
 const CORE = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const CORE = [
   './come-follow-me.js',
   './savior-study.js',
   './spiritual-idiolects.js',
+  './daily-drop.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-180.png',

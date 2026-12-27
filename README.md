@@ -30,6 +30,7 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 `#savior` presents a comparative study of 125 languages and language varieties (2 October 2026) as an explorable section. `savior-study.js` holds the report text, the 125-language data table (one row per language: language, region, form, transliteration, literal gloss, strategy, source, confidence, IPA, breakdown), the outlier table, the references, and the study heading **The Savior in different languages**. The hub opens each part. Every part, list, and language card has a **← Go back** button at the top and at the bottom; it returns to the list you came from.
 
 - The report text and language data are in English. Buttons, filters, and menus follow the app language (EN and ES).
+- The Data table list is sorted alphabetically by language name for every filter and search.
 - The counts and bars in **Corpus overview** are calculated from the 125 rows. The original report's figures are not included.
 - To change an entry, edit its row in `savior-study.js`, bump the `?v=` number on its script tag in `index.html`, and bump `CACHE` in `sw.js`.
 
@@ -43,7 +44,19 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 ## Spiritual idiolects
 
-`#idiolects` is a lesson based on the slides "Speaking the Language of the Spirit: Spiritual Idiolects". `spiritual-idiolects.js` holds the text, the opening definitions (idiolect, dialect, spiritual idiolect), and the five parts. The definition of idiolect is at the top of the section. Every part has a **← Go back** button at the top and at the bottom. UI labels and the definition box follow the app language (EN and ES); the lesson text is in English. To change the text, edit `spiritual-idiolects.js`, bump the `?v=` number on its script tag in `index.html`, and bump `CACHE` in `sw.js`.
+`#idiolects` is a lesson based on the slides "Speaking the Language of the Spirit: Spiritual Idiolects". `spiritual-idiolects.js` holds the text, the opening definitions (idiolect, dialect, spiritual idiolect), and the five parts. The definition of idiolect is at the top of the section. Every part has a **← Go back** button at the top and at the bottom. UI labels, definitions, and all five lesson parts follow the app language (EN and ES). To change the text, edit `spiritual-idiolects.js`, bump the `?v=` number on its script tag in `index.html`, and bump `CACHE` in `sw.js`.
+
+## Daily spiritual drop
+
+`daily-drop.js` holds 30 short items (quick lessons, Book of Mormon facts, scriptures, and ideas to try) with English and Spanish text. Home shows one item each day in a pop-up, once per local calendar day (saved in `localStorage` as `deepdive-daily-seen`). The button **Today’s spiritual drop** on Home opens the same item again. The pop-up waits while a tutorial or another dialog is open.
+
+## More results
+
+The Topics study page and Search show the first results and add **Show more verses**, **Show more topics**, or **Show more PDF pages** buttons when more matches exist. `TopicWeb.build` returns every matching topic; the page shows six at first.
+
+## Footer
+
+The footer links to the LDS scriptures online on ChurchofJesusChrist.org (English or Spanish, following the app language). It also shows **© 2026 Brandon M. A. Rogers. All rights reserved.** and says that no part of the work may be used to train artificial intelligence (AI) models.
 
 ## Privacy and offline use
 
