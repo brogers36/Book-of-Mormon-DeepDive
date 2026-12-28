@@ -16,3 +16,5 @@ jobs:
           node-version: 22
       - name: Check every context note quote and link
         run: node tools/check-sources.mjs
+      - name: Check every verse against the official text
+        run: node tools/check-verses.mjs
