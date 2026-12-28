@@ -57,6 +57,63 @@ test('search snippets remove leftover a markers before verbs and after of', () =
   assert.equal(VS.stripFootnotes('make a mock of the great plan'), 'make a mock of the great plan');
 });
 
+test('footnote cleanup keeps real articles before rare nouns and names', () => {
+  const cases = [
+    ['how great a number had a testified of these things', 'how great a number had testified of these things'],
+    ['accomplish so great a work', 'accomplish so great a work'],
+    ['of so great a crime', 'of so great a crime'],
+    ['was known so great a slaughter among all the people', 'was known so great a slaughter among all the people'],
+    ['wrought so great a miracle among the Lamanites', 'wrought so great a miracle among the Lamanites'],
+    ['having a knowledge of the creation', 'having a knowledge of the creation'],
+    ['of hope, and a love of God and of all men', 'of hope, and a love of God and of all men'],
+    ['and a repentance granted', 'and a repentance granted'],
+    ['as a witness before him', 'as a witness before him'],
+    ['in a wilderness and hated of our brethren', 'in a wilderness and hated of our brethren'],
+    ['it was a b still voice of perfect mildness', 'it was a still voice of perfect mildness'],
+    ['even as a dried reed', 'even as a dried reed'],
+    ['made me a polished shaft', 'made me a polished shaft'],
+    ['having a live coal in his hand', 'having a live coal in his hand'],
+    ['a sign or a wonder from heaven', 'a sign or a wonder from heaven'],
+    ['with a mount, and raised forts', 'with a mount, and raised forts'],
+    ['I can answer a clear b conscience before God', 'I can answer a clear conscience before God'],
+    ['when I made a feast unto my sons', 'when I made a feast unto my sons'],
+    ['did not travel a direct course', 'did not travel a direct course'],
+    ['behold, this is a sin which is unpardonable', 'behold, this is a sin which is unpardonable'],
+    ['it had been a whisper', 'it had been a whisper'],
+    ['gathered you as a hen', 'gathered you as a hen'],
+    ['laid him upon a bed', 'laid him upon a bed'],
+    ['the pains of a b damned soul', 'the pains of a damned soul'],
+    ['with a determined resolution', 'with a determined resolution'],
+    ['a wonderfully great army', 'a wonderfully great army'],
+    ['a prophet of a holy God', 'a prophet of a holy God'],
+    ['they might obtain a pass to their armies', 'they might obtain a pass to their armies'],
+    ['give her a writing of divorcement', 'give her a writing of divorcement'],
+    ['they took up a howling and a lamentation', 'they took up a howling and a lamentation'],
+    ['shall do a work for the fruit', 'shall do a work for the fruit'],
+    ['and then shall a cry go forth', 'and then shall a cry go forth'],
+    ['the land; yea, a cry went forth', 'the land; yea, a cry went forth'],
+    ['are not we a remnant of the seed', 'are not we a remnant of the seed'],
+    ['neither hath he a shadow of turning', 'neither hath he a shadow of turning'],
+    ['the foundation of a 50 city', 'the foundation of a 50 city'],
+    ['in a wild and a hardened and a ferocious people', 'in a wild and a hardened and a ferocious people'],
+    ['the a knowledge of the fulness', 'the knowledge of the fulness'],
+    ['given me a knowledge by visions', 'given me knowledge by visions'],
+    ['the a love of God', 'the love of God'],
+    ['seeketh a repentance', 'seeketh repentance'],
+    ['remember to a search them', 'remember to search them'],
+    ['did a work all kinds of work', 'did work all kinds of work'],
+    ['the a writing which was upon', 'the writing which was upon'],
+    ['and a howling and weeping', 'and howling and weeping'],
+    ['they shall a cry from the dust', 'they shall cry from the dust'],
+    ['Yea, a cry unto him', 'Yea, cry unto him'],
+    ['had become a hardened and impenitent', 'had become hardened and impenitent'],
+    ['ye shall a clear away the branches', 'ye shall clear away the branches']
+  ];
+  for (const [input, expected] of cases) {
+    assert.equal(VS.stripFootnotes(input), expected);
+  }
+});
+
 test('section tutorials do not open on every tab change', () => {
   assert.ok(!/window\.tab\s*=\s*function/.test(tutorials), 'tab must not auto-open section tutorials');
   assert.match(tutorials, /if \(activeSection\(\) === 'home'\) autoShow\(\)/);
