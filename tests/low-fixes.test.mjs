@@ -32,7 +32,8 @@ test('search snippets drop stray footnote letters', () => {
   assert.equal(VS.stripFootnotes('And the people did still remain in wickedness) a Amos died'), 'And the people did still remain in wickedness) Amos died');
   assert.equal(VS.stripFootnotes('they saw a Man descending out of heaven'), 'they saw a Man descending out of heaven');
   assert.equal(VS.stripFootnotes('out of the mouth of a Jew'), 'out of the mouth of a Jew');
-  assert.equal(VS.stripFootnotes('Now ye know that a Moses was commanded'), 'Now ye know that a Moses was commanded');
+  assert.equal(VS.stripFootnotes('Now ye know that a Moses was commanded'), 'Now ye know that Moses was commanded');
+  assert.equal(VS.stripFootnotes('will raise up a Moses; and I'), 'will raise up a Moses; and I');
   assert.equal(VS.stripFootnotes('Believe in a God; believe that he is'), 'Believe in God; believe that he is');
   assert.equal(VS.stripFootnotes('for there is a God'), 'for there is a God');
 });
@@ -111,6 +112,90 @@ test('footnote cleanup keeps real articles before rare nouns and names', () => {
   ];
   for (const [input, expected] of cases) {
     assert.equal(VS.stripFootnotes(input), expected);
+  }
+});
+
+test('leftover a footnote markers are removed from the PDF text layer', () => {
+  const cases = [
+    ['the record which I make is a true; and I make it', 'the record which I make is true; and I make it'],
+    ['these records are a true. And behold, also', 'these records are true. And behold, also'],
+    ['there is a true and living God', 'there is a true and living God'],
+    ['that he was a obedient unto the word', 'that he was obedient unto the word'],
+    ['those people were a angry with me', 'those people were angry with me'],
+    ['shall be brought into a bondage and they', 'shall be brought into bondage and they'],
+    ['the people in a power and great glory', 'the people in power and great glory'],
+    ['were gone into a captivity because they', 'were gone into captivity because they'],
+    ['And I also saw a gold and silver', 'And I also saw gold and silver'],
+    ['I will be a merciful unto the Gentiles', 'I will be merciful unto the Gentiles'],
+    ['it shall be a well with them', 'it shall be well with them'],
+    ['not spoken in a secret; from the', 'not spoken in secret; from the'],
+    ['for the special a purpose that there', 'for the special purpose that there'],
+    ['be brought into a judgment.', 'be brought into judgment.'],
+    ['the Holy Ghost giveth a authority that I', 'the Holy Ghost giveth authority that I'],
+    ['tree which is a precious above all', 'tree which is precious above all'],
+    ['the people who were a sick and who', 'the people who were sick and who'],
+    ['many plain and a precious things', 'many plain and precious things'],
+    ['back by that a abominable church', 'back by that abominable church'],
+    ['its numbers were a few because of', 'its numbers were few because of'],
+    ['yea even that a awful hell of', 'yea even that awful hell of'],
+    ['did speak many a hard words unto', 'did speak many hard words unto'],
+    ['I had spoken a hard things against', 'I had spoken hard things against'],
+    ['let us be a faithful in keeping', 'let us be faithful in keeping'],
+    ['let us be a strong like unto', 'let us be strong like unto'],
+    ['with his own a sword.', 'with his own sword.'],
+    ['having received much a strength of', 'having received much strength of'],
+    ['we did take a seed of every kind', 'we did take seed of every kind'],
+    ['made of fine a steel and after', 'made of fine steel and after'],
+    ['did travel and a wade through', 'did travel and wade through'],
+    ['wherewith to a blow the fire', 'wherewith to blow the fire'],
+    ['ye are a swift to do', 'ye are swift to do'],
+    ['Behold I am a full of the spirit', 'Behold I am full of the spirit'],
+    ['always abounding in a good works', 'always abounding in good works'],
+    ['whatsoever is a good cometh', 'whatsoever is good cometh'],
+    ['it were a better that he should', 'it were better that he should'],
+    ['O be a wise what can I', 'O be wise what can I'],
+    ['walked in open a rebellion against God', 'walked in open rebellion against God'],
+    ['stained with a blood and all', 'stained with blood and all'],
+    ['have a familiar spirits and', 'have familiar spirits and'],
+    ['went forth from a city to city', 'went forth from city to city'],
+    ['yea, he was appointed chief judge and a governor over the people', 'yea, he was appointed chief judge and governor over the people'],
+    ['to be chief judge and a governor over the people', 'to be chief judge and a governor over the people'],
+    ['therefore, they are a just and true', 'therefore, they are just and true'],
+    ['he was a just man', 'he was a just man'],
+    ['A choice a seer will I raise up', 'A choice seer will I raise up'],
+    ['But a seer will I raise up', 'But a seer will I raise up'],
+    ['Behold, I am a guilty, and these', 'Behold, I am guilty, and these'],
+    ['church in that a land, that king', 'church in that land, that king'],
+    ['and also a Jew, and all ye', 'and also Jew, and all ye'],
+    ['out of the mouth of a Jew', 'out of the mouth of a Jew'],
+    ['Is God that a Great Spirit that', 'Is God that Great Spirit that'],
+    ['there was a Great Spirit', 'there was a Great Spirit'],
+    ['concerning faith—a faith is not to have', 'concerning faith—faith is not to have'],
+    ['so according to his time—a senine of gold', 'so according to his time—a senine of gold'],
+    ['they were a few because of', 'they were few because of'],
+    ['a few words', 'a few words'],
+    ['he was a man a like unto Moroni', 'he was a man like unto Moroni'],
+    ['that great and a abominable church', 'that great and abominable church'],
+    ['gave a charge concerning all things', 'gave charge concerning all things'],
+    ['and a part of their substance', 'and a part of their substance'],
+    ['it was a cause of much affliction', 'it was a cause of much affliction'],
+    ['given the lesser a portion of the word', 'given the lesser portion of the word'],
+    ['give me a portion of his spirit', 'give me a portion of his spirit'],
+    ['and also a great many more', 'and also a great many more'],
+    ['it was a choice land', 'it was a choice land'],
+    ['filled with a sorrow because of this', 'filled with sorrow because of this'],
+    ['there began to be a mourning and a lamentation', 'there began to be a mourning and a lamentation'],
+    ['Yea, a small record of that which hath taken place', 'Yea, a small record of that which hath taken place'],
+    ['And that a New Jerusalem should be built up', 'And that a New Jerusalem should be built up'],
+    ['they had seen a angels and had conversed with them', 'they had seen angels and had conversed with them'],
+    ['when they were about to a perish with hunger', 'when they were about to perish with hunger'],
+    ['that God placed a cherubim and a flaming sword', 'that God placed cherubim and a flaming sword'],
+    ['by the foolish a imaginations of his heart', 'by the foolish imaginations of his heart'],
+    ['made known unto a just and holy men', 'made known unto just and holy men']
+  ];
+  for (const [input, expected] of cases) {
+    assert.equal(VS.stripFootnotes(input), expected);
+    assert.equal(VS.stripFootnotes(expected), expected, 'cleanup must be idempotent: ' + expected);
   }
 });
 

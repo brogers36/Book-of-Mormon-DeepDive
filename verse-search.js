@@ -21,7 +21,7 @@
      number followed by the start of verse text (allowing a footnote letter). */
   var SCAN = new RegExp(HEADING + '|\\bChapter\\s+(\\d+)\\b|(^|[^\\w:])(\\d{1,3})\\s+(?:[a-z]\\s+)?' + CITE + '(?=[(A-Z\\u201c\\u2018\\x27\\[])', 'g');
   /* Start of the footnote block at the bottom of a page. */
-  var FOOT = /(?:^|\s)(?:\d{1,3}[a-z]|[a-z])\s+(?:(?:tg|bd|ie|gr)\b|(?:HEB|JST|OR)\b|A of F|(?:[1-4]\s*)?(?:Ne|Kgs|Chr|Sam|Cor|Thess|Tim|Pet|John|Matt|Luke|Acts|Rom|Gal|Eph|Philip|Col|Heb|James|Jude|Rev|Gen|Ex|Lev|Num|Deut|Josh|Judg|Ruth|Isa|Jer|Lam|Ezek|Dan|Hosea|Joel|Obad|Jonah|Micah|Nahum|Hab|Zeph|Hag|Zech|Mal|Abr|Morm|Moro|Hel|Alma|Mosiah|Ether|D&C|JS\u2014H|JS-M)\b\.?)/;
+  var FOOT = /(?:^|\s)(?:\d{1,3}[a-z]|[a-z])\s+(?:(?:tg|bd|ie|gr)\b|(?:HEB|JST|OR)\b|A of F|(?:[1-4]\s*)?(?:Ne|Kgs|Chr|Sam|Cor|Thess|Tim|Pet|John|Matt|Luke|Acts|Rom|Gal|Eph|Philip|Col|Heb|James|Jude|Rev|Gen|Ex|Lev|Num|Deut|Josh|Judg|Ruth|Isa|Jer|Lam|Ezek|Dan|Hosea|Joel|Obad|Jonah|Micah|Nahum|Hab|Zeph|Hag|Zech|Mal|Abr|Morm|Moro|Hel|Alma|Mosiah|Ether|D&C|JS\u2014H|JS-M)\b\.?(?=\s*\d))/;
 
   var SINGLE = { 'Enos': 1, 'Jarom': 1, 'Omni': 1, 'Words of Mormon': 1, '4 Nephi': 1 };
   var SLUGS = { '1 Nephi': '1-ne', '2 Nephi': '2-ne', '3 Nephi': '3-ne', '4 Nephi': '4-ne', 'Words of Mormon': 'w-of-m', 'Jacob': 'jacob', 'Enos': 'enos', 'Jarom': 'jarom', 'Omni': 'omni', 'Mosiah': 'mosiah', 'Alma': 'alma', 'Helaman': 'hel', 'Mormon': 'morm', 'Ether': 'ether', 'Moroni': 'moro' };
@@ -228,7 +228,7 @@
   var DD_LY_ALWAYS = wordMap('goodly lively highly supply');
   var DD_EDKEEP = wordMap('blessed broken chosen fallen favored flaxen frenzied hard-hearted lost promised stiffnecked wicked written');
   var DD_EDNOUN = wordMap('bed damned determined dried hen polished');
-  var DD_INGKEEP = wordMap('being blessing burning cursing flaming girding king living lying neighboring never-ending sling stumbling suckling thing tinkling trembling gainsaying writing');
+  var DD_INGKEEP = wordMap('being blessing burning cursing flaming girding king living lying neighboring never-ending sling stumbling suckling thing tinkling trembling gainsaying writing mourning');
   var DD_ALWAYS = wordMap('token den seed');
   var DD_EST = wordMap('believest desirest forgettest prayest manifest vilest lest');
   var DD_ADJ = wordMap('great deep large certain mighty very speedy little second more warm true new wicked perfect round most good last spacious awful');
@@ -247,6 +247,20 @@
   var DD_DOOBJ = wordMap('good evil more less iniquity land lust otherwise again');
   var DD_NUM = wordMap('one two three four five six seven eight nine ten eleven twelve hundred thousand');
   var DD_NUMREM = wordMap('one two three four five six seven eight nine ten eleven twelve hundred');
+  /* Footnote-marker "a" contexts from the 2013 Book of Mormon text: words
+     that never follow a real article in the text, and neighbour word pairs
+     that occur only after a PDF footnote marker. */
+  function ddMarkMap(s) {
+    var o = Object.create(null), parts = String(s).split('|');
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].split(':');
+      if (p[1] !== undefined) o[p[0]] = wordMap(p[1]);
+    }
+    return o;
+  }
+  var DD_MARKWORD = wordMap('able abominable accountable acknowledge admonish adultery adversary affliction alive angels angelsandhadconversedwiththem anger angry anguish apparel arouse at author authority awful baptism bare begat blameless blaspheme blood blow bondage bread bruise buy cannot captivity care charitable cheer cheru cherubim cherubims clean cloth compassion condemnation conscience contrary counsel courage damnation dead deliverance desirous despair dilemma diligence divorcement doubtful droop ear endless entrance envy epistle equal eternal evil expert extinct faction fair faithful flesh food forbade forever forty fruit game generation glad glorious gold got government grain guiltless gulf hail happy haughty he head heark hewn him himself hunt imagi imagination imaginations imagine immortality imperfection inasmuch incorruptible industrious inflict inheritance iniquity insomuch instruct intercession joy joyous judg judgment justice knelt liberty like likeness lucre mad manna martyrdom meat meek mightier mindful miserable mix mockery money mortality moth mountain nature naught northward nowise obedient obtain old order over-zealous overzealous path patience patient peace perish perishwith persecution pestilence plain poisonous ponder portionoftheworduntilthey powerful prayer precept pride priestcraft prison probation promised purpose quick rain rash ready real reckon reconcile refuge refuse reputation rest restore rich riotous ripe sackcloth salvation scorn serviceable seventy shame sick slew slippery slothful slow smote sorrow sorrowbecauseof sorry south southward steadfast steel stiff strength stubble stupor sunk sware swept temperate therefore thrice thunder tight top trample transgression tribulation trouble twenty-four unalterable unbelief unchangeable unclean unfaithful vanity veil vengeance vine wade wash water welfare well whatsoever whiter whither whosoever wine worth wrath wroth');
+  var DD_MARK_NEXT2 = ddMarkMap('battle:against|better:that than for|bow:down|branch:also|carnal:and nature sensual|chance:throughout|charge:concerning|chief:captains|choice:above|city:to|contention:is|day:the they be whosoever|death:hath by that and comes in for _ not but|desire:to|destruction:_ awaiteth|dry:and|dumb:that|fallen:he|false:witness|familiar:spirits|famine:and people|fear:came|few:because|filthy:water|fire:should|firm:and|first:appeared who|fountain:cannot|free:according and from|full:of|good:works cometh|great:signs were day|greater:iniquities signs|guilty:of|hard:words things for|hell:and|high:priests birth|honey:shall|hope:how|house:to|jealous:of|just:take|king:save to men|lamanite:prophesies|land:_|large:bodies|light:and|loathsome:unto|lost:he|man:had|means:to for|merciful:unto the|mighty:to|more:of than cursed|moses:was whom will yea|nation:kindred shall|natural:man|new:_|numerous:almost yea|parent:whose|people:shall|perfect:even|possession:of|power:and given to according all that wherefore|precious:above things|prophecy:and|prophet:which|rebellion:against|redemption:cometh unto|remembrance:the|sacrifice:and their|secret:from murderers band and|seed:of unto|seer:after|sheep:have|small:but means|sober:my|separate:one|sorrowful:because|strict:are|strong:like|surety:hope|swift:to|sword:_|temporal:and|tree:of|true:of for _|vain:i in repetitions like|valley:on|war:one|weak:like because|whale:that|white:even through|wild:beasts|wise:what yet in|wo:be unto shall|word:which of|work:a|young:was|zealous:for');
+  var DD_MARK_PREV = ddMarkMap('branch:righteous|chief:first|descendant:pure|fire:down|foolish:how|great:many|guilty:am|high:being|just:are unto anditshallbemadeknownunto|land:that|plan:cunning|portion:lesser|remembrance:in|rock:and|sign:another|true:are');
   function ddWord(tok) { var m = /[A-Za-z]+(?:['\u2019.-][A-Za-z]+)*/.exec(tok || ''); return m ? m[0] : ''; }
   function stripFootnotes(text) {
     var t = String(text == null ? '' : text);
@@ -255,6 +269,7 @@
        where an article cannot go. */
     t = t.replace(/\s+/g, ' ').replace(/(^|\s)[b-hj-z](?=\s)/g, '$1');
     t = t.replace(/([\u2014\u2013])a\s+(?=[A-Z])/g, '$1');
+    t = t.replace(/([A-Za-z]+)([\u2014\u2013])a\s+\1\b/gi, '$1$2$1');
     var toks = t.split(' ').filter(function (x) { return x !== ''; });
     var out = [];
     function cleanTok(tk, w) { return tk.replace(/^[^A-Za-z]+/, '') === w; }
@@ -286,6 +301,9 @@
           keep = !!DD_CAP[next];
           if (next === 'Christ') keep = prev.toLowerCase() !== 'of';
           if (next === 'God' && /^(?:in|that|great)$/i.test(prev)) keep = false;
+          if (next === 'Great') keep = /^(?:was|in|is)$/i.test(prev);
+          if (next === 'Moses') keep = prev.toLowerCase() === 'up';
+          if (next === 'Jew') keep = prev.toLowerCase() === 'of';
           if (prev === 'A') keep = false;
         } else if (DD_NUMREM[nl]) keep = false;
         else if (DD_UNCOUNT[nl]) {
@@ -351,6 +369,18 @@
           else keep = true;
         } else if (nl.indexOf('-') > 0 && DD_FUNC[nl.split('-')[0]]) keep = false;
         else keep = true;
+      }
+      if (keep && next) {
+        var mark = !!(DD_MARKWORD[nl] || (DD_MARK_NEXT2[nl] && DD_MARK_NEXT2[nl][ddWord(toks[i + 2] || '').toLowerCase() || '_']) || (DD_MARK_PREV[nl] && DD_MARK_PREV[nl][pl0]));
+        if (!mark) {
+          var mn2 = ddWord(toks[i + 2] || '').toLowerCase(), mn3 = ddWord(toks[i + 3] || '').toLowerCase();
+          var mp2 = ddWord(toks[i - 2] || '').toLowerCase(), mp4 = ddWord(toks[i - 4] || '').toLowerCase();
+          if (nl === 'true' && pl0 === 'is' && mn2 === 'and' && mn3 !== 'living') mark = true;
+          else if (nl === 'seer' && pl0 === 'choice' && mn2 === 'will') mark = true;
+          else if (nl === 'stiffnecked' && mp2 === 'perverse') mark = true;
+          else if (nl === 'governor' && mp4 === 'appointed') mark = true;
+        }
+        if (mark) keep = false;
       }
       if (keep) out.push('a');
     }
