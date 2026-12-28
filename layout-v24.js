@@ -5,6 +5,20 @@
 const $=id=>document.getElementById(id);
 const es=()=>{try{return localStorage.getItem('deepdive-language')==='es'}catch(e){return false}};
 const L=(en,sp)=>es()?sp:en;
+/* After a click shows new content below the screen, scroll that content into view. */
+window.ddReveal=function(el,force){
+ if(!el||typeof el.getBoundingClientRect!=='function')return;
+ var b=el.getBoundingClientRect();
+ if(!b.width&&!b.height)return;
+ var bar=document.querySelector('.v12-nav');
+ var off=(bar?bar.getBoundingClientRect().height:0)+10;
+ if(!force&&b.top>=0&&b.top<window.innerHeight-90)return;
+ if(!force&&b.top<0&&b.bottom>0&&b.bottom<=window.innerHeight)return;
+ var sy=window.pageYOffset||document.documentElement.scrollTop||0;
+ var y=Math.max(0,Math.round(sy+b.top-off));
+ var reduce=false;try{reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){}
+ try{window.scrollTo({top:y,behavior:reduce?'auto':'smooth'})}catch(e){window.scrollTo(0,y)}
+};
 /* Optional background colours for the dark look. */
 const BG_KEY='deepdive-bg';
 const BGS=[

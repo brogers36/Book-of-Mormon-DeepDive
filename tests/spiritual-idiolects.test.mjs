@@ -100,3 +100,11 @@ test('all five lesson parts are translated to Spanish', () => {
   assert.match(js, /BODY_ES\[pt\.id\]/);
   assert.ok(!js.includes('Lesson text in English\''), 'the hub must not say the lesson text is English only');
 });
+
+test('each lesson part has a Next button beside Go back, except the last part', () => {
+  assert.match(js, /function nextId\(\)/);
+  assert.match(js, /PARTS\[i \+ 1\]\.id/);
+  assert.match(js, /data-id-next/);
+  assert.match(js, /backBtn\(\) \+ nextBtn\(\)/);
+  assert.match(css, /\.dd-id-topwrap,\.dd-id-bottom\{display:flex/);
+});

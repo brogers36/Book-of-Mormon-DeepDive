@@ -253,11 +253,12 @@
       var prev = panel.querySelector('#ddCfmPrev'), next = panel.querySelector('#ddCfmNext'), pick = panel.querySelector('#ddCfmPick');
       if (prev) prev.onclick = function () { go(-1, 'ddCfmPrev'); };
       if (next) next.onclick = function () { go(1, 'ddCfmNext'); };
-      if (pick) pick.onchange = function () { selected = pick.value; render(); };
+      if (pick) pick.onchange = function () { selected = pick.value; render(); if (window.ddReveal && panel) window.ddReveal(panel, true); };
       var today = panel.querySelector('#ddCfmToday');
       if (today) today.onclick = function () {
         selected = api.nearestWeek().id;
         render();
+        if (window.ddReveal && panel) window.ddReveal(panel, true);
         var p = panel.querySelector('#ddCfmPick');
         if (p) try { p.focus(); } catch (e) {}
       };
@@ -277,6 +278,7 @@
       render();
       var b = panel && panel.querySelector('#' + focusId);
       if (b && !b.disabled) try { b.focus(); } catch (e) {}
+      if (window.ddReveal && panel) window.ddReveal(panel, true);
     }
 
     /* Open a DeepDive topic study page for the week's theme. */

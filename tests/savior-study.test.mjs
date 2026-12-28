@@ -132,3 +132,11 @@ test('all 125 languages show a Spanish name, gloss and breakdown, sorted by the 
   assert.ok(js.includes('api.refsEs.length ? api.refsEs : api.refs'), 'references must show Spanish text');
   assert.ok(js.includes('api.outliersEs.length ? api.outliersEs : api.outliers'), 'outlier table must show Spanish text');
 });
+
+test('ordered chapters have a Next button beside Go back, and the last chapter does not', () => {
+  assert.match(js, /function nextView\(\)/);
+  assert.match(js, /ORDER\[i \+ 1\]/);
+  assert.match(js, /data-sav-next/);
+  assert.match(js, /backBtn\(\) \+ nextBtn\(\)/);
+  assert.match(css, /\.dd-sav-topwrap,\.dd-sav-bottom[^{]*\{display:flex/);
+});

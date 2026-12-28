@@ -178,17 +178,27 @@ test('Spanish topic names and words build Spanish connection webs', () => {
   assert.equal(TopicWeb.build('gracia', data).kind, 'custom', 'the Spanish alias gracia is only used in Spanish mode');
 
   const caridad = TopicWeb.build('caridad', data, { spanish: true });
-  assert.equal(caridad.kind, 'custom');
-  assert.equal(caridad.matches[0].topic, 'Charity and Love');
-  assert.match(caridad.matches[0].why, /caridad/i);
-  const through = caridad.matches.find(m => m.why.startsWith('Conectado por «'));
-  assert.ok(through, 'expected a Spanish connected-through reason');
-  assert.match(through.why, /«Caridad y amor»/, 'Spanish topic names should appear inside the reason');
+  assert.equal(caridad.kind, 'builtin');
+  assert.equal(caridad.exact, 'Charity and Love');
+  assert.ok(caridad.matches.length >= 1, 'caridad should return connections');
+  assert.equal(TopicWeb.build('caridad', data).kind, 'custom', 'the Spanish alias caridad is only used in Spanish mode');
 
   const pobres = TopicWeb.build('pobres', data, { spanish: true });
-  const names = pobres.matches.map(m => m.topic);
-  assert.ok(names.includes('Caring for the Poor'));
-  assert.ok(names.includes('Neglecting the Poor'));
+  assert.equal(pobres.kind, 'builtin');
+  assert.equal(pobres.exact, 'Caring for the Poor');
+  assert.ok(pobres.matches.length >= 1, 'pobres should return connections');
+  for (const key of ['pobre', 'los pobres']) {
+    const web = TopicWeb.build(key, data, { spanish: true });
+    assert.equal(web.kind, 'builtin', key + ' should open a built-in topic');
+    assert.equal(web.exact, 'Caring for the Poor');
+  }
+  assert.equal(TopicWeb.build('pobres', data).kind, 'custom', 'the Spanish alias pobres is only used in Spanish mode');
+
+  const servicio = TopicWeb.build('servicio', data, { spanish: true });
+  assert.equal(servicio.kind, 'custom');
+  const through = servicio.matches.find(m => m.why.startsWith('Conectado por «'));
+  assert.ok(through, 'expected a Spanish connected-through reason');
+  assert.match(through.why, /«Liderazgo»/, 'Spanish topic names should appear inside the reason');
 });
 
 test('Spanish map reasons quote Spanish words, not English topic words', () => {
@@ -203,6 +213,19 @@ test('the map topic dropdown follows the web and clears for custom terms', () =>
   const tweb = readFileSync(new URL('../topic-web.js', import.meta.url), 'utf8');
   assert.match(tweb, /else if \(web\.exact\) select\.value = web\.exact/);
   assert.match(tweb, /select\.selectedIndex = -1/);
+});
+
+test('the map history has Back and Next and brings the details into view after a click', () => {
+  const tweb = readFileSync(new URL('../topic-web.js', import.meta.url), 'utf8');
+  assert.match(tweb, /forwardStack/);
+  assert.match(tweb, /id="v26Next"/);
+  assert.match(tweb, /forwardStack\.push\(currentFocus\)/);
+  assert.match(tweb, /historyStack\.push\(currentFocus\)/);
+  assert.match(tweb, /jump\.id = 'v26Details'/);
+  assert.match(tweb, /window\.ddReveal\(d, true\)/);
+  assert.match(tweb, /render\(node\.getAttribute\('data-star-topic'\), 'push', true\)/);
+  const layout = readFileSync(new URL('../layout-v24.js', import.meta.url), 'utf8');
+  assert.match(layout, /window\.ddReveal\s*=/);
 });
 
 test('Spanish study guide words and full-text queries are used in Spanish mode', () => {

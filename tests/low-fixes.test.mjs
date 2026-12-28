@@ -98,6 +98,22 @@ test('Spanish short topic names open the study guides and PDF links are safe', (
   assert.match(html, /book-of-mormon\.pdf#page=\$\{p\.p\}" target="_blank" rel="noopener"/);
 });
 
+test('clicks that add content below the screen bring that content into view', () => {
+  assert.match(html, /window\.ddReveal&&window\.ddReveal\(document\.getElementById\('quizFeedback'\)\)/);
+  assert.match(html, /const fn=document\.querySelector\('#notes \.verse'\);window\.ddReveal&&window\.ddReveal\(fn\)/);
+  assert.match(html, /v9ShowRoute\(\);window\.ddReveal&&window\.ddReveal\(\$\('v9Route'\)\)/);
+  assert.match(html, /function v10Reveal\(id\)/);
+  assert.match(html, /v10Reveal\('v10VoiceDetail'\)/);
+  assert.match(html, /v10Reveal\('v10MotifDetail'\)/);
+  assert.match(html, /v10Reveal\('v10ZionDetail'\)/);
+  assert.match(html, /v10Reveal\('v10ImperfectionDetail'\)/);
+  assert.match(html, /v10Reveal\('v10ResearchOutput'\)/);
+  assert.match(html, /v10Reveal\('v10CompareOutput'\)/);
+  assert.match(html, /window\.ddReveal\(\$\('pathContent'\),true\)/);
+  const cfm = readFileSync(new URL('../come-follow-me.js', import.meta.url), 'utf8');
+  assert.match(cfm, /window\.ddReveal\(panel, true\)/);
+});
+
 test('the privacy page shows Spanish first when the app language is Spanish', () => {
   assert.match(privacy, /id="privacyEn"/);
   assert.match(privacy, /id="privacyEs"/);

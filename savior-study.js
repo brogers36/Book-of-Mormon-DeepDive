@@ -352,8 +352,23 @@ var REFS_HTML = [
       if (!stack.length) return '';
       return '<button type="button" class="dd-sav-back" data-sav-back>← ' + esc(L('Go back', 'Volver')) + '</button>';
     }
+    function nextView() {
+      var key = state.view === 'chapter' ? state.id : (state.view === 'overview' || state.view === 'patterns' || state.view === 'refs') ? state.view : state.view === 'explore' ? (state.key === 'breakdowns' ? 'breakdowns' : 'data') : '';
+      var i = key ? ORDER.indexOf(key) : -1;
+      if (i < 0 || i >= ORDER.length - 1) return null;
+      var id = ORDER[i + 1];
+      if (id === 'overview') return { view: 'overview' };
+      if (id === 'patterns') return { view: 'patterns' };
+      if (id === 'refs') return { view: 'refs' };
+      if (id === 'data' || id === 'breakdowns') return { view: 'explore', key: id, filters: { q: '', region: '', strategy: '', conf: '' } };
+      return { view: 'chapter', id: id };
+    }
+    function nextBtn() {
+      if (!stack.length || !nextView()) return '';
+      return '<button type="button" class="dd-sav-back dd-sav-next" data-sav-next>' + esc(L('Next →', 'Siguiente →')) + '</button>';
+    }
     function textBlock(html) { return '<div class="dd-sav-text">' + html + '</div>'; }
-    function bottom() { return stack.length ? '<div class="dd-sav-bottom">' + backBtn() + '</div>' : ''; }
+    function bottom() { return stack.length ? '<div class="dd-sav-bottom">' + backBtn() + nextBtn() + '</div>' : ''; }
 
     function hubHtml() {
       var cards = ORDER.map(function (id) {
@@ -383,7 +398,7 @@ var REFS_HTML = [
           '<span class="dd-sav-card-t"><strong>' + esc(L(p.en, p.es)) + '</strong>' + (extra ? '<span>' + esc(extra) + '</span>' : '') + '</span>' +
           '<span class="dd-sav-arrow" aria-hidden="true">→</span></button>';
       }).join('');
-      return '<div class="dd-sav-topwrap">' + backBtn() + '</div>' +
+      return '<div class="dd-sav-topwrap">' + backBtn() + nextBtn() + '</div>' +
         '<h2 class="dd-sav-h2">' + esc(chapterTitle('patterns')) + '</h2>' +
         '<p class="dd-sav-sub">' + esc(L('Seven patterns. Tap one to read it.', 'Siete patrones. Toca uno para leerlo.')) + '</p>' +
         '<div class="dd-sav-list">' + cards + '</div>' + bottom();
@@ -439,7 +454,7 @@ var REFS_HTML = [
 
     function overviewHtml() {
       var c = api.chapters.overview;
-      return '<div class="dd-sav-topwrap">' + backBtn() + '</div>' +
+      return '<div class="dd-sav-topwrap">' + backBtn() + nextBtn() + '</div>' +
         '<h2 class="dd-sav-h2">' + esc(chapterTitle('overview')) + '</h2>' +
         textBlock(isEs() && api.chaptersEs.overview ? api.chaptersEs.overview : c.html) +
         '<h3 class="dd-sav-h3">' + esc(L('Languages by region', 'Lenguas por región')) + '</h3>' +
@@ -487,7 +502,7 @@ var REFS_HTML = [
       var regionOpts = '<option value="">' + esc(L('All regions', 'Todas las regiones')) + '</option>' + api.regions.map(function (v) { return '<option value="' + esc(v) + '"' + (f.region === v ? ' selected' : '') + '>' + esc(cat('r', v)) + '</option>'; }).join('');
       var stratOpts = '<option value="">' + esc(L('All strategies', 'Todas las estrategias')) + '</option>' + api.strategies.map(function (v) { return '<option value="' + esc(v) + '"' + (f.strategy === v ? ' selected' : '') + '>' + esc(cat('s', v)) + '</option>'; }).join('');
       var confOpts = '<option value="">' + esc(L('All confidence levels', 'Todos los niveles de confianza')) + '</option>' + ['high', 'medium', 'low'].map(function (v) { return '<option value="' + v + '"' + (f.conf === v ? ' selected' : '') + '>' + esc(L('Confidence: ', 'Confianza: ') + cat('c', v)) + '</option>'; }).join('');
-      return '<div class="dd-sav-topwrap">' + backBtn() + '</div>' +
+      return '<div class="dd-sav-topwrap">' + backBtn() + nextBtn() + '</div>' +
         '<h2 class="dd-sav-h2">' + esc(chapterTitle(key)) + '</h2>' +
         textBlock(isEs() && api.chaptersEs[key] ? api.chaptersEs[key] : c.html) +
         '<div class="dd-sav-filters">' +
@@ -509,7 +524,7 @@ var REFS_HTML = [
       if (!e) return hubHtml();
       var es = isEs();
       var d = function (label, val) { return '<div class="dd-sav-dl-row"><dt>' + esc(label) + '</dt><dd dir="auto">' + esc(val) + '</dd></div>'; };
-      return '<div class="dd-sav-topwrap">' + backBtn() + '</div>' +
+      return '<div class="dd-sav-topwrap">' + backBtn() + nextBtn() + '</div>' +
         '<div class="dd-sav-entry">' +
         '<div class="dd-sav-entry-lang">' + esc(es ? e.langEs : e.lang) + '</div>' +
         '<div class="dd-sav-entry-form" dir="auto">' + esc(e.form) + '</div>' +
@@ -528,7 +543,7 @@ var REFS_HTML = [
     }
 
     function refsHtml() {
-      return '<div class="dd-sav-topwrap">' + backBtn() + '</div>' +
+      return '<div class="dd-sav-topwrap">' + backBtn() + nextBtn() + '</div>' +
         '<h2 class="dd-sav-h2">' + esc(chapterTitle('refs')) + '</h2>' +
         '<p class="dd-sav-sub">' + esc(L('All links open in a new tab and need internet.', 'Todos los enlaces se abren en una pestaña nueva y necesitan internet.')) + '</p>' +
         '<ol class="dd-sav-refs">' + (isEs() && api.refsEs.length ? api.refsEs : api.refs).map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ol>' + bottom();
@@ -572,9 +587,10 @@ var REFS_HTML = [
     }
 
     panel.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('[data-sav-back],[data-sav-ch],[data-sav-pattern],[data-sav-explore],[data-sav-region],[data-sav-strategy],[data-sav-entry]') : null;
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-sav-back],[data-sav-next],[data-sav-ch],[data-sav-pattern],[data-sav-explore],[data-sav-region],[data-sav-strategy],[data-sav-entry]') : null;
       if (!t || !panel.contains(t)) return;
       if (t.hasAttribute('data-sav-back')) { back(); return; }
+      if (t.hasAttribute('data-sav-next')) { var nv = nextView(); if (nv) go(nv); return; }
       if (t.dataset.savCh) {
         var id = t.dataset.savCh;
         if (id === 'patterns') { go({ view: 'patterns' }); return; }

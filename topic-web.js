@@ -17,8 +17,8 @@
   var ES_WORD = { faith: 'fe', jesus: 'jesucristo', christ: 'cristo', grace: 'gracia', atonement: 'expiación', prayer: 'oración', holy: 'santo', ghost: 'espíritu', covenants: 'convenios', repentance: 'arrepentimiento', forgiveness: 'perdón', charity: 'caridad', love: 'amor', agency: 'albedrío', justice: 'justicia', mercy: 'misericordia', revelation: 'revelación', identity: 'identidad', divine: 'divino', potential: 'potencial', women: 'mujeres', book: 'libro', mormon: 'mormón', leadership: 'liderazgo', war: 'guerra', peace: 'paz', pride: 'orgullo', humility: 'humildad', baptism: 'bautismo', resurrection: 'resurrección', family: 'familia', spiritual: 'espiritual', language: 'lenguaje', idiolects: 'idiolectos', beauty: 'belleza', imperfection: 'imperfección', caring: 'cuidado', poor: 'pobres', neglecting: 'desatender', racism: 'racismo', prejudice: 'prejuicios', economic: 'económica', equality: 'igualdad' };
   function esWord(w) { var k = String(w == null ? '' : w).toLowerCase(); return ES_WORD[k] || w; }
   /* Spanish short names that the Topics page opens as built-in study topics.
-     A map term such as "gracia" opens the same guide, not a custom web. */
-  var ES_EXACT = { gracia: 'Grace and Atonement' };
+     A map term such as "gracia" or "pobres" opens the same guide, not a custom web. */
+  var ES_EXACT = { caridad: 'Charity and Love', pobres: 'Caring for the Poor', pobre: 'Caring for the Poor', 'los pobres': 'Caring for the Poor', gracia: 'Grace and Atonement' };
   function normalize(text) {
     return String(text == null ? '' : text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
@@ -456,7 +456,7 @@
       '.v26-builder{margin:14px 0 2px}.v26-builder label{display:block;font-size:13px;font-weight:650;color:#c6d2ee;margin:0 0 6px}.v26-builder .flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.v26-builder input{flex:1;min-width:200px}.v26-study-web{margin:10px 0 4px}',
       '.v26-examples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;font-size:12.5px}.v26-try{color:#9fb0e6;font-weight:700}.v26-examples button{background:#172a46;border:1px solid #48627c;color:#cfe6ff;border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}.v26-examples button:hover{border-color:#8fb0dc;background:#22395b}',
       '#v9MapDetails h3{margin:0 0 4px;font:700 24px Georgia,serif;color:#ffe7ac}.v26-titlebar{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:4px}.v26-titlebar h3{margin:0}.v26-badge{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#12203a;background:#f0c878;border-radius:999px;padding:3px 9px}.v26-badge.custom{background:#8fd8e8}.v26-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.v26-chip{font-size:12.5px;font-weight:650;color:#cfe0f7;background:#122a44;border:1px solid #3f5a7c;border-radius:999px;padding:3px 10px}',
-      '.v26-back{background:transparent;border:1px solid #48627c;color:#cfe0f7;border-radius:999px;padding:5px 12px;font-size:13px;margin:0 0 10px;cursor:pointer}.v26-back:hover{border-color:#8fb0dc;background:#22395b}',
+      '.v26-back{background:transparent;border:1px solid #48627c;color:#cfe0f7;border-radius:999px;padding:5px 12px;font-size:13px;margin:0 0 10px;cursor:pointer}.v26-back:hover{border-color:#8fb0dc;background:#22395b}.v26-history{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.v26-history .v26-back{margin:0}.v18-atlas.v19-fullscreen #v26Details,.v18-atlas:fullscreen #v26Details{display:none!important}',
       '.v26-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}.v26-conn{display:flex;gap:8px;align-items:stretch}.v26-conn a.v26-verse{flex:1;margin:0}.v26-follow{flex:0 0 44px;min-width:44px;border-radius:12px;border:1px solid #48627c;background:#1a3249;color:#ffe1a5;font-size:17px;cursor:pointer;line-height:1}.v26-follow:hover{border-color:#8fb0dc;background:#25405f}',
       '.v9-related{display:block;width:100%;text-align:left;margin:0;background:#1a3249;border:1px solid #48627c;border-radius:12px;padding:12px 14px;color:#e9efff;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s}.v9-related:hover,.v9-related:focus-visible{border-color:#8fb0dc;background:#20395a}.v26-body{display:flex;gap:10px;align-items:flex-start}.v26-dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;margin-top:6px}.v26-text{min-width:0}.v9-related strong{display:block;color:#fff3d6;font-size:15px}.v9-related span{display:block;font-size:13px;color:#d4e1e8;margin-top:4px}.v26-open{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#ffe1a5;margin-top:6px}',
       '.v26-empty{border:1px dashed #48627c;border-radius:12px;padding:14px;background:#16293f;color:#d4e1e8;font-size:13.5px;margin:4px 0 10px}.v26-empty p{margin:0 0 8px}.v26-actions{margin-top:14px}',
@@ -481,6 +481,21 @@
     if (select.parentNode) select.parentNode.insertBefore(builder, select.nextSibling);
     var input = $('v26TopicInput'), buildBtn = $('v26Build');
     bindExamples();
+
+    /* A visible way to reach the details below the map. */
+    var toolbar = document.querySelector('.v18-toolbar');
+    if (toolbar && !$('v26Details')) {
+      var jump = document.createElement('button');
+      jump.type = 'button'; jump.id = 'v26Details';
+      toolbar.appendChild(jump);
+      jump.onclick = function () { revealDetails(); };
+    }
+    function revealDetails() {
+      var d = $('v9MapDetails');
+      if (!d) return;
+      if (typeof window.ddReveal === 'function') window.ddReveal(d, true);
+      else if (d.scrollIntoView) { try { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+    }
 
     /* Button in the search tab: turn a full-text search into a web. */
     var searchBtn = $('searchBtn'), searchInput = $('searchInput');
@@ -516,7 +531,7 @@
       };
     }
 
-    var currentFocus = '', WEB_KEY = 'deepdive-web-topic', historyStack = [], showAllTopics = false, lastWeb = null;
+    var currentFocus = '', WEB_KEY = 'deepdive-web-topic', historyStack = [], forwardStack = [], showAllTopics = false, lastWeb = null;
     function remember(q) { try { localStorage.setItem(WEB_KEY, q); } catch (e) {} }
     function recall() { try { return localStorage.getItem(WEB_KEY) || ''; } catch (e) { return ''; } }
     function getData() {
@@ -539,8 +554,7 @@
     function openWeb(q) {
       if (typeof tab === 'function') tab('map');
       if (input) input.value = q;
-      render(q, 'new');
-      if (canvas.scrollIntoView) { try { canvas.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+      render(q, 'new', true);
     }
     window.v26OpenWeb = openWeb;
     function openSearch(q) {
@@ -653,7 +667,7 @@
       out += '</svg>';
       canvas.innerHTML = out;
       canvas.querySelectorAll('[data-star-topic]').forEach(function (node) {
-        var choose = function () { render(node.getAttribute('data-star-topic'), 'push'); };
+        var choose = function () { render(node.getAttribute('data-star-topic'), 'push', true); };
         node.onclick = choose;
         node.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } };
       });
@@ -671,7 +685,12 @@
       }
       var count = web.matches.length;
       var html = '';
-      if (historyStack.length) html += '<button type="button" id="v26Back" class="v26-back">\u2190 ' + L('Back', 'Volver') + '</button>';
+      if (historyStack.length || forwardStack.length) {
+        html += '<div class="v26-history">';
+        if (historyStack.length) html += '<button type="button" id="v26Back" class="v26-back">\u2190 ' + L('Back', 'Volver') + '</button>';
+        if (forwardStack.length) html += '<button type="button" id="v26Next" class="v26-back v26-next">' + L('Next \u2192', 'Siguiente \u2192') + '</button>';
+        html += '</div>';
+      }
       html += '<div class="v26-titlebar"><h3>' + esc(display(web.exact || web.focus)) + '</h3><span class="v26-badge' + (builtin ? '' : ' custom') + '">' + (builtin ? L('Study topic', 'Tema de estudio') : L('Built from your term', 'Creado desde tu t\u00e9rmino')) + '</span></div>';
       var chips = '<span class="v26-chip">\u2726 ' + (esOn ? (count + (count === 1 ? ' conexi\u00f3n' : ' conexiones')) : (count + (count === 1 ? ' connection' : ' connections'))) + '</span>';
       if (web.fullText && web.fullText.count > 0) {
@@ -700,7 +719,7 @@
       details.innerHTML = html;
 
       details.querySelectorAll('[data-v26-related]').forEach(function (b) {
-        b.onclick = function () { render(b.getAttribute('data-v26-related'), 'push'); };
+        b.onclick = function () { render(b.getAttribute('data-v26-related'), 'push', true); };
       });
       details.querySelectorAll('[data-v26-example]').forEach(function (b) {
         b.onclick = function () { openWeb(b.getAttribute('data-v26-example')); };
@@ -708,7 +727,9 @@
       var moreTopics = $('v26MoreTopics');
       if (moreTopics) moreTopics.onclick = function () { showAllTopics = true; drawDetails(lastWeb); };
       var back = $('v26Back');
-      if (back) back.onclick = function () { var prev = historyStack.pop(); if (prev) render(prev, 'keep'); };
+      if (back) back.onclick = function () { if (!historyStack.length) return; forwardStack.push(currentFocus); render(historyStack.pop(), 'keep', true); };
+      var next = $('v26Next');
+      if (next) next.onclick = function () { if (!forwardStack.length) return; historyStack.push(currentFocus); render(forwardStack.pop(), 'keep', true); };
       var studyBtn2 = $('v9StudySelected');
       if (studyBtn2) studyBtn2.onclick = function () {
         if (typeof tab === 'function') tab('explore');
@@ -727,15 +748,15 @@
       if (searchBtn2) searchBtn2.onclick = function () { openSearch(web.focus); };
     }
 
-    function render(focus, mode) {
+    function render(focus, mode, reveal) {
       if (focus == null) focus = (input && input.value) || select.value || '';
       focus = String(focus).trim().replace(/\s+/g, ' ');
       if (!focus) return;
       var web = buildFor(focus);
       if (!web) return;
       mode = mode || 'push';
-      if (mode === 'new') historyStack = [];
-      else if (mode !== 'keep' && currentFocus && currentFocus.toLowerCase() !== focus.toLowerCase()) historyStack.push(currentFocus);
+      if (mode === 'new') { historyStack = []; forwardStack = []; }
+      else if (mode !== 'keep') { if (currentFocus && currentFocus.toLowerCase() !== focus.toLowerCase()) historyStack.push(currentFocus); forwardStack = []; }
       currentFocus = focus;
       try { if (typeof v9Focus !== 'undefined') v9Focus = focus; } catch (e) {}
       var builtinName = null;
@@ -751,6 +772,7 @@
       showAllTopics = false;
       drawAtlas(web);
       drawDetails(web);
+      if (reveal) revealDetails();
     }
 
     function refreshText() {
@@ -762,6 +784,8 @@
       if (ms) ms.textContent = L('Build connection web', 'Crear red de conexiones');
       var sw = $('v26StudyWeb');
       if (sw) sw.textContent = L('Build the connection web \u2726', 'Crear la red de conexiones \u2726');
+      var jb = $('v26Details');
+      if (jb) { jb.textContent = L('Details \u2193', 'Detalles \u2193'); jb.setAttribute('aria-label', L('Go to the connections below the map', 'Ir a las conexiones debajo del mapa')); }
       var ex = builder.querySelector('.v26-examples');
       if (ex) { ex.outerHTML = exampleChips(); bindExamples(); }
       else builder.querySelectorAll('.v26-try').forEach(function (el) { el.textContent = L('Try:', 'Prueba:'); });
@@ -770,10 +794,10 @@
     if (buildBtn) buildBtn.onclick = function () {
       var q = input ? input.value.trim() : '';
       if (!q) { if (input) input.focus(); return; }
-      render(q, 'new');
+      render(q, 'new', true);
     };
-    if (input) input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = input.value.trim(); if (q) render(q, 'new'); } };
-    select.onchange = function () { if (input) input.value = select.value; render(select.value, 'new'); };
+    if (input) input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = input.value.trim(); if (q) render(q, 'new', true); } };
+    select.onchange = function () { if (input) input.value = select.value; render(select.value, 'new', true); };
     window.v9Map = function () { render(currentFocus || (input && input.value) || select.value, 'keep'); };
     document.getElementById('v12Language')?.addEventListener('click', function () {
       refreshText();

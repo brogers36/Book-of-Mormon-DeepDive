@@ -543,6 +543,7 @@ body.dd22[data-dd-section=savior] #savior .panel{--sv-acc:var(--dd-acc)}
 body.v11-light #savior .panel{--sv-card:#f8f5fc;--sv-card-b:#f0eafa;--sv-line:#d6c6e6;--sv-text:#28183a;--sv-muted:#57617a;--sv-input:#fff;--sv-input-line:#b9b2d6}
 #savior .dd-sav-topwrap{margin:0 0 10px}
 #savior .dd-sav-bottom{margin:24px 0 4px}
+.dd-sav-topwrap,.dd-sav-bottom,.dd-id-topwrap,.dd-id-bottom{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #savior .dd-sav-back{display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 15px;border-radius:999px;border:1px solid var(--sv-acc);background:var(--sv-input);color:var(--sv-acc);font:inherit;font-size:13.5px;font-weight:750;line-height:1.2;cursor:pointer;min-height:0}
 #savior .dd-sav-back:hover,#savior .dd-sav-back:focus-visible{background:var(--sv-card-b);border-color:var(--sv-acc);color:var(--sv-acc)}
 #savior .dd-sav-eyebrow{margin:4px 0 4px;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--sv-acc)}

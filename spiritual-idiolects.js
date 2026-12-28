@@ -439,8 +439,20 @@
       if (!stack.length) return '';
       return '<button type="button" class="dd-id-back" data-id-back>\u2190 ' + esc(L('Go back', 'Volver')) + '</button>';
     }
-    function topwrap() { return stack.length ? '<div class="dd-id-topwrap">' + backBtn() + '</div>' : ''; }
-    function bottom() { return stack.length ? '<div class="dd-id-bottom">' + backBtn() + '</div>' : ''; }
+    function nextId() {
+      if (state.view !== 'part') return '';
+      for (var i = 0; i < PARTS.length; i++) {
+        if (PARTS[i].id === state.id) return i < PARTS.length - 1 ? PARTS[i + 1].id : '';
+      }
+      return '';
+    }
+    function nextBtn() {
+      var id = nextId();
+      if (!id) return '';
+      return '<button type="button" class="dd-id-back dd-id-next" data-id-next="' + esc(id) + '">' + esc(L('Next \u2192', 'Siguiente \u2192')) + '</button>';
+    }
+    function topwrap() { return stack.length ? '<div class="dd-id-topwrap">' + backBtn() + nextBtn() + '</div>' : ''; }
+    function bottom() { return stack.length ? '<div class="dd-id-bottom">' + backBtn() + nextBtn() + '</div>' : ''; }
 
     function hubHtml() {
       var cards = PARTS.map(function (pt) {
@@ -482,7 +494,7 @@
     }
 
     panel.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('[data-id-back],[data-id-part]') : null;
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-id-back],[data-id-next],[data-id-part]') : null;
       if (!t || !panel.contains(t)) return;
       if (t.hasAttribute('data-id-back')) {
         if (!stack.length) return;
@@ -490,6 +502,7 @@
         render(true);
         return;
       }
+      if (t.hasAttribute('data-id-next')) { go({ view: 'part', id: t.getAttribute('data-id-next') }); return; }
       if (t.getAttribute('data-id-part')) { go({ view: 'part', id: t.getAttribute('data-id-part') }); }
     });
 
