@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -86,6 +87,30 @@ function spanishMap() {
   for (const m of src.matchAll(/Object\.assign\(D,(\{.*?\})\);/g)) Object.assign(map, JSON.parse(m[1]));
   return map;
 }
+
+test('the pages send a CSP that allows only their own scripts and inline scripts by hash', () => {
+  for (const file of ['index.html', 'privacy.html']) {
+    const page = read(file);
+    const meta = page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+    assert.ok(meta, file + ' must have a CSP meta tag');
+    const csp = meta[1];
+    assert.match(csp, /default-src 'self'/);
+    assert.match(csp, /object-src 'none'/);
+    assert.match(csp, /base-uri 'none'/);
+    assert.match(csp, /form-action 'none'/);
+    assert.match(csp, /style-src 'self' 'unsafe-inline'/);
+    const scriptSrc = (csp.match(/script-src([^;]*)/) || [])[1] || '';
+    assert.ok(!/'unsafe-inline'/.test(scriptSrc), 'script-src must not allow unsafe-inline');
+    assert.ok(!/'unsafe-eval'/.test(csp), 'CSP must not allow unsafe-eval');
+    const hashes = [...csp.matchAll(/'sha256-([^']+)'/g)].map(m => m[1]);
+    const inline = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/\bsrc=/.test(m[1]) && m[2].trim());
+    assert.equal(hashes.length, inline.length, file + ' CSP hash count must match the inline script count');
+    for (const m of inline) {
+      const hash = createHash('sha256').update(m[2], 'utf8').digest('base64');
+      assert.ok(hashes.includes(hash), file + ' CSP must include the hash of each inline script');
+    }
+  }
+});
 
 test('the footer says the app is not an official Church app in English and Spanish', () => {
   const foot = html.match(/<footer>[\s\S]*<\/footer>/);

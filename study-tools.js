@@ -13,6 +13,12 @@
   const L = (en, sp) => es() ? sp : en;
   const tr = s => { try { return window.deepDiveTranslate ? window.deepDiveTranslate(String(s)) : s; } catch (e) { return s; } };
   const clean = t => String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  /* Saved verses are stored on this device and read back later. Only allow
+     web links and the bundled PDF, never javascript:, data: or other schemes. */
+  const SAFE_URL = /^https?:\/\//i;
+  const SAFE_PDF = /^(?:\.\/)?book-of-mormon\.pdf(?:#page=\d+)?$/;
+  const safeUrl = u => { const s = typeof u === 'string' ? u.trim() : ''; return SAFE_URL.test(s) ? s : ''; };
+  const safePdf = u => { const s = typeof u === 'string' ? u.trim() : ''; return SAFE_PDF.test(s) ? s : ''; };
   const main = document.querySelector('main');
   if (!main) return;
 
@@ -354,8 +360,8 @@
     if (Array.isArray(raw)) {
       saved = raw.filter(x => x && typeof x.ref === 'string' && typeof x.text === 'string' && clean(x.ref) && clean(x.text)).map(x => ({
         ref: clean(x.ref), text: clean(x.text),
-        url: typeof x.url === 'string' ? x.url : '',
-        pdf: typeof x.pdf === 'string' ? x.pdf : ''
+        url: safeUrl(x.url),
+        pdf: safePdf(x.pdf)
       }));
     }
   } catch (e) { saved = []; }
@@ -371,7 +377,7 @@
       if (!ref || !text) return null;
       const link = b.querySelector('a');
       const pdf = card.querySelector(':scope > .result-actions a[href*="book-of-mormon.pdf"]');
-      return { ref: ref, text: text, url: link ? (link.getAttribute('href') || '') : '', pdf: pdf ? (pdf.getAttribute('href') || '') : '' };
+      return { ref: ref, text: text, url: safeUrl(link ? link.getAttribute('href') : ''), pdf: safePdf(pdf ? pdf.getAttribute('href') : '') };
     }
     const strong = card.querySelector(':scope > strong'), p = card.querySelector(':scope > p.scripture-summary');
     if (!strong || !p) return null;
@@ -388,7 +394,7 @@
     if (!url) {
       try { if (window.VerseSearch && typeof VerseSearch.verseUrl === 'function') url = VerseSearch.verseUrl(ref, es() ? 'spa' : 'eng'); } catch (e) {}
     }
-    return { ref: ref, text: text, url: url, pdf: pdf };
+    return { ref: ref, text: text, url: safeUrl(url), pdf: safePdf(pdf) };
   }
   function setSaveBtn(btn) {
     if (!btn) return;
@@ -432,7 +438,7 @@
     const inSaved = !!(card && card.closest('#savedList'));
     if (idx > -1) saved.splice(idx, 1);
     else {
-      saved.push({ ref: d.ref, text: d.text, url: d.url || '', pdf: d.pdf || '' });
+      saved.push({ ref: d.ref, text: d.text, url: safeUrl(d.url), pdf: safePdf(d.pdf) });
       if (saved.length > 300) saved = saved.slice(-300);
     }
     persistSaved();
@@ -462,16 +468,17 @@
       const row = document.createElement('div');
       row.className = 'flex';
       row.style.marginTop = '9px';
-      if (d.url) {
+      const url = safeUrl(d.url), pdf = safePdf(d.pdf);
+      if (url) {
         const a = document.createElement('a');
-        a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
+        a.href = url; a.target = '_blank'; a.rel = 'noopener';
         a.textContent = L('Read scripture ↗', 'Leer escritura ↗');
         row.appendChild(a);
       }
-      if (d.pdf) {
+      if (pdf) {
         const a = document.createElement('a');
-        a.href = d.pdf; a.target = '_blank'; a.rel = 'noopener';
-        const m = d.pdf.match(/page=(\d+)/);
+        a.href = pdf; a.target = '_blank'; a.rel = 'noopener';
+        const m = pdf.match(/page=(\d+)/);
         a.textContent = m ? L('Open PDF at page ' + m[1] + ' ↗', 'Abrir PDF en la página ' + m[1] + ' ↗') : L('Open PDF ↗', 'Abrir PDF ↗');
         row.appendChild(a);
       }
