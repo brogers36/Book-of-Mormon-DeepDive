@@ -236,21 +236,73 @@
     return n;
   }
 
+  /* Common forms of the same verb in the 2013 text, modern and archaic.
+     Searching "say" also finds "said" and "saith", and "come" finds
+     "came", so a natural query does not miss the older wording. */
+  var FORM_TABLE = 'say says said saith sayest sayeth saying|speak speaks spake spoke spoken speaketh speaking|come comes came cometh coming|go goes went gone goeth going|give gives gave given giveth giving|take takes took taken taketh taking|make makes made maketh making|know knows knew known knoweth knowing knowest|see sees saw seen seeth seeing|hear hears heard heareth hearing|do does did done doth doeth doing dost didst|have has had hath hast having|eat eats ate eaten eating|fall falls fell fallen falling|find finds found finding|think thinks thought thinking|bring brings brought bringing|buy buys bought buying|teach teaches taught teaching|keep keeps kept keeping|send sends sent sending|build builds built building|write writes wrote written writing|rise rises rose risen rising|arise arises arose arisen arising|run runs ran running|sit sits sat sitting|stand stands stood standing|understand understands understood understanding|lay lays laid laying|lead leads led leading|flee flees fled fleeing|bear bears bore born borne bare bearing|beat beats beaten beating|become becomes became becoming|begin begins began begun beginning|bind binds bound binding|break breaks broke broken breaking|choose chooses chose chosen choosing|draw draws drew drawn drawing|drive drives drove driven driving|forget forgets forgot forgotten forgetting|forsake forsakes forsook forsaken forsaking|grow grows grew grown growing|hide hides hid hidden hiding|hold holds held holding|lose loses lost losing|meet meets met meeting|pay pays paid paying|seek seeks sought seeking|sell sells sold selling|shake shakes shook shaken shaking|slay slays slew slain slaying|sleep sleeps slept sleeping|steal steals stole stolen stealing|strike strikes struck stricken striking|swear swears sware sworn swearing|throw throws threw thrown throwing|wake wakes woke woken waking|wear wears wore worn wearing|win wins won winning|smite smites smote smitten smiting|partake partakes partook partaken partaking|work works worked wrought working worketh|cleave cleaves clave cleft cloven cleaving|shall shalt|will wilt|can canst';
+  var FORM_INDEX = Object.create(null);
+  (function () {
+    var rows = FORM_TABLE.split('|');
+    for (var i = 0; i < rows.length; i++) {
+      var forms = rows[i].split(' ');
+      for (var j = 0; j < forms.length; j++) if (!FORM_INDEX[forms[j]]) FORM_INDEX[forms[j]] = forms;
+    }
+  })();
+  /* All forms of the word, or only the word itself. */
+  function variants(term) {
+    return Object.prototype.hasOwnProperty.call(FORM_INDEX, term) ? FORM_INDEX[term] : [term];
+  }
+
   /* Find verses that contain every word of the query. Ranked by how often the
      words (and the exact phrase) appear in the verse. */
   function search(verses, query) {
     var raw = lower(query).replace(/\s+/g, ' ').trim();
     if (!raw || !verses || !verses.length) return [];
     var q = searchKey(raw) || raw;
-    var terms = q.split(' ').filter(Boolean);
-    var hits = [];
+    var terms = q.split(' ').map(function (t) { return t.replace(/^[^a-z0-9\u2019']+|[^a-z0-9\u2019']+$/g, ''); }).filter(Boolean);
+    if (!terms.length) return [];
+    var phrase = terms.join(' '), groups = terms.map(variants), hits = [];
     for (var i = 0; i < verses.length; i++) {
       var v = verses[i], text = searchKey(v.text);
       var all = true;
-      for (var k = 0; k < terms.length; k++) if (text.indexOf(terms[k]) < 0) { all = false; break; }
+      for (var k = 0; k < groups.length; k++) {
+        var g = groups[k], found = false;
+        for (var a = 0; a < g.length; a++) if (text.indexOf(g[a]) >= 0) { found = true; break; }
+        if (!found) { all = false; break; }
+      }
       if (!all) continue;
-      var n = countOccurrences(text, q) * 4;
-      for (var j = 0; j < terms.length; j++) n += countOccurrences(text, terms[j]);
+      var n = countOccurrences(text, phrase) * 4;
+      for (var j = 0; j < groups.length; j++) {
+        var best = 0;
+        for (var b = 0; b < groups[j].length; b++) {
+          var c = countOccurrences(text, groups[j][b]);
+          if (c > best) best = c;
+        }
+        n += best;
+      }
+      hits.push({ ref: v.ref, book: v.book, ch: v.ch, v: v.v, text: v.text, page: v.page, order: v.order, n: n });
+    }
+    hits.sort(function (a, b) { return b.n - a.n || a.order - b.order; });
+    return hits;
+  }
+
+  /* Spanish search: lowercase, drop accents, and match whole words. */
+  function esKey(text) {
+    return String(text == null ? '' : text).toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function searchEs(verses, query) {
+    var q = esKey(query);
+    if (!q || !verses || !verses.length) return [];
+    var terms = q.split(' ').filter(Boolean), hits = [];
+    for (var i = 0; i < verses.length; i++) {
+      var v = verses[i], padded = ' ' + esKey(v.text) + ' ';
+      var all = true;
+      for (var k = 0; k < terms.length; k++) if (padded.indexOf(' ' + terms[k] + ' ') < 0) { all = false; break; }
+      if (!all) continue;
+      var n = countOccurrences(padded, ' ' + q + ' ') * 4;
+      for (var j = 0; j < terms.length; j++) n += countOccurrences(padded, ' ' + terms[j] + ' ');
       hits.push({ ref: v.ref, book: v.book, ch: v.ch, v: v.v, text: v.text, page: v.page, order: v.order, n: n });
     }
     hits.sort(function (a, b) { return b.n - a.n || a.order - b.order; });
@@ -316,7 +368,13 @@
     /* Footnote markers are single lowercase letters set apart by spaces.
        b-z are never English words. "a" is also the article, so remove it only
        where an article cannot go. */
-    t = t.replace(/\s+/g, ' ').replace(/(^|\s)[b-hj-z](?=\s)/g, '$1');
+    /* Standalone lowercase letters b-z (including i) never form a word in
+       the English text. They can sit after a space, after an em or en dash,
+       or at the end of the text. Standalone digits are printed footnote
+       markers too; the English verse text has no digits. */
+    t = t.replace(/\s+/g, ' ').replace(/([\u2014\u2013])[b-z]\s+/g, '$1');
+    t = t.replace(/(^|[\s\u2014\u2013])[b-z](?=[\s\u2014\u2013]|$)/g, '$1');
+    t = t.replace(/(^|\s)\d(?=\s|$)/g, '$1');
     t = t.replace(/([\u2014\u2013])a\s+(?=[A-Z])/g, '$1');
     t = t.replace(/([A-Za-z]+)([\u2014\u2013])a\s+\1\b/gi, '$1$2$1');
     var toks = t.split(' ').filter(function (x) { return x !== ''; });
@@ -436,20 +494,25 @@
     return out.join(' ').replace(/\s{2,}/g, ' ').trim();
   }
 
-  function snippet(text, query, before, after) {
-    var t = stripFootnotes(text), low = lower(t), q = lower(query).replace(/\s+/g, ' ').trim();
+  function snippet(text, query, before, after, noStrip) {
+    var t = noStrip ? String(text == null ? '' : text).replace(/\s+/g, ' ').trim() : stripFootnotes(text);
+    var low = lower(t), q = lower(query).replace(/\s+/g, ' ').trim();
     before = before == null ? 70 : before; after = after == null ? 120 : after;
     var at = q ? low.indexOf(q) : -1;
     if (at < 0) {
       var terms = q.split(' ');
       for (var i = 0; i < terms.length; i++) {
-        var j = low.indexOf(terms[i]);
-        if (j >= 0 && (at < 0 || j < at)) at = j;
+        var alts = variants(terms[i]);
+        for (var a = 0; a < alts.length; a++) {
+          var j = low.indexOf(alts[a]);
+          if (j >= 0 && (at < 0 || j < at)) at = j;
+        }
       }
     }
     if (at < 0) at = 0;
     var from = Math.max(0, at - before), to = Math.min(t.length, at + q.length + after);
-    return (from > 0 ? '\u2026' : '') + stripFootnotes(t.slice(from, to)) + (to < t.length ? '\u2026' : '');
+    var piece = noStrip ? t.slice(from, to) : stripFootnotes(t.slice(from, to));
+    return (from > 0 ? '\u2026' : '') + piece + (to < t.length ? '\u2026' : '');
   }
 
   /* Common Spanish gospel words mapped to the English words of the built-in
@@ -576,5 +639,5 @@
     return base + '&id=p' + m[3] + '#p' + m[3];
   }
 
-  return { build: build, search: search, snippet: snippet, stripFootnotes: stripFootnotes, verseUrl: verseUrl, searchKey: searchKey, translateQuery: translateQuery, BOOKS: SLUGS };
+  return { build: build, search: search, searchEs: searchEs, esKey: esKey, variants: variants, snippet: snippet, stripFootnotes: stripFootnotes, verseUrl: verseUrl, searchKey: searchKey, translateQuery: translateQuery, BOOKS: SLUGS };
 });

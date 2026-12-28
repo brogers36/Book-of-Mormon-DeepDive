@@ -352,6 +352,64 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeech(); });
 
+  /* ---------------- Full backup and restore ---------------- */
+  /* Every app key starts with bom- or deepdive-. The backup holds user work
+     and settings only: journal, saved verses, paths, progress, and choices. */
+  const BACKUP_APP = 'book-of-mormon-deepdive', BACKUP_VERSION = 1;
+  const isAppKey = k => /^(?:bom-|deepdive-)/.test(String(k || ''));
+  function collectBackup() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (isAppKey(k)) data[k] = localStorage.getItem(k);
+    }
+    return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data: data };
+  }
+  function checkBackup(obj) {
+    if (!obj || obj.app !== BACKUP_APP || obj.version !== BACKUP_VERSION || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) return null;
+    const entries = Object.entries(obj.data);
+    for (const [k, v] of entries) if (!isAppKey(k) || typeof v !== 'string') return null;
+    return entries;
+  }
+  function restoreBackup(obj) {
+    const entries = checkBackup(obj);
+    if (!entries) throw Error(L('Invalid backup file', 'Archivo de copia no válido'));
+    const old = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isAppKey(k)) old.push(k); }
+    old.forEach(k => localStorage.removeItem(k));
+    entries.forEach(([k, v]) => localStorage.setItem(k, v));
+    return entries.length;
+  }
+  function wireBackup() {
+    const exp = $('exportAll'), imp = $('importAll');
+    if (exp) exp.onclick = () => {
+      let b;
+      try { b = collectBackup(); } catch (e) { alert(L('Could not read the saved data.', 'No se pudieron leer los datos guardados.')); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' }));
+      a.download = L('bom-deepdive-backup.json', 'respaldo-bom-deepdive.json');
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    if (imp) imp.onchange = async e => {
+      const input = e.target, f = input.files && input.files[0];
+      try {
+        if (!f) return;
+        if (f.size > 5 * 1024 * 1024) throw Error(L('This backup file is too large.', 'Este archivo de copia es demasiado grande.'));
+        const obj = JSON.parse(await f.text());
+        if (!checkBackup(obj)) throw Error(L('This is not a DeepDive backup file.', 'Este no es un archivo de copia de DeepDive.'));
+        if (!confirm(L('Restore this backup? It replaces your journal, saved verses, study paths, progress, and settings on this device.', '¿Restaurar esta copia? Reemplaza tu diario, versículos guardados, rutas de estudio, progreso y ajustes en este dispositivo.'))) return;
+        restoreBackup(obj);
+        alert(L('Backup restored. The page will reload.', 'Copia restaurada. La página se recargará.'));
+        location.reload();
+      } catch (err) {
+        alert(err && err.message ? err.message : L('Could not restore this backup.', 'No se pudo restaurar esta copia.'));
+        try { input.value = ''; } catch (err2) {}
+      }
+    };
+  }
+  wireBackup();
+
   /* ---------------- Saved verses ---------------- */
   const SAVED_KEY = 'deepdive-saved-verses-v1';
   let saved = [];
@@ -665,6 +723,7 @@
   $('v12Language')?.addEventListener('click', () => {
     stopSpeech();
     setTimeout(() => {
+      try { if (es() && typeof loadEs === 'function') loadEs(); } catch (e) {}
       labelText(); relabelListen(); renderContinue();
       labelNavTools(); labelSearch(); labelSaved(); renderSaved();
     }, 320);

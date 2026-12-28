@@ -246,6 +246,24 @@ test('Spanish journal export uses a Spanish filename and modern voice titles are
   assert.match(html, /Charlas y escritos/);
 });
 
+test('a full backup saves and restores every app key', () => {
+  const tools = readFileSync(new URL('../study-tools.js', import.meta.url), 'utf8');
+  assert.match(html, /id="exportAll">Export all data</);
+  assert.match(html, /id="backupPanel"/);
+  assert.match(html, /id="importAll"/);
+  assert.match(tools, /const BACKUP_APP = 'book-of-mormon-deepdive'/);
+  assert.match(tools, /const isAppKey = k => \/\^\(\?:bom-\|deepdive-\)\//);
+  assert.match(tools, /function collectBackup\(\)/);
+  assert.match(tools, /function checkBackup\(obj\)/);
+  assert.match(tools, /function restoreBackup\(obj\)/);
+  assert.match(tools, /bom-deepdive-backup\.json/);
+  assert.match(tools, /respaldo-bom-deepdive\.json/);
+  assert.match(tools, /location\.reload\(\)/);
+  assert.match(locale, /"Export all data":"Exportar todos los datos"/);
+  assert.match(locale, /"Restore all data":"Restaurar todos los datos"/);
+  assert.match(locale, /"Back up all app data":"Copia de seguridad de todos los datos de la app"/);
+});
+
 test('come follow me labels courses by year and puts the selected week year first', () => {
   assert.match(cfm, /y\.year \+ ' · ' \+ y\.name\[k\]/);
   assert.match(cfm, /esc\(w\.year \+ ' · ' \+ w\.yearName\[k\]\)/);

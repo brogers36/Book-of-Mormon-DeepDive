@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -11,10 +12,14 @@ const require = createRequire(import.meta.url);
 const VS = require(join(root, 'verse-search.js'));
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const data = JSON.parse(gunzipSync(Buffer.from(html.match(/DATA='([^']+)'/)[1], 'base64')).toString());
+const esJs = readFileSync(join(root, 'verse-search-es.js'), 'utf8');
+const esText = JSON.parse(gunzipSync(Buffer.from(esJs.match(/VERSE_TEXT_ES_GZ='([^']+)'/)[1], 'base64')).toString());
 
 let cached = null;
 const getVerses = () => (cached || (cached = VS.build(data)));
 const byRef = () => Object.fromEntries(getVerses().map(v => [v.ref, v]));
+let esCached = null;
+const getEsVerses = () => (esCached || (esCached = getVerses().map(v => ({ ...v, text: esText[v.ref] || v.text }))));
 
 test('the verse index covers the whole Book of Mormon', () => {
   const all = getVerses();
@@ -126,11 +131,29 @@ test('the search snippet keeps the query in view', () => {
   assert.ok(snip.length <= 260);
 });
 
+test('the cleaned English and Spanish verse texts match the checked snapshot', () => {
+  const en = createHash('sha256'), es = createHash('sha256');
+  let count = 0;
+  for (const v of getVerses()) {
+    en.update(v.ref + '\t' + VS.stripFootnotes(v.text) + '\n');
+    const t = esText[v.ref];
+    assert.ok(typeof t === 'string' && t.length > 5, 'missing Spanish text for ' + v.ref);
+    es.update(v.ref + '\t' + t + '\n');
+    count++;
+  }
+  assert.equal(count, 6604);
+  assert.equal(en.digest('hex'), '63a137b7d3e9eaaea44553b8fcf17e78b9cf2459d815316440b227d9e460cac3', 'English verse text changed; run tools/check-verses.mjs and update this snapshot on purpose');
+  assert.equal(es.digest('hex'), 'e6a6d7e3d7f35ed220667b62984ae31e8dde2890278fff086910d397e1562cab', 'Spanish verse text changed; run tools/check-verses.mjs and update this snapshot on purpose');
+});
+
 test('the page loads the verse search script and each result has a web button', () => {
   assert.ok(existsSync(join(root, 'verse-search.js')));
+  assert.ok(existsSync(join(root, 'verse-search-es.js')));
   assert.match(html, /<script src="\.\/verse-search\.js\?v=\d+" defer><\/script>/);
+  assert.match(html, /<script src="\.\/verse-search-es\.js\?v=\d+" defer><\/script>/);
   assert.match(html, /VerseSearch\.build\(pages\)/);
   assert.match(html, /VerseSearch\.search\(/);
+  assert.match(html, /VerseSearch\.searchEs\(/);
   assert.match(html, /class="build-web" data-ref=/);
   assert.match(html, /window\.v26OpenWeb\(ref\)/);
   assert.match(readFileSync(join(root, 'topic-web.js'), 'utf8'), /window\.v26OpenWeb = openWeb;/);
@@ -200,6 +223,66 @@ test('no verse carries a chapter summary, date line, section intro, or footnote 
     }
   }
   assert.deepEqual(hits, []);
+});
+
+test('leftover footnote markers at dashes, starts, and verse ends are removed', () => {
+  const r = byRef(), clean = ref => VS.stripFootnotes(r[ref].text);
+  assert.match(clean('1 Nephi 19:10'), /buried in a sepulchre/);
+  assert.match(clean('1 Nephi 22:12'), /the Mighty One of Israel/);
+  assert.match(clean('2 Nephi 9:9'), /stirreth up the children of men/);
+  assert.match(clean('2 Nephi 9:14'), /even with the robe of righteousness/);
+  assert.match(clean('2 Nephi 18:19'), /peep and mutter—should not/);
+  assert.match(clean('2 Nephi 29:14'), /remember his seed forever/);
+  assert.match(clean('Jacob 4:14'), /that they may stumble/);
+  assert.match(clean('Mosiah 3:19'), /becometh a saint/);
+  assert.match(clean('Alma 40:2'), /incorruption—until after/);
+  assert.match(clean('Helaman 12:16'), /great deep—Be thou dried/);
+  assert.match(clean('Moroni 5:2'), /we ask thee/);
+  const bad = [];
+  for (const v of getVerses()) {
+    const t = VS.stripFootnotes(v.text);
+    const m = t.match(/(?:^|[\s—–])[b-z](?=[\s—–]|$)|(?:^|\s)\d(?=\s|$)/);
+    if (m) bad.push(v.ref + ': ' + m[0]);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('search finds common word forms such as say/said/saith, come/came, and speak/spake', () => {
+  const all = getVerses(), r = byRef();
+  assert.ok(VS.variants('say').includes('saith'));
+  assert.ok(VS.variants('came').includes('come'));
+  assert.ok(VS.variants('spake').includes('speak'));
+  const say = VS.search(all, 'say').map(h => h.ref);
+  assert.ok(say.includes('2 Nephi 28:22'), 'say must find a verse with saith');
+  const came = VS.search(all, 'came').map(h => h.ref);
+  assert.ok(came.includes('1 Nephi 1:4'), 'came must find a verse with came');
+  const spake = VS.search(all, 'spake').map(h => h.ref);
+  assert.ok(spake.includes('1 Nephi 1:16'), 'spake must find a verse with spake');
+  const top = VS.search(all, 'say unto you')[0];
+  assert.match(VS.stripFootnotes(r[top.ref].text), /\bsay unto you\b/i);
+  const snip = VS.snippet(r['2 Nephi 28:22'].text, 'say');
+  assert.match(snip, /saith/i, 'the snippet must center on the matched word form');
+  assert.equal(VS.search(all, 'zzzznotaword').length, 0);
+});
+
+test('Spanish search reads the Spanish verse text and ignores accents', () => {
+  const es = getEsVerses();
+  const caridad = VS.searchEs(es, 'caridad');
+  assert.ok(caridad.some(h => h.ref === 'Moroni 7:45'));
+  assert.ok(caridad.every(h => /caridad/i.test(h.text)));
+  const plain = VS.searchEs(es, 'oracion'), accented = VS.searchEs(es, 'oración');
+  assert.ok(plain.length > 10);
+  assert.deepEqual(plain.map(h => h.ref), accented.map(h => h.ref));
+  assert.ok(plain.every(h => /oraci[oó]n/i.test(h.text)));
+  const fe = VS.searchEs(es, 'fe');
+  assert.ok(fe.some(h => h.ref === 'Alma 32:21'));
+  assert.ok(fe.every(h => /\bfe\b/i.test(h.text)), 'fe must match the whole word only');
+  const frase = VS.searchEs(es, 'amor puro de cristo');
+  assert.ok(frase.some(h => h.ref === 'Moroni 7:47'));
+  assert.equal(VS.searchEs(es, 'zzzznotaword').length, 0);
+  assert.equal(VS.searchEs(es, '   ').length, 0);
+  const snip = VS.snippet(es.find(v => v.ref === 'Moroni 7:45').text, 'caridad', 60, 130, true);
+  assert.match(snip, /caridad/i);
 });
 
 test('search keeps every hit and offers a Show more button for verses and PDF pages', () => {

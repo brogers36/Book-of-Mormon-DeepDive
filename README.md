@@ -17,7 +17,19 @@ A point can set `esUrl` when its Spanish link is the English page (for example, 
 
 The script exits with code 1 when a quote, its link, or a Spanish link fails. A GitHub Action runs it every Monday (`.github/workflows/source-check.yml`).
 
-`tests/cache-version.test.mjs` fails when a web asset changes without a new cache name in `sw.js` or a new `?v=` number in `index.html`. Bump one of them before you commit.
+## Check every verse against the official text
+
+Run this script with internet access:
+
+```
+node tools/check-verses.mjs
+```
+
+It reads every verse from the built-in PDF text and every verse from `verse-search-es.js`, then compares all 6,604 verses with the official Church page in each language. Usage: `--lang=eng`, `--lang=spa`, or `--lang=both` (the default). The English check compares words and ignores space around dashes and hyphens; the Spanish check compares the exact text. It exits with code 1 on any mismatch.
+
+`tests/verse-search.test.mjs` holds a SHA-256 snapshot of both checked texts. When a text fix is on purpose, run `check-verses.mjs` first, then update the two hashes in that test. The Spanish text file `verse-search-es.js` is built from the official pages; do not edit it by hand.
+
+`tests/cache-version.test.mjs` fails when a web asset changes without a new cache name in `sw.js` or a new `?v=` number in `index.html`. Bump one of them before you commit. On GitHub, `.github/workflows/test.yml` runs the whole test suite on every push and pull request, so the same test also checks commits. The workflow actions are pinned to full commit hashes.
 
 The script exits with code 1 when an English quote or its link fails. Lines that start with `ES?` list Spanish quotes that differ from the official Spanish page.
 
@@ -52,7 +64,11 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 ## More results
 
-The Topics study page and Search show the first results and add **Show more verses**, **Show more topics**, or **Show more PDF pages** buttons when more matches exist. `TopicWeb.build` returns every matching topic; the page shows six at first.
+The Topics study page and Search show the first results and add **Show more verses**, **Show more topics**, or **Show more PDF pages** buttons when more matches exist. English verse search also finds common forms of the same verb: `say` finds `said` and `saith`, `come` finds `came`, and `speak` finds `spake`. The groups are in `FORM_TABLE` in `verse-search.js`. `TopicWeb.build` returns every matching topic; the page shows six at first.
+
+## Backup and restore
+
+The Journal section has **Export all data** and **Restore all data**. The backup file holds every key that starts with `bom-` or `deepdive-`: journal notes, saved verses, study paths and progress, and settings. Restore replaces those keys and reloads the page. The smaller **Export journal** and **Import journal** buttons still work on notes only.
 
 ## Standard works in topics
 
@@ -61,7 +77,7 @@ Every study topic in `TOPICS` (in `index.html`) has references from the Bible, t
 ## Connection map, Spanish topics, and Spanish search
 
 - The connection map handles mouse clicks on stars, touch taps, and keyboard Enter or Space. Connected topics on the Topics study page stay visible; only the reflection questions sit inside the **Next: questions for deeper study** fold.
-- In Spanish, topic names and common words (for example `oración`, `fe`, `caridad`, `pobres`, `gracia`) find their study topics and Spanish study guides. In Topics, `caridad`, `pobres`, and `gracia` open the Caridad y amor, Cuidar de los pobres, and Gracia y Expiación guides. `VerseSearch.translateQuery` maps common Spanish gospel words to English so the full-text search can find verses in the English text; the page shows the English words it used. `SearchContext.match` also matches Spanish trigger words for the context notes.
+- In Spanish, topic names and common words (for example `oración`, `fe`, `caridad`, `pobres`, `gracia`) find their study topics and Spanish study guides. In Topics, `caridad`, `pobres`, and `gracia` open the Caridad y amor, Cuidar de los pobres, and Gracia y Expiación guides. Spanish full-text search reads the official Spanish verse text in `verse-search-es.js` and shows Spanish verses. It ignores accents and case and matches whole words, so `oracion` finds `oración` and `fe` does not match `perfecto`. `VerseSearch.translateQuery` still maps common Spanish words to English for PDF page matches and as a fallback when the Spanish text is not loaded. `SearchContext.match` also matches Spanish trigger words for the context notes.
 - Topic connection reasons, map example chips, journal prefilled titles and prompts, the PDF page label, and the quiz heading follow the app language.
 
 ## Low-priority polish
