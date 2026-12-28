@@ -21,7 +21,7 @@
      number followed by the start of verse text (allowing a footnote letter). */
   var SCAN = new RegExp(HEADING + '|\\bChapter\\s+(\\d+)\\b|(^|[^\\w:])(\\d{1,3})\\s+(?:[a-z]\\s+)?' + CITE + '(?=[(A-Z\\u201c\\u2018\\x27\\[])', 'g');
   /* Start of the footnote block at the bottom of a page. */
-  var FOOT = /(?:^|\s)(?:\d{1,3}[a-z]|[a-z])\s+(?:(?:tg|bd|ie|gr)\b|(?:HEB|JST|OR)\b|A of F|(?:[1-4]\s*)?(?:Ne|Kgs|Chr|Sam|Cor|Thess|Tim|Pet|John|Matt|Luke|Acts|Rom|Gal|Eph|Philip|Col|Heb|James|Jude|Rev|Gen|Ex|Lev|Num|Deut|Josh|Judg|Ruth|Isa|Jer|Lam|Ezek|Dan|Hosea|Joel|Obad|Jonah|Micah|Nahum|Hab|Zeph|Hag|Zech|Mal|Abr|Morm|Moro|Hel|Alma|Mosiah|Ether|D&C|JS\u2014H|JS-M)\b\.?(?=\s*\d))/;
+  var FOOT = /(?:^|\s)(?:(?:\d{1,3}\s+)?\d{1,3}[a-z]|[a-z])\s+(?:(?:tg|bd|ie|gr|heb)\b|See\b|(?:HEB|JST|OR)\b|A of F|(?:[1-4]\s*)?(?:Ne|Kgs|Chr|Sam|Cor|Thess|Tim|Pet|Jn|John|Matt|Mark|Luke|Acts|Rom|Gal|Eph|Philip|Col|Heb|James|Jude|Rev|Gen|Ex|Lev|Num|Deut|Josh|Judg|Ruth|Isa|Jer|Lam|Ezek|Dan|Hosea|Joel|Amos|Obad|Jonah|Micah|Nahum|Hab|Zeph|Hag|Zech|Mal|Abr|Morm|Moro|Hel|Alma|Mosiah|Ether|D&C|JS\u2014H|JS-M|Neh|Ps|Prov|Eccl|Song|Job|Moses|Jacob|Enos|Jarom|Omni|W of M)\b\.?(?=\s*\d))/;
 
   var SINGLE = { 'Enos': 1, 'Jarom': 1, 'Omni': 1, 'Words of Mormon': 1, '4 Nephi': 1 };
   var SLUGS = { '1 Nephi': '1-ne', '2 Nephi': '2-ne', '3 Nephi': '3-ne', '4 Nephi': '4-ne', 'Words of Mormon': 'w-of-m', 'Jacob': 'jacob', 'Enos': 'enos', 'Jarom': 'jarom', 'Omni': 'omni', 'Mosiah': 'mosiah', 'Alma': 'alma', 'Helaman': 'hel', 'Mormon': 'morm', 'Ether': 'ether', 'Moroni': 'moro' };
@@ -58,11 +58,24 @@
   }
   /* Position just after the "About ... ." line (for example "About 600 b.c.",
      "About a.d. 385.", "About 130–124 b.c.") that closes a chapter summary. */
-  function afterAbout(body, from) {
+  function afterAbout(body, from, book) {
     var win = body.slice(from, from + 1200);
     var m = win.match(/\bAbout\s+(?:(?:a\.d\.|b\.c\.)\s*)?\d[\d\s\u2013\u2014\-–—]*?(?:\s*(?:a\.d\.|b\.c\.)|\.)(?=\s|$)/i);
-    if (!m) return from;
-    return from + m.index + m[0].length;
+    if (m) return from + m.index + m[0].length;
+    /* Ether chapter summaries have no "About ..." line; they end at the first period. */
+    if (book === 'Ether') {
+      var s = win.match(/\.\s+/);
+      if (s) return from + s.index + 1;
+    }
+    return from;
+  }
+  /* A section heading after the last verse of a page (for example "The Record of Zeniff"). */
+  function introIndex(s) {
+    var re = /(?:The Record of Zeniff|An account of (?:Alma|the sons of Mosiah|the preaching of Aaron)|The words (?:which Alma|of Alma)|The commandments of Alma|The account of the people of Nephi|The Prophecy of Nephi|The prophecy of Samuel|Jesus Christ did show himself|The second epistle of Mormon)\b/gi, m;
+    while ((m = re.exec(s))) {
+      if (/(?:comprising|beginning with)\s+chapters?/i.test(s.slice(m.index, m.index + 700))) return m.index;
+    }
+    return -1;
   }
 
   function build(pages) {
@@ -100,7 +113,17 @@
       var segs = [], curBook = startBook, curCh = startCh, nextV = 0, pendingStart = headerless;
       if (!headerless) {
         if (startV > 1) { segs.push({ pos: 0, mark: 0, book: curBook, ch: curCh, v: startV - 1, cont: true }); nextV = startV; }
-        else { segs.push({ pos: 0, mark: 0, book: curBook, ch: curCh, v: 1, cont: true }); nextV = 2; }
+        else {
+          /* A chapter summary can continue on the next page after the running
+             header, before verse 1. Skip it when it ends before the first mark. */
+          var startPos = 0, aPos = afterAbout(body, 0);
+          if (aPos > 0) {
+            SCAN.lastIndex = 0;
+            var first = SCAN.exec(body);
+            if (!first || aPos <= first.index) startPos = aPos;
+          }
+          segs.push({ pos: startPos, mark: 0, book: curBook, ch: curCh, v: 1, cont: true }); nextV = 2;
+        }
       }
       SCAN.lastIndex = 0;
       while ((m = SCAN.exec(body))) {
@@ -121,7 +144,7 @@
           /* A cross-book page switches to the ending book at its chapter heading. */
           if (curBook === startBook && endBook !== startBook) curBook = endBook;
           curCh = cn;
-          var cpos = afterAbout(body, m.index + m[0].length);
+          var cpos = afterAbout(body, m.index + m[0].length, curBook);
           segs.push({ pos: cpos, mark: m.index, book: curBook, ch: cn, v: 1 });
           nextV = 2; pendingStart = false;
           if (curBook === endBook && cn === endCh && endV <= 1) break;
@@ -143,20 +166,46 @@
         }
       }
 
-      /* Cut each verse at the next verse start or at the footnote block. */
+      /* Cut each verse at the next verse start, heading, section title, or footnote block. */
       for (var si = 0; si < segs.length; si++) {
         var seg = segs[si];
         if (seg.v < 1) continue;
         var end = si + 1 < segs.length ? segs[si + 1].mark : body.length;
-        var rest = body.slice(seg.pos);
-        FOOT.lastIndex = 0;
-        var fm = FOOT.exec(rest);
-        if (fm) {
-          var footAt = seg.pos + fm.index;
-          if (footAt < end) end = footAt;
-        }
         if (end <= seg.pos) continue;
-        var text = cleanText(body.slice(seg.pos, end), seg.v);
+        var raw = body.slice(seg.pos, end), cut = raw.length;
+        var hm = /\bChapter\s+\d+\b/.exec(raw);
+        if (hm && hm.index < cut) cut = hm.index;
+        var tm = /(?:(?:Third|Fourth) Nephi The Book of Nephi|The Book of Mormon\s+\d+)/.exec(raw);
+        if (tm && tm.index < cut) cut = tm.index;
+        var ii = introIndex(raw);
+        if (ii >= 0 && ii < cut) cut = ii;
+        raw = raw.slice(0, cut);
+        /* Find the footnote block. An inline footnote block (with verse text after
+           it) is removed, and the rest of the verse is kept. */
+        var start = 0;
+        for (var pass = 0; pass < 20; pass++) {
+          FOOT.lastIndex = 0;
+          var fm = FOOT.exec(raw.slice(start));
+          if (!fm) break;
+          var f = start + fm.index, after = f + fm[0].length;
+          var tail = raw.slice(after), cont = -1, cm;
+          var cre = /\.\s+([a-z][a-z\u2019']{1,})\b/g;
+          while ((cm = cre.exec(tail))) {
+            if (/^(?:tg|see|heb|bd|ie|gr|or|jst|heading)$/i.test(cm[1])) continue;
+            var wi = after + cm.index + cm[0].length - cm[1].length;
+            FOOT.lastIndex = 0;
+            if (FOOT.test(raw.slice(Math.max(0, wi - 1), wi + 60))) continue;
+            cont = wi; break;
+          }
+          if (cont > f) {
+            raw = raw.slice(0, f) + ' ' + raw.slice(cont);
+            start = f + 1;
+          } else {
+            raw = raw.slice(0, f);
+            break;
+          }
+        }
+        var text = cleanText(raw, seg.v);
         if (!text) continue;
         var key = seg.book + ' ' + seg.ch + ':' + seg.v;
         var rec = byKey[key];
