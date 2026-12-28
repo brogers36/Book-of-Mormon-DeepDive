@@ -11,10 +11,10 @@ Object.assign(D,{"No matching verses or pages. The context note below gives rela
 Object.assign(D,{"Privacy":"Privacidad","Not an official Church app":"No es una aplicación oficial de la Iglesia","Independent personal study tool • Scripture links open ChurchofJesusChrist.org":"Herramienta independiente de estudio personal • Los enlaces abren ChurchofJesusChrist.org"});
 Object.assign(D,{"The topics in the list below are examples, not the only topics. Start from another subject in Topics or Search, or apply a lens to a passage you choose.": "Los temas de la lista son ejemplos, no son los únicos temas. Empieza por otro asunto en Temas o Buscar, o aplica un enfoque al pasaje que elijas.", "Example topic": "Tema de ejemplo", "Examples of what the research lab can do": "Ejemplos de lo que puede hacer el laboratorio de investigación", "Two worked examples show how the lenses and study questions work. You can use the same steps with any topic or passage.": "Dos ejemplos desarrollados muestran cómo funcionan los enfoques y las preguntas de estudio. Puedes usar los mismos pasos con cualquier tema o pasaje.", "EXAMPLE 1 · ZION AND SOCIAL JUSTICE": "EJEMPLO 1 · SION Y JUSTICIA SOCIAL", "Example: Zion and social justice": "Ejemplo: Sion y justicia social", "Trace how wealth, neglect, group divisions, service, and equality shape communities in the Book of Mormon.": "Observa cómo la riqueza, el abandono, las divisiones entre grupos, el servicio y la igualdad forman comunidades en el Libro de Mormón.", "EXAMPLE 2 · IMPERFECTION AND GRACE": "EJEMPLO 2 · IMPERFECCIÓN Y GRACIA", "Example: Imperfection and grace": "Ejemplo: Imperfección y gracia", "Prophetic voices": "Voces proféticas", "Compare voices in the English scriptural text, women of scripture, and modern prophetic voices. These are profiles of how each voice speaks and what it emphasizes, not verified reconstructions of ancient speech or a ranking of spiritual depth.": "Compara voces del texto inglés de las Escrituras, mujeres de las Escrituras y voces proféticas modernas. Son perfiles de cómo habla cada voz y qué enfatiza; no son reconstrucciones verificadas del habla antigua ni una clasificación de profundidad espiritual.", "Book of Mormon voices": "Voces del Libro de Mormón", "Women of scripture": "Mujeres de las Escrituras", "Modern prophetic voices — men": "Voces proféticas modernas — hombres", "Modern prophetic voices — women": "Voces proféticas modernas — mujeres", "Talks and writings": "Discursos y escritos", "Links open the official Church website. A brief profile of voice and emphasis, not a quotation.": "Los enlaces abren el sitio oficial de la Iglesia. Es un perfil breve de la voz y su énfasis, no una cita.","King Benjamin": "Rey Benjamín", "Abinadi": "Abinadí", "Captain Moroni": "Capitán Moroni", "Helaman": "Helamán", "Sariah": "Saria", "Mary, the mother of Jesus": "María, la madre de Jesús", "The mothers of the stripling warriors": "Las madres de los hijos de Helamán"});
 Object.assign(D,{"Read the LDS scriptures online ↗":"Lee las Escrituras SUD en línea ↗","© 2026 Brandon M. A. Rogers. All rights reserved. No part of this work may be used to train artificial intelligence (AI) models.":"© 2026 Brandon M. A. Rogers. Todos los derechos reservados. Ninguna parte de esta obra puede usarse para entrenar modelos de inteligencia artificial (IA).","Show more verses":"Mostrar más versículos","Show more topics":"Mostrar más temas","Show more PDF pages":"Mostrar más páginas del PDF"});
-const REV={};for(const k in D)if(!(D[k] in REV))REV[D[k]]=k;
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);const REV={};for(const k in D)if(!own(REV,D[k]))REV[D[k]]=k;
 const isEs=()=>{try{return localStorage.getItem('deepdive-language')==='es'}catch(e){return false}};
-const topic=t=>TOPICS_ES[t]||D[t]||t;
-const isTopicList=s=>s.includes(', ')&&s.split(', ').every(p=>p in TOPICS_ES);
+const topic=t=>own(TOPICS_ES,t)?TOPICS_ES[t]:(own(D,t)?D[t]:t);
+const isTopicList=s=>s.includes(', ')&&s.split(', ').every(p=>own(TOPICS_ES,p));
 const PATTERNS=[
  [/^(\d+) matching verses • showing first (\d+), and (\d+) matching PDF pages$/,m=>m[1]+(m[1]==='1'?' versículo coincide':' versículos coinciden')+' • se muestran los primeros '+m[2]+', y '+m[3]+' páginas del PDF coinciden'],
  [/^(\d+) matching verses • showing first (\d+)$/,m=>m[1]+(m[1]==='1'?' versículo coincide':' versículos coinciden')+' • se muestran los primeros '+m[2]],
@@ -38,7 +38,7 @@ const PATTERNS=[
  [/^Ready: (\d+) searchable scripture pages available offline\.$/,m=>'Listo: '+m[1]+' páginas de las escrituras disponibles para buscar sin conexión.'],
  [/^Search could not initialize in this browser: (.*)$/,m=>'La búsqueda no pudo iniciarse en este navegador: '+m[1]],
  [/^Connections radiating from (.+)$/,m=>'Conexiones que parten de '+topic(m[1])],
- [/^Study (.+)$/,m=>(m[1] in TOPICS_ES)?'Estudiar '+topic(m[1]):null],
+ [/^Study (.+)$/,m=>(own(TOPICS_ES,m[1])?'Estudiar '+topic(m[1]):null)],
  [/^([\s\S]+) Consider how this relates to Christ, covenant responsibility, revelation, and grace without treating one interpretation as the only possible reading\.$/,m=>(tr(m[1])||m[1])+' Considera cómo se relaciona esto con Cristo, la responsabilidad del convenio, la revelación y la gracia, sin tratar una interpretación como la única lectura posible.'],
  [/^(.+) ↗$/,m=>{const t=tr(m[1]);return t?t+' ↗':null}],
  [/^Study path (\d+): (.+)$/,m=>'Ruta de estudio '+m[1]+': '+(tr(m[2])||m[2])],
@@ -50,14 +50,14 @@ const REF_LOOK={};for(const k in REF_ES)REF_LOOK[k.toLowerCase()]=k;
 const REF_LOCAL=new RegExp('(^|[^A-Za-z0-9\u00c0-\u024f])('+Object.keys(REF_ES).sort((a,b)=>b.length-a.length).join('|')+')\\s+(\\d+)(?::\\s*(\\d+(?:\\s*[-\u2013]\\s*\\d+)?))?','g');
 function localizeRefs(s){
  if(!s||typeof s!=='string'||!/\d/.test(s))return s;
- return s.replace(REF_LOCAL,function(all,p1,book,num,verses){const canon=REF_LOOK[book.toLowerCase()];return p1+(canon?REF_ES[canon]:book)+' '+num+(verses?':'+verses:'')});
+ return s.replace(REF_LOCAL,function(all,p1,book,num,verses){const bk=book.toLowerCase(),canon=own(REF_LOOK,bk)?REF_LOOK[bk]:null;return p1+(canon?REF_ES[canon]:book)+' '+num+(verses?':'+verses:'')});
 }
 function tr(s){
  if(!s)return null;
- if(D[s])return localizeRefs(D[s]);
- const n=s.replace(/\s+/g,' ');if(D[n])return localizeRefs(D[n]);
- if(window.SearchContext&&window.SearchContext.spanish){const es=window.SearchContext.spanish[s]||window.SearchContext.spanish[n];if(es)return localizeRefs(es);}
- if(TOPICS_ES[s]&&TOPICS_ES[s]!==s)return TOPICS_ES[s];
+ if(own(D,s))return localizeRefs(D[s]);
+ const n=s.replace(/\s+/g,' ');if(own(D,n))return localizeRefs(D[n]);
+ if(window.SearchContext&&window.SearchContext.spanish){const sp=window.SearchContext.spanish,se=own(sp,s)?sp[s]:(own(sp,n)?sp[n]:null);if(se)return localizeRefs(se);}
+ if(own(TOPICS_ES,s)&&TOPICS_ES[s]!==s)return TOPICS_ES[s];
  if(isTopicList(s))return s.split(', ').map(topic).join(', ');
  for(const [re,fn] of PATTERNS){const m=s.match(re);if(m){const r=fn(m);if(r&&r!==s)return localizeRefs(r)}}
  const lr=localizeRefs(s);
@@ -67,7 +67,7 @@ window.deepDiveTranslate=s=>isEs()?(tr(s)||s):s;
 const textMemo=new WeakMap(),attrMemo=new WeakMap();
 const ATTRS=['placeholder','aria-label','title'];
 function skip(el){return !el||el.closest('script,style,textarea,[contenteditable],.result p')}
-function fixOptions(){document.querySelectorAll('select option').forEach(o=>{if(!o.hasAttribute('value')){const t=o.textContent.trim();o.setAttribute('value',REV[t]||t)}})}
+function fixOptions(){document.querySelectorAll('select option').forEach(o=>{if(!o.hasAttribute('value')){const t=o.textContent.trim();o.setAttribute('value',own(REV,t)?REV[t]:t)}})}
 let busy=false;
 function apply(){
  if(busy)return;busy=true;
@@ -79,7 +79,7 @@ function apply(){
    if(skip(n.parentElement))continue;
    const raw=n.nodeValue,trim=raw.trim();if(!trim)continue;
    if(es){const t=tr(trim);if(t&&t!==trim){n.nodeValue=raw.replace(trim,t);textMemo.set(n,{en:raw,es:n.nodeValue})}}
-   else{const m=textMemo.get(n);if(m&&n.nodeValue===m.es)n.nodeValue=m.en;else if(REV[trim]&&!m){/* leave other scripts' text alone */}}
+   else{const m=textMemo.get(n);if(m&&n.nodeValue===m.es)n.nodeValue=m.en;else if(own(REV,trim)&&!m){/* leave other scripts' text alone */}}
   }
   document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{
    let memo=attrMemo.get(el);

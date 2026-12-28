@@ -9,13 +9,14 @@
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  function own(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
   var STOP = { the: 1, a: 1, an: 1, and: 1, or: 1, of: 1, in: 1, to: 1, for: 1, with: 1, on: 1, about: 1, is: 1, are: 1, be: 1, by: 1, from: 1, as: 1, at: 1, it: 1, its: 1, that: 1, this: 1, into: 1, how: 1, what: 1, why: 1, who: 1, de: 1, la: 1, el: 1, los: 1, las: 1, y: 1, en: 1, del: 1, al: 1, que: 1, un: 1, una: 1, sobre: 1, con: 1, por: 1, para: 1, mi: 1, tu: 1, su: 1, sus: 1, mis: 1, tus: 1, lo: 1, le: 1, les: 1, se: 1, si: 1, no: 1, es: 1, son: 1, era: 1, fue: 1, ser: 1, hay: 1, como: 1, mas: 1, pero: 1, muy: 1, ya: 1, cuando: 1, donde: 1, porque: 1, tambien: 1, todo: 1, toda: 1, todos: 1, todas: 1, este: 1, esta: 1, estos: 1, estas: 1, ese: 1, esa: 1, eso: 1, entre: 1, sin: 1, ni: 1, cual: 1, cuales: 1, quien: 1, quienes: 1 };
   /* Spanish display names for the 26 study topics, used for aliases and labels. */
   var TOPIC_ES = { 'Spiritual Language & Idiolects': 'Lenguaje espiritual e idiolectos', 'The Divine Beauty of Imperfection': 'La belleza divina de la imperfecci\u00f3n', 'Caring for the Poor': 'Cuidar de los pobres', 'Neglecting the Poor': 'Desatender a los pobres', 'Racism and Prejudice': 'Racismo y prejuicios', 'Economic Equality': 'Igualdad econ\u00f3mica', 'Grace and Atonement': 'Gracia y Expiaci\u00f3n', 'Holy Ghost': 'Esp\u00edritu Santo', 'Faith': 'Fe', 'Revelation': 'Revelaci\u00f3n', 'Charity and Love': 'Caridad y amor', 'Covenants': 'Convenios', 'Pride and Humility': 'Orgullo y humildad', 'Repentance': 'Arrepentimiento', 'Justice and Mercy': 'Justicia y misericordia', 'Jesus Christ': 'Jesucristo', 'Baptism': 'Bautismo', 'Forgiveness': 'Perd\u00f3n', 'Women in the Book of Mormon': 'Las mujeres en el Libro de Morm\u00f3n', 'War and Peace': 'Guerra y paz', 'Leadership': 'Liderazgo', 'Prayer': 'Oraci\u00f3n', 'Family': 'Familia', 'Agency': 'Albedr\u00edo', 'Resurrection': 'Resurrecci\u00f3n', 'Identity and Divine Potential': 'Identidad y potencial divino' };
   /* Spanish words for topic-name words, so a Spanish map reason never quotes an
      English word such as "faith" when it explains a shared word or theme. */
   var ES_WORD = { faith: 'fe', jesus: 'jesucristo', christ: 'cristo', grace: 'gracia', atonement: 'expiación', prayer: 'oración', holy: 'santo', ghost: 'espíritu', covenants: 'convenios', repentance: 'arrepentimiento', forgiveness: 'perdón', charity: 'caridad', love: 'amor', agency: 'albedrío', justice: 'justicia', mercy: 'misericordia', revelation: 'revelación', identity: 'identidad', divine: 'divino', potential: 'potencial', women: 'mujeres', book: 'libro', mormon: 'mormón', leadership: 'liderazgo', war: 'guerra', peace: 'paz', pride: 'orgullo', humility: 'humildad', baptism: 'bautismo', resurrection: 'resurrección', family: 'familia', spiritual: 'espiritual', language: 'lenguaje', idiolects: 'idiolectos', beauty: 'belleza', imperfection: 'imperfección', caring: 'cuidado', poor: 'pobres', neglecting: 'desatender', racism: 'racismo', prejudice: 'prejuicios', economic: 'económica', equality: 'igualdad' };
-  function esWord(w) { var k = String(w == null ? '' : w).toLowerCase(); return ES_WORD[k] || w; }
+  function esWord(w) { var k = String(w == null ? '' : w).toLowerCase(); return own(ES_WORD, k) ? ES_WORD[k] : w; }
   /* Spanish short names that the Topics page opens as built-in study topics.
      A map term such as "gracia" or "pobres" opens the same guide, not a custom web. */
   var ES_EXACT = { caridad: 'Charity and Love', pobres: 'Caring for the Poor', pobre: 'Caring for the Poor', 'los pobres': 'Caring for the Poor', gracia: 'Grace and Atonement' };
@@ -23,7 +24,7 @@
     return String(text == null ? '' : text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
   function clean(text) { return String(text == null ? '' : text).trim().replace(/\s+/g, ' '); }
-  function tokensOf(text) { return normalize(text).split(' ').filter(function (w) { return w.length >= 2 && !STOP[w]; }); }
+  function tokensOf(text) { return normalize(text).split(' ').filter(function (w) { return w.length >= 2 && !own(STOP, w); }); }
   function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function hasWord(normalizedText, word) { return new RegExp('(^| )' + escapeRegExp(word) + '( |$)').test(normalizedText); }
 
@@ -118,7 +119,7 @@
     ['pgp', 'Joseph Smith—History', 'js-h', 'José Smith—Historia'],
     ['pgp', 'Articles of Faith', 'a-of-f', 'Artículos de Fe']
   ];
-  var SLUGS = {}, ES_NAME = {}, aliasToCanon = {};
+  var SLUGS = Object.create(null), ES_NAME = Object.create(null), aliasToCanon = Object.create(null);
   function stripAccents(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function addAlias(a, canon) { if (a) aliasToCanon[String(a).toLowerCase()] = canon; }
   WORKS.forEach(function (w) {
@@ -240,19 +241,19 @@
     var ft = tokensOf(focus);
     var ref = parseReference(focus);
     var spanish = !!options.spanish;
-    var label = typeof options.label === 'function' ? options.label : function (t) { return spanish ? (TOPIC_ES[t] || t) : t; };
+    var label = typeof options.label === 'function' ? options.label : function (t) { return spanish ? (own(TOPIC_ES, t) ? TOPIC_ES[t] : t) : t; };
     var W = words(spanish);
     var guidesEs = data.guidesEs || {};
 
     var exact = null;
     for (var i = 0; i < names.length; i++) if (normalize(names[i]) === nfocus) { exact = names[i]; break; }
-    if (!exact && spanish) for (var i = 0; i < names.length; i++) if (TOPIC_ES[names[i]] && normalize(TOPIC_ES[names[i]]) === nfocus) { exact = names[i]; break; }
-    if (!exact && spanish && ES_EXACT[nfocus] && topics[ES_EXACT[nfocus]]) exact = ES_EXACT[nfocus];
+    if (!exact && spanish) for (var i = 0; i < names.length; i++) if (own(TOPIC_ES, names[i]) && normalize(TOPIC_ES[names[i]]) === nfocus) { exact = names[i]; break; }
+    if (!exact && spanish && own(ES_EXACT, nfocus) && own(topics, ES_EXACT[nfocus])) exact = ES_EXACT[nfocus];
 
-    var base = {};
+    var base = Object.create(null);
     function add(topic, score, why, kind) {
-      if (!topic || topic === exact || !topics[topic]) return;
-      var cur = base[topic];
+      if (!topic || topic === exact || !own(topics, topic)) return;
+      var cur = own(base, topic) ? base[topic] : null;
       if (!cur || score > cur.score) base[topic] = { topic: topic, score: score, why: why, kind: kind };
     }
     function edgeWhy(e) { return (options.spanish && e[3]) ? e[3] : e[2]; }
@@ -266,9 +267,9 @@
       /* Curated edges first, then links found from shared words, guides and passages. */
       edgesOf(exact).forEach(function (x, idx) { add(x.other, 60 - idx, edgeWhy(x.edge), 'curated'); });
       var exactTokens = tokensOf(exact);
-      var exactGuide = normalize((guides[exact] || []).join(' '));
-      var exactRefs = (topics[exact] || []).map(refParts).filter(Boolean);
-      var exactChapters = {};
+      var exactGuide = normalize((own(guides, exact) ? guides[exact] : []).join(' '));
+      var exactRefs = (own(topics, exact) ? topics[exact] : []).map(refParts).filter(Boolean);
+      var exactChapters = Object.create(null);
       exactRefs.forEach(function (r) { exactChapters[r.chapterKey] = r; });
       names.forEach(function (t) {
         if (t === exact) return;
@@ -281,11 +282,11 @@
           for (var b = 0; b < tTokens.length; b++) if (tTokens[b].length >= 4 && hasWord(normalize(exact), tTokens[b])) { sharedWord = tTokens[b]; break; }
         }
         if (sharedWord) reasons.push({ score: 3, why: W.sharesWord(spanish ? esWord(sharedWord) : sharedWord) });
-        var tRefs = (topics[t] || []).map(refParts).filter(Boolean);
+        var tRefs = (own(topics, t) ? topics[t] : []).map(refParts).filter(Boolean);
         var sharedContext = null;
         tRefs.forEach(function (r) { if (!sharedContext && exactChapters[r.chapterKey]) sharedContext = r; });
         if (sharedContext) reasons.push({ score: 2, why: W.sharesContext(sharedContext.chapterKey) });
-        var tGuide = normalize((guides[t] || []).join(' '));
+        var tGuide = normalize((own(guides, t) ? guides[t] : []).join(' '));
         var guideWord = null;
         for (var c = 0; c < exactTokens.length; c++) if (exactTokens[c].length >= 4 && hasWord(tGuide, exactTokens[c])) { guideWord = exactTokens[c]; break; }
         if (guideWord) reasons.push({ score: 2, why: W.guideDiscusses(spanish ? esWord(guideWord) : guideWord) });
@@ -297,13 +298,13 @@
         var total = 0;
         reasons.forEach(function (r) { total += r.score; });
         reasons.sort(function (x, y) { return y.score - x.score; });
-        var cur = base[t];
+        var cur = own(base, t) ? base[t] : null;
         if (!cur || total > cur.score) add(t, total, reasons[0].why, 'derived');
       });
       /* One step out along curated links, so the web can grow beyond direct neighbours. */
       Object.keys(base).filter(function (t) { return base[t].kind === 'curated'; }).forEach(function (s) {
         edgesOf(s).forEach(function (x) {
-          if (!base[x.other]) add(x.other, 1, W.connectedThrough(label(s), edgeWhy(x.edge)), 'edge');
+          if (!own(base, x.other)) add(x.other, 1, W.connectedThrough(label(s), edgeWhy(x.edge)), 'edge');
         });
       });
     } else {
@@ -319,7 +320,7 @@
         if (nfocus.length >= 3 && (tn.indexOf(nfocus) !== -1 || nfocus.indexOf(tn) !== -1)) {
           reasons.push({ score: 8, why: W.nameMatch(focus), kind: 'name' });
         }
-        var tnEs = spanish ? normalize(TOPIC_ES[t] || '') : '';
+        var tnEs = spanish ? normalize(own(TOPIC_ES, t) ? TOPIC_ES[t] : '') : '';
         if (tnEs && nfocus.length >= 3 && (tnEs.indexOf(nfocus) !== -1 || nfocus.indexOf(tnEs) !== -1)) {
           reasons.push({ score: 8, why: W.nameMatch(focus), kind: 'name' });
         }
@@ -333,9 +334,9 @@
         }
         var reverseHit = null;
         tokensOf(t).forEach(function (w) { if (!reverseHit && w.length >= 4 && hasWord(nfocus, w)) reverseHit = w; });
-        if (spanish) tokensOf(TOPIC_ES[t] || '').forEach(function (w) { if (!reverseHit && w.length >= 4 && hasWord(nfocus, w)) reverseHit = w; });
+        if (spanish) tokensOf(own(TOPIC_ES, t) ? TOPIC_ES[t] : '').forEach(function (w) { if (!reverseHit && w.length >= 4 && hasWord(nfocus, w)) reverseHit = w; });
         if (reverseHit) reasons.push({ score: 3, why: W.sharesWord(spanish ? esWord(reverseHit) : reverseHit), kind: 'name' });
-        var gn = normalize((guides[t] || []).join(' '));
+        var gn = normalize((own(guides, t) ? guides[t] : []).join(' '));
         if (nfocus.length >= 4 && hasWord(gn, nfocus)) {
           reasons.push({ score: 4, why: W.guideMentions(focus), kind: 'guide' });
         } else {
@@ -344,7 +345,7 @@
           if (guideHit) reasons.push({ score: 2, why: W.guideDiscusses(spanish ? esWord(guideHit) : guideHit), kind: 'guide' });
           else if (roots.length && looseHit(gn)) reasons.push({ score: 1, why: W.guideRelated(focus), kind: 'guide' });
         }
-        if (spanish && guidesEs[t] && guidesEs[t].length) {
+        if (spanish && own(guidesEs, t) && guidesEs[t] && guidesEs[t].length) {
           var gnEs = normalize(guidesEs[t].join(' '));
           if (nfocus.length >= 4 && hasWord(gnEs, nfocus)) {
             reasons.push({ score: 4, why: W.guideMentions(focus), kind: 'guide' });
@@ -357,9 +358,9 @@
         }
         /* Passage summaries that go with this topic's references. */
         var chapterHit = null, chapterWord = null, looseChapter = null;
-        (topics[t] || []).map(refParts).filter(Boolean).forEach(function (r) {
+        (own(topics, t) ? topics[t] : []).map(refParts).filter(Boolean).forEach(function (r) {
           if (chapterHit) return;
-          var sum = chapters[r.chapterKey];
+          var sum = own(chapters, r.chapterKey) ? chapters[r.chapterKey] : null;
           if (!sum) return;
           var sn = normalize(sum);
           if (nfocus.length >= 4 && hasWord(sn, nfocus)) { chapterHit = r.chapterKey; chapterWord = focus; return; }
@@ -369,7 +370,7 @@
         if (chapterHit) reasons.push({ score: chapterWord === focus ? 3 : 1, why: W.passageDiscusses(chapterHit, spanish ? esWord(chapterWord) : chapterWord), kind: 'passage' });
         else if (looseChapter) reasons.push({ score: 1, why: W.passageRelated(looseChapter, focus), kind: 'passage' });
         if (ref) {
-          var tRefs = (topics[t] || []).map(refParts).filter(Boolean);
+          var tRefs = (own(topics, t) ? topics[t] : []).map(refParts).filter(Boolean);
           var bookHits = tRefs.filter(function (r) { return normalize(r.book) === normalize(ref.book); });
           if (bookHits.length) {
             var hitsChapter = ref.chapter != null ? bookHits.filter(function (r) { return r.chapter === ref.chapter; })[0] : null;
@@ -394,16 +395,16 @@
       seeds.forEach(function (s) {
         var score = Math.max(1, Math.round(base[s].score / 3));
         edgesOf(s).forEach(function (x) {
-          if (!base[x.other]) add(x.other, score, W.connectedThrough(label(s), edgeWhy(x.edge)), 'edge');
+          if (!own(base, x.other)) add(x.other, score, W.connectedThrough(label(s), edgeWhy(x.edge)), 'edge');
         });
       });
       seeds.forEach(function (s) {
-        var seedChapters = {};
-        (topics[s] || []).map(refParts).filter(Boolean).forEach(function (r) { seedChapters[r.chapterKey] = r; });
+        var seedChapters = Object.create(null);
+        (own(topics, s) ? topics[s] : []).map(refParts).filter(Boolean).forEach(function (r) { seedChapters[r.chapterKey] = r; });
         names.forEach(function (t) {
-          if (base[t]) return;
+          if (own(base, t)) return;
           var shared = null;
-          (topics[t] || []).map(refParts).filter(Boolean).forEach(function (r) { if (!shared && seedChapters[r.chapterKey]) shared = r; });
+          (own(topics, t) ? topics[t] : []).map(refParts).filter(Boolean).forEach(function (r) { if (!shared && seedChapters[r.chapterKey]) shared = r; });
           if (shared) add(t, 1, W.sharesContextWith(shared.chapterKey, label(s)), 'derived');
         });
       });
@@ -446,7 +447,7 @@
     if (!canvas || !details || !select) return;
     var es = function () { try { return localStorage.getItem('deepdive-language') === 'es'; } catch (e) { return false; } };
     var L = function (en, sp) { return es() ? sp : en; };
-    var display = function (t) { return es() ? (ES_NAMES[t] || t) : t; };
+    var display = function (t) { return es() ? (Object.prototype.hasOwnProperty.call(ES_NAMES, t) ? ES_NAMES[t] : t) : t; };
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var key = function (t) { return String(t == null ? '' : t).toLowerCase(); };
 
@@ -523,7 +524,7 @@
         if (!t || t === L('Choose a topic to begin', 'Elige un tema para comenzar')) return;
         var key = null;
         if (typeof TOPICS !== 'undefined') {
-          if (TOPICS[t]) key = t;
+          if (Object.prototype.hasOwnProperty.call(TOPICS, t)) key = t;
           else if (api.topicEs) { for (var k in api.topicEs) if (api.topicEs[k] === t) { key = k; break; } }
           if (!key) { var nt = api.normalize(t); for (var k2 in TOPICS) if (api.normalize(k2) === nt) { key = k2; break; } }
         }
@@ -678,8 +679,10 @@
       var builtin = web.exact;
       var overview = '';
       if (builtin) {
-        var g = esOn && window.DEEP_ES && window.DEEP_ES.guides && window.DEEP_ES.guides[builtin];
-        overview = (g && g[0]) || (typeof STUDY_GUIDES !== 'undefined' && STUDY_GUIDES[builtin] && STUDY_GUIDES[builtin][0]) || '';
+        var eg = esOn && window.DEEP_ES && window.DEEP_ES.guides;
+        var g = eg && Object.prototype.hasOwnProperty.call(eg, builtin) ? eg[builtin] : null;
+        var sg = typeof STUDY_GUIDES !== 'undefined' && Object.prototype.hasOwnProperty.call(STUDY_GUIDES, builtin) ? STUDY_GUIDES[builtin] : null;
+        overview = (g && g[0]) || (sg && sg[0]) || '';
       } else {
         overview = L('Connections are formed from shared words, study guides, scripture references and curated links. These are suggestions for study, not official claims.', 'Las conexiones se forman a partir de palabras compartidas, gu\u00edas de estudio, referencias de escritura y enlaces seleccionados. Son sugerencias de estudio, no afirmaciones oficiales.');
       }

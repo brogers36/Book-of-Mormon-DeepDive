@@ -12,8 +12,8 @@
   var BOOKS = {
     '1 Nephi': 'bofm/1-ne', '2 Nephi': 'bofm/2-ne', '3 Nephi': 'bofm/3-ne', '4 Nephi': 'bofm/4-ne',
     'Jacob': 'bofm/jacob', 'Enos': 'bofm/enos', 'Jarom': 'bofm/jarom', 'Omni': 'bofm/omni',
-    'Mosiah': 'bofm/mosiah', 'Alma': 'bofm/alma', 'Helaman': 'bofm/helaman', 'Mormon': 'bofm/mormon',
-    'Ether': 'bofm/ether', 'Moroni': 'bofm/moroni', 'Doctrine and Covenants': 'dc-testament/dc',
+    'Mosiah': 'bofm/mosiah', 'Alma': 'bofm/alma', 'Helaman': 'bofm/hel', 'Mormon': 'bofm/morm',
+    'Ether': 'bofm/ether', 'Moroni': 'bofm/moro', 'Doctrine and Covenants': 'dc-testament/dc',
     '1 Kings': 'ot/1-kgs'
   };
 
@@ -22,7 +22,7 @@
   function refUrl(ref, es) {
     var lang = es ? 'spa' : 'eng';
     var m = /^(.+?)\s(\d+):(\d+)(?:-(\d+))?$/.exec(String(ref || '').trim());
-    if (!m || !BOOKS[m[1]]) return 'https://www.churchofjesuschrist.org/study/scriptures?lang=' + lang;
+    if (!m || !Object.prototype.hasOwnProperty.call(BOOKS, m[1])) return 'https://www.churchofjesuschrist.org/study/scriptures?lang=' + lang;
     var v = m[3], end = m[4];
     var id = end ? 'p' + v + '-p' + end : 'p' + v;
     return 'https://www.churchofjesuschrist.org/study/scriptures/' + BOOKS[m[1]] + '/' + m[2] + '?lang=' + lang + '&id=' + id + '#p' + v;

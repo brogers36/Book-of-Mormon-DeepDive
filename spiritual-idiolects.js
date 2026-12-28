@@ -13,8 +13,8 @@
   /* Scripture link map: book name -> path on churchofjesuschrist.org. */
   var BOOKS = {
     '1 Nephi': 'bofm/1-ne', '2 Nephi': 'bofm/2-ne', 'Jacob': 'bofm/jacob', 'Mosiah': 'bofm/mosiah',
-    'Alma': 'bofm/alma', 'Helaman': 'bofm/helaman', '3 Nephi': 'bofm/3-ne', 'Mormon': 'bofm/mormon',
-    'Ether': 'bofm/ether', 'Moroni': 'bofm/moroni', 'Enos': 'bofm/enos',
+    'Alma': 'bofm/alma', 'Helaman': 'bofm/hel', '3 Nephi': 'bofm/3-ne', 'Mormon': 'bofm/morm',
+    'Ether': 'bofm/ether', 'Moroni': 'bofm/moro', 'Enos': 'bofm/enos',
     'Doctrine and Covenants': 'dc-testament/dc', '1 Kings': 'ot/1-kgs', 'Acts': 'nt/acts'
   };
 
@@ -23,7 +23,7 @@
   function refUrl(ref, es) {
     var lang = es ? 'spa' : 'eng';
     var m = /^(.+?)\s(\d+):(\d+)(?:-(\d+))?$/.exec(String(ref || '').trim());
-    if (!m || !BOOKS[m[1]]) return 'https://www.churchofjesuschrist.org/study/scriptures?lang=' + lang;
+    if (!m || !Object.prototype.hasOwnProperty.call(BOOKS, m[1])) return 'https://www.churchofjesuschrist.org/study/scriptures?lang=' + lang;
     var v = m[3], end = m[4];
     var id = end ? 'p' + v + '-p' + end : 'p' + v;
     return 'https://www.churchofjesuschrist.org/study/scriptures/' + BOOKS[m[1]] + '/' + m[2] + '?lang=' + lang + '&id=' + id + '#p' + v;

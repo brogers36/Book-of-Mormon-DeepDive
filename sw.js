@@ -1,5 +1,6 @@
 /* DeepDive offline cache: pre-cache the app shell so the first load can work offline. */
-const CACHE = 'deepdive-v66';
+const CACHE = 'deepdive-v67';
+const CACHE_PREFIX = 'deepdive-';
 const CORE = [
   './',
   './index.html',
@@ -33,33 +34,44 @@ const CORE = [
    example on a weak connection), the app still installs, and the next online
    visit tries again. */
 const EXTRA = ['./book-of-mormon.pdf'];
+/* Cache only the app's own shell files. The origin can be shared with other
+   sites (for example GitHub Pages projects), so other paths stay out of it. */
+const APP_PATHS = new Set([...CORE, ...EXTRA].map(p => new URL(p, self.location.href).pathname));
+function cacheable(url) {
+  return url.origin === self.location.origin && APP_PATHS.has(url.pathname);
+}
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(c =>
-      c.addAll(CORE).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {}))))
-    )
+    caches.open(CACHE)
+      .then(c => c.addAll(CORE).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {})))))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
-  self.clients.claim();
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
   if (u.origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request, { cache: 'no-cache' })
-      .then(r => {
+  const net = fetch(e.request, { cache: 'no-cache' });
+  if (cacheable(u) && !e.request.headers.has('range')) {
+    e.waitUntil(
+      net.then(r => {
         /* Cache only full (200) answers. A partial (206) reply to a PDF range
            request must not replace the full cached PDF. */
-        if (r.ok && r.status === 200) {
-          const copy = r.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-        }
-        return r;
-      })
+        if (!r || !r.ok || !(r.status === 200)) return;
+        const copy = r.clone();
+        return caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+      }).catch(() => {})
+    );
+  }
+  e.respondWith(
+    net
       /* Offline: use the exact cached copy, or the pre-cached file without its ?v= query. */
       .catch(() => caches.match(e.request).then(r => r || caches.match(e.request, { ignoreSearch: true })))
   );

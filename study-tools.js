@@ -275,7 +275,7 @@
         } catch (e) { finish(); return; }
         if (!p || typeof p.then !== 'function') { finish(); return; }
         p.then(finish, () => {
-          if (retry && activeBtn === btn) run(l === 'en-US' ? 'en-GB' : 'en-US', false);
+          if (retry && activeBtn === btn) run(/^es/i.test(l) ? 'es-MX' : (l === 'en-US' ? 'en-GB' : 'en-US'), false);
           else finish();
         });
       };

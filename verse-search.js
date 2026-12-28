@@ -44,7 +44,7 @@
     if (/Third Book of Nephi/i.test(s)) return '3 Nephi';
     if (/Fourth Book of Nephi/i.test(s)) return '4 Nephi';
     var m = s.match(/Book of (\w+)/);
-    if (m && SLUGS[m[1]] && m[1] !== 'Mormon') return m[1];
+    if (m && Object.prototype.hasOwnProperty.call(SLUGS, m[1]) && m[1] !== 'Mormon') return m[1];
     return null;
   }
   function lower(text) {
@@ -94,7 +94,7 @@
         endBook = nx.book; endCh = nx.ch; endV = Math.max(1, nx.v - 1);
         headerless = true;
       }
-      if (!SLUGS[startBook] || !SLUGS[endBook]) continue;
+      if (!Object.prototype.hasOwnProperty.call(SLUGS, startBook) || !Object.prototype.hasOwnProperty.call(SLUGS, endBook)) continue;
 
       var body = t.slice(bodyStart);
       var segs = [], curBook = startBook, curCh = startCh, nextV = 0, pendingStart = headerless;
@@ -298,7 +298,7 @@
         else if (DD_NUM[pl0] && prevClean) keep = false;
         else if (DD_FUNC[nl] && !/^[A-Z]/.test(next)) keep = nl === 'still';
         else if (/^[A-Z]/.test(next)) {
-          keep = !!DD_CAP[next];
+          keep = Object.prototype.hasOwnProperty.call(DD_CAP, next);
           if (next === 'Christ') keep = prev.toLowerCase() !== 'of';
           if (next === 'God' && /^(?:in|that|great)$/i.test(prev)) keep = false;
           if (next === 'Great') keep = /^(?:was|in|is)$/i.test(prev);
@@ -509,7 +509,7 @@
     var words = key.split(' '), out = [], changed = false;
     for (var i = 0; i < words.length; i++) {
       var w = words[i];
-      if (ES_SKIP[w]) continue;
+      if (Object.prototype.hasOwnProperty.call(ES_SKIP, w)) continue;
       if (Object.prototype.hasOwnProperty.call(ES_EN, w)) { out.push(ES_EN[w]); changed = true; }
       else out.push(w);
     }
@@ -520,7 +520,7 @@
   function verseUrl(ref, lang) {
     var m = String(ref || '').match(/^(.+?)\s+(\d+)(?::\s*(\d+))?/);
     if (!m) return '';
-    var slug = ALL_SLUGS[m[1]];
+    var slug = Object.prototype.hasOwnProperty.call(ALL_SLUGS, m[1]) ? ALL_SLUGS[m[1]] : '';
     if (!slug) return '';
     var base = 'https://www.churchofjesuschrist.org/study/scriptures/' + slug + '/' + m[2] + '?lang=' + (lang === 'spa' ? 'spa' : 'eng');
     if (!m[3]) return base;
