@@ -15,7 +15,7 @@ The script reads every quote in the "Scripture context check" notes from `search
 
 A point can set `esUrl` when its Spanish link is the English page (for example, when no Spanish page exists).
 
-The script exits with code 1 when a quote, its link, or a Spanish link fails. A GitHub Action runs it every Monday (`.github/workflows/source-check.yml`).
+The script exits with code 1 when a quote, its link, or a Spanish link fails. A GitHub Action runs this check and the verse check below every Monday (`.github/workflows/source-check.yml`).
 
 ## Check every verse against the official text
 
@@ -25,7 +25,7 @@ Run this script with internet access:
 node tools/check-verses.mjs
 ```
 
-It reads every verse from the built-in PDF text and every verse from `verse-search-es.js`, then compares all 6,604 verses with the official Church page in each language. Usage: `--lang=eng`, `--lang=spa`, or `--lang=both` (the default). The English check compares words and ignores space around dashes and hyphens; the Spanish check compares the exact text. It exits with code 1 on any mismatch.
+It reads every verse from the built-in PDF text and every verse from `verse-search-es.js`, then compares all 6,604 verses with the official Church page in each language. Usage: `--lang=eng`, `--lang=spa`, or `--lang=both` (the default). The English check compares words and ignores space around dashes and hyphens; the Spanish check compares the exact text. It exits with code 1 on any mismatch. The weekly GitHub Action runs it too.
 
 `tests/verse-search.test.mjs` holds a SHA-256 snapshot of both checked texts. When a text fix is on purpose, run `check-verses.mjs` first, then update the two hashes in that test. The Spanish text file `verse-search-es.js` is built from the official pages; do not edit it by hand.
 

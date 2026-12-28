@@ -88,4 +88,5 @@ test('the GitHub workflows run the tests and pin every action to a full commit h
   assert.match(tests, /push:/);
   const sources = readFileSync(join(dir, 'source-check.yml'), 'utf8');
   assert.match(sources, /node tools\/check-sources\.mjs/);
+  assert.match(sources, /node tools\/check-verses\.mjs/, 'the weekly source check must check every verse');
 });
