@@ -12,6 +12,10 @@
   var STOP = { the: 1, a: 1, an: 1, and: 1, or: 1, of: 1, in: 1, to: 1, for: 1, with: 1, on: 1, about: 1, is: 1, are: 1, be: 1, by: 1, from: 1, as: 1, at: 1, it: 1, its: 1, that: 1, this: 1, into: 1, how: 1, what: 1, why: 1, who: 1, de: 1, la: 1, el: 1, los: 1, las: 1, y: 1, en: 1, del: 1, al: 1, que: 1, un: 1, una: 1, sobre: 1, con: 1, por: 1, para: 1, mi: 1, tu: 1, su: 1, sus: 1, mis: 1, tus: 1, lo: 1, le: 1, les: 1, se: 1, si: 1, no: 1, es: 1, son: 1, era: 1, fue: 1, ser: 1, hay: 1, como: 1, mas: 1, pero: 1, muy: 1, ya: 1, cuando: 1, donde: 1, porque: 1, tambien: 1, todo: 1, toda: 1, todos: 1, todas: 1, este: 1, esta: 1, estos: 1, estas: 1, ese: 1, esa: 1, eso: 1, entre: 1, sin: 1, ni: 1, cual: 1, cuales: 1, quien: 1, quienes: 1 };
   /* Spanish display names for the 26 study topics, used for aliases and labels. */
   var TOPIC_ES = { 'Spiritual Language & Idiolects': 'Lenguaje espiritual e idiolectos', 'The Divine Beauty of Imperfection': 'La belleza divina de la imperfecci\u00f3n', 'Caring for the Poor': 'Cuidar de los pobres', 'Neglecting the Poor': 'Desatender a los pobres', 'Racism and Prejudice': 'Racismo y prejuicios', 'Economic Equality': 'Igualdad econ\u00f3mica', 'Grace and Atonement': 'Gracia y Expiaci\u00f3n', 'Holy Ghost': 'Esp\u00edritu Santo', 'Faith': 'Fe', 'Revelation': 'Revelaci\u00f3n', 'Charity and Love': 'Caridad y amor', 'Covenants': 'Convenios', 'Pride and Humility': 'Orgullo y humildad', 'Repentance': 'Arrepentimiento', 'Justice and Mercy': 'Justicia y misericordia', 'Jesus Christ': 'Jesucristo', 'Baptism': 'Bautismo', 'Forgiveness': 'Perd\u00f3n', 'Women in the Book of Mormon': 'Las mujeres en el Libro de Morm\u00f3n', 'War and Peace': 'Guerra y paz', 'Leadership': 'Liderazgo', 'Prayer': 'Oraci\u00f3n', 'Family': 'Familia', 'Agency': 'Albedr\u00edo', 'Resurrection': 'Resurrecci\u00f3n', 'Identity and Divine Potential': 'Identidad y potencial divino' };
+  /* Spanish words for topic-name words, so a Spanish map reason never quotes an
+     English word such as "faith" when it explains a shared word or theme. */
+  var ES_WORD = { faith: 'fe', jesus: 'jesucristo', christ: 'cristo', grace: 'gracia', atonement: 'expiación', prayer: 'oración', holy: 'santo', ghost: 'espíritu', covenants: 'convenios', repentance: 'arrepentimiento', forgiveness: 'perdón', charity: 'caridad', love: 'amor', agency: 'albedrío', justice: 'justicia', mercy: 'misericordia', revelation: 'revelación', identity: 'identidad', divine: 'divino', potential: 'potencial', women: 'mujeres', book: 'libro', mormon: 'mormón', leadership: 'liderazgo', war: 'guerra', peace: 'paz', pride: 'orgullo', humility: 'humildad', baptism: 'bautismo', resurrection: 'resurrección', family: 'familia', spiritual: 'espiritual', language: 'lenguaje', idiolects: 'idiolectos', beauty: 'belleza', imperfection: 'imperfección', caring: 'cuidado', poor: 'pobres', neglecting: 'desatender', racism: 'racismo', prejudice: 'prejuicios', economic: 'económica', equality: 'igualdad' };
+  function esWord(w) { var k = String(w == null ? '' : w).toLowerCase(); return ES_WORD[k] || w; }
   function normalize(text) {
     return String(text == null ? '' : text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
@@ -272,7 +276,7 @@
           var tTokens = tokensOf(t);
           for (var b = 0; b < tTokens.length; b++) if (tTokens[b].length >= 4 && hasWord(normalize(exact), tTokens[b])) { sharedWord = tTokens[b]; break; }
         }
-        if (sharedWord) reasons.push({ score: 3, why: W.sharesWord(sharedWord) });
+        if (sharedWord) reasons.push({ score: 3, why: W.sharesWord(spanish ? esWord(sharedWord) : sharedWord) });
         var tRefs = (topics[t] || []).map(refParts).filter(Boolean);
         var sharedContext = null;
         tRefs.forEach(function (r) { if (!sharedContext && exactChapters[r.chapterKey]) sharedContext = r; });
@@ -280,11 +284,11 @@
         var tGuide = normalize((guides[t] || []).join(' '));
         var guideWord = null;
         for (var c = 0; c < exactTokens.length; c++) if (exactTokens[c].length >= 4 && hasWord(tGuide, exactTokens[c])) { guideWord = exactTokens[c]; break; }
-        if (guideWord) reasons.push({ score: 2, why: W.guideDiscusses(guideWord) });
+        if (guideWord) reasons.push({ score: 2, why: W.guideDiscusses(spanish ? esWord(guideWord) : guideWord) });
         var nameWord = null;
         var tTokens2 = tokensOf(t);
         for (var d = 0; d < tTokens2.length; d++) if (tTokens2[d].length >= 4 && hasWord(exactGuide, tTokens2[d])) { nameWord = tTokens2[d]; break; }
-        if (nameWord) reasons.push({ score: 2, why: W.sharesTheme(nameWord) });
+        if (nameWord) reasons.push({ score: 2, why: W.sharesTheme(spanish ? esWord(nameWord) : nameWord) });
         if (!reasons.length) return;
         var total = 0;
         reasons.forEach(function (r) { total += r.score; });
@@ -317,7 +321,7 @@
         }
         var wordHit = null;
         ft.forEach(function (w) { if (!wordHit && hasWord(tn, w)) wordHit = w; });
-        if (wordHit) reasons.push({ score: 5, why: W.sharesWord(wordHit), kind: 'name' });
+        if (wordHit) reasons.push({ score: 5, why: W.sharesWord(spanish ? esWord(wordHit) : wordHit), kind: 'name' });
         if (spanish) {
           var esWordHit = null;
           ft.forEach(function (w) { if (!esWordHit && hasWord(tnEs, w)) esWordHit = w; });
@@ -326,14 +330,14 @@
         var reverseHit = null;
         tokensOf(t).forEach(function (w) { if (!reverseHit && w.length >= 4 && hasWord(nfocus, w)) reverseHit = w; });
         if (spanish) tokensOf(TOPIC_ES[t] || '').forEach(function (w) { if (!reverseHit && w.length >= 4 && hasWord(nfocus, w)) reverseHit = w; });
-        if (reverseHit) reasons.push({ score: 3, why: W.sharesWord(reverseHit), kind: 'name' });
+        if (reverseHit) reasons.push({ score: 3, why: W.sharesWord(spanish ? esWord(reverseHit) : reverseHit), kind: 'name' });
         var gn = normalize((guides[t] || []).join(' '));
         if (nfocus.length >= 4 && hasWord(gn, nfocus)) {
           reasons.push({ score: 4, why: W.guideMentions(focus), kind: 'guide' });
         } else {
           var guideHit = null;
           ft.forEach(function (w) { if (!guideHit && w.length >= 3 && hasWord(gn, w)) guideHit = w; });
-          if (guideHit) reasons.push({ score: 2, why: W.guideDiscusses(guideHit), kind: 'guide' });
+          if (guideHit) reasons.push({ score: 2, why: W.guideDiscusses(spanish ? esWord(guideHit) : guideHit), kind: 'guide' });
           else if (roots.length && looseHit(gn)) reasons.push({ score: 1, why: W.guideRelated(focus), kind: 'guide' });
         }
         if (spanish && guidesEs[t] && guidesEs[t].length) {
@@ -358,7 +362,7 @@
           for (var q = 0; q < ft.length; q++) if (ft[q].length >= 3 && hasWord(sn, ft[q])) { chapterHit = r.chapterKey; chapterWord = ft[q]; break; }
           if (!chapterHit && !looseChapter && roots.length && looseHit(sn)) looseChapter = r.chapterKey;
         });
-        if (chapterHit) reasons.push({ score: chapterWord === focus ? 3 : 1, why: W.passageDiscusses(chapterHit, chapterWord), kind: 'passage' });
+        if (chapterHit) reasons.push({ score: chapterWord === focus ? 3 : 1, why: W.passageDiscusses(chapterHit, spanish ? esWord(chapterWord) : chapterWord), kind: 'passage' });
         else if (looseChapter) reasons.push({ score: 1, why: W.passageRelated(looseChapter, focus), kind: 'passage' });
         if (ref) {
           var tRefs = (topics[t] || []).map(refParts).filter(Boolean);
@@ -732,7 +736,11 @@
       try { if (typeof v9Focus !== 'undefined') v9Focus = focus; } catch (e) {}
       var builtinName = null;
       for (var i = 0; i < select.options.length; i++) if (select.options[i].value.toLowerCase() === focus.toLowerCase()) { builtinName = select.options[i].value; break; }
+      /* Keep the topic dropdown in step with the web. A custom term or a
+         reference has no topic option, so clear the old topic instead. */
       if (builtinName) select.value = builtinName;
+      else if (web.exact) select.value = web.exact;
+      else if (select.options.length) select.selectedIndex = -1;
       if (input && input.value.trim() !== focus) input.value = focus;
       remember(focus);
       lastWeb = web;

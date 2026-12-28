@@ -24,6 +24,17 @@ test('search snippets drop stray footnote letters', () => {
   assert.equal(VS.stripFootnotes('And see that ye have a faith, hope, and charity'), 'And see that ye have faith, hope, and charity');
   assert.equal(VS.stripFootnotes('after ye have obtained a hope in Christ'), 'after ye have obtained a hope in Christ');
   assert.ok(VS.stripFootnotes('a record of a goodly family').startsWith('a record of a goodly family'), 'real article a stays');
+  assert.equal(VS.stripFootnotes('And a Laman and Lemuel partook not'), 'And Laman and Lemuel partook not');
+  assert.equal(VS.stripFootnotes('the name of the place a Shazer'), 'the name of the place Shazer');
+  assert.equal(VS.stripFootnotes('I, a Mormon, do write the things'), 'I, Mormon, do write the things');
+  assert.equal(VS.stripFootnotes('it behooveth the great a Creator'), 'it behooveth the great Creator');
+  assert.equal(VS.stripFootnotes('A a Bible! A Bible!'), 'A Bible! A Bible!');
+  assert.equal(VS.stripFootnotes('And the people did still remain in wickedness) a Amos died'), 'And the people did still remain in wickedness) Amos died');
+  assert.equal(VS.stripFootnotes('they saw a Man descending out of heaven'), 'they saw a Man descending out of heaven');
+  assert.equal(VS.stripFootnotes('out of the mouth of a Jew'), 'out of the mouth of a Jew');
+  assert.equal(VS.stripFootnotes('Now ye know that a Moses was commanded'), 'Now ye know that a Moses was commanded');
+  assert.equal(VS.stripFootnotes('Believe in a God; believe that he is'), 'Believe in God; believe that he is');
+  assert.equal(VS.stripFootnotes('for there is a God'), 'for there is a God');
 });
 
 test('section tutorials do not open on every tab change', () => {
@@ -33,6 +44,10 @@ test('section tutorials do not open on every tab change', () => {
 
 test('background menu closes after a pick and Home highlight follows the active section', () => {
   assert.match(layout, /applyBg\(b\.dataset\.ddBgPick,true\);closeBgMenu\(false\)/);
+  assert.doesNotMatch(layout, /themeBtn\?\.click\(\).*applyBg/, 'picking a background color must stay in the light theme');
+  assert.match(css, /@media\(max-width:680px\)[\s\S]*\.v12-nav #v12Home\{[^}]*min-height:44px/);
+  assert.match(css, /@media\(max-width:680px\)[\s\S]*\.v12-nav-right>button:not\(#v12Language\)[^{]*\{[^}]*min-height:44px/);
+  assert.match(css, /@media\(max-width:680px\)[\s\S]*\.dd-sections button\{[^}]*min-height:44px/);
   assert.match(html, /body\.dd-home \.v12-nav #v12Home\{background:#23577d/);
   assert.match(css, /body\.dd22\.v11-light\.dd-home \.v12-nav #v12Home\{/);
   assert.match(css, /:not\(\[data-dd-bg=midnight\]\)\.dd-home \.v12-nav #v12Home\{/);

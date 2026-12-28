@@ -185,6 +185,20 @@ test('Spanish topic names and words build Spanish connection webs', () => {
   assert.ok(names.includes('Neglecting the Poor'));
 });
 
+test('Spanish map reasons quote Spanish words, not English topic words', () => {
+  const web = TopicWeb.build('Faith', data, { spanish: true });
+  assert.ok(web.matches.length >= 1);
+  assert.ok(web.matches.some(m => /«fe»/.test(m.why)), 'a shared word reason should say «fe»');
+  const english = /«(?:faith|grace|charity|love|prayer|revelation|covenants|repentance|forgiveness|agency|justice|mercy|baptism|resurrection|family|leadership|pride|humility|war|peace|book|mormon|women|identity|divine|potential|spiritual|language|idiolects|beauty|imperfection|caring|neglecting|racism|prejudice|economic|equality|jesus|christ|holy|ghost|atonement)»/i;
+  assert.ok(web.matches.every(m => !english.test(m.why)), 'no English topic word in Spanish reasons: ' + web.matches.map(m => m.why).join(' | '));
+});
+
+test('the map topic dropdown follows the web and clears for custom terms', () => {
+  const tweb = readFileSync(new URL('../topic-web.js', import.meta.url), 'utf8');
+  assert.match(tweb, /else if \(web\.exact\) select\.value = web\.exact/);
+  assert.match(tweb, /select\.selectedIndex = -1/);
+});
+
 test('Spanish study guide words and full-text queries are used in Spanish mode', () => {
   const esData = { ...data, guidesEs: { Revelation: ['La revelación incluye ayuno y oración.'] }, pages: [{ p: 9, t: 'And charity suffereth long.' }] };
   const ayuno = TopicWeb.build('ayuno', esData, { spanish: true });

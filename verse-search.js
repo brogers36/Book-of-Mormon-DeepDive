@@ -218,6 +218,18 @@
     t = t.replace(/\ba\s+(?=(?:my|thy|his|her|our|their|your|its|the|this|these|those|an|all|every|no)\b)/g, '');
     t = t.replace(/\ba\s+(?=(?:is|are|was|were|be|been|being|am|hath|hast|have|has|had|doth|do|did|does|shall|shalt|will|wilt|would|should|can|canst|could|may|might|must|saith|said|say|says|spake|speak|speaks|spoke|came|come|comes|went|go|goes|gone|saw|see|sees|seen|heard|hear|hears|gave|give|gives|given|made|make|makes|took|take|takes|taken|brought|bring|brings|found|find|finds|began|begin|begins|became|become|becomes|received|receive|receives|dwelleth|dwell|dwelt|suffereth|suffer|rejoiceth|rejoice|believeth|believe|hopeth|endureth|endure|seeketh|seek|thinketh|think)\b)/g, '');
     t = t.replace(/\ba\s+(?=(?:charity|faith|grace|mercy|love|wisdom|knowledge|understanding|repentance|righteousness)\b)/g, '');
+    /* Footnote 'a' also stands before capitalised names: "of a Nephi",
+       "And a Laman", "city a Jerusalem". Keep real article phrases such as
+       "a God", "a Messiah", "a Moses", "a Jew", "a Nephite" and "a Son". */
+    t = t.replace(/(^|[\s\u2014\u2013(])([A-Za-z][A-Za-z.'\u2019-]*)([.,;:!?\u2014\u2013)"\u201d\u2019']*\s*)a\s+([A-Z][A-Za-z'\u2019]*)/g, function (m, lead, prev, gap, next) {
+      var keep = /^(?:God|Messiah|Savior|Jew|Moses|Christ|Bible|Man|Nephite|Lamanite|Son|Supreme|New)$/.test(next);
+      if (next === 'God' && /^(?:in|that|great)$/i.test(prev)) keep = false;
+      if (prev === 'A') keep = false;
+      return lead + prev + gap + (keep ? 'a ' : '') + next;
+    });
+    t = t.replace(/^a\s+([A-Z][A-Za-z'\u2019]*)/, function (m, next) {
+      return /^(?:God|Messiah|Savior|Jew|Moses|Christ|Bible|Man|Nephite|Lamanite|Son|Supreme|New)$/.test(next) ? m : next;
+    });
     return t.replace(/\s{2,}/g, ' ').trim();
   }
 

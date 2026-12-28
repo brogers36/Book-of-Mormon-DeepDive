@@ -457,23 +457,23 @@ body.v11-light .dd-search-hint{color:#516477}
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .dd-search-card{background:linear-gradient(145deg,var(--dd-panel-a),var(--dd-panel-b));border-color:var(--dd-home-border);color:#f3f4fb}
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .dd-search-top label{color:var(--dd-kicker)}
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .dd-search-hint{color:var(--dd-muted)}
-@media(max-width:700px){body.dd22 .v12-nav-right{gap:5px}body.dd22 .dd-icon-btn{min-width:35px;padding:7px 8px!important;font-size:14px!important}}
+@media(max-width:700px){body.dd22 .v12-nav-right{gap:5px}body.dd22 .dd-icon-btn{min-width:44px;min-height:44px;padding:7px 8px!important;font-size:14px!important}}
 body.dd22 .v12-nav #ddSearchBtn{margin-left:4px}
 
 /* Small phones: a short top bar in two rows. Row 1: brand, Home, Search, Reading mode.
    Row 2: Install, language, text size, background, theme. Nothing wraps out of place. */
 @media(max-width:680px){
  body.dd22 .v12-nav{gap:5px 6px;padding:6px 4px 7px;align-items:center}
- body.dd22 .v12-nav .dd-brand{font-size:16px;line-height:1.15;padding:5px 2px!important;flex:0 0 auto}
- body.dd22 .v12-nav #v12Home{padding:7px 10px;font-size:13.5px;line-height:1.2}
+ body.dd22 .v12-nav .dd-brand{display:inline-flex;align-items:center;min-height:44px;font-size:16px;line-height:1.15;padding:5px 2px!important;flex:0 0 auto}
+ body.dd22 .v12-nav #v12Home{display:inline-flex;align-items:center;min-height:44px;padding:7px 10px;font-size:13.5px;line-height:1.2}
  body.dd22 .v12-nav #ddSearchBtn{margin-left:0}
- body.dd22 .v12-nav .dd-icon-btn{min-width:35px;min-height:35px;padding:7px 8px!important;font-size:14px!important;line-height:1.2}
+ body.dd22 .v12-nav .dd-icon-btn{min-width:44px;min-height:44px;padding:7px 8px!important;font-size:14px!important;line-height:1.2}
  body.dd22 .v12-nav-right{order:5;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;gap:4px;margin-left:0}
- body.dd22 .v12-nav-right>button:not(#v12Language),body.dd22 .v12-nav .dd-ts-btn{min-width:34px;min-height:36px;padding:6px 7px!important;font-size:13px!important;line-height:1.2}
- body.dd22 .v12-nav #v12Language{min-height:36px;padding:6px 8px;font-size:11.5px;line-height:1.2}
+ body.dd22 .v12-nav-right>button:not(#v12Language),body.dd22 .v12-nav .dd-ts-btn{min-width:36px;min-height:44px;padding:6px 7px!important;font-size:13px!important;line-height:1.2}
+ body.dd22 .v12-nav #v12Language{min-width:36px;min-height:44px;padding:6px 8px;font-size:11.5px;line-height:1.2}
  body.dd22 .v12-nav .dd-ts{gap:3px}
  body.dd22 .v12-nav .dd-sections{order:10;flex-basis:100%;padding:3px 2px 1px;gap:4px 14px}
- body.dd22 .dd-sections button{padding:5px 9px;font-size:13.5px;line-height:1.25}
+ body.dd22 .dd-sections button{min-height:44px;padding:8px 10px;font-size:13.5px;line-height:1.25}
 }
 
 /* DeepDive 51: Come Follow Me weekly lessons */

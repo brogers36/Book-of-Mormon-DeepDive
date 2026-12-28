@@ -45,7 +45,7 @@ function buildBgMenu(){
  bgMenu.innerHTML='<p class="dd-bg-title" id="ddBgTitle">'+L('Background color','Color de fondo')+'</p><p class="dd-bg-hint">'+L('Pick a color for the dark look. Your choice is saved on this device.','Elige un color para el aspecto oscuro. Tu elección se guarda en este dispositivo.')+'</p><div class="dd-bg-grid" role="radiogroup" aria-labelledby="ddBgTitle">'+
   BGS.map(p=>'<button type="button" class="dd-bg-opt" role="radio" data-dd-bg-pick="'+p.id+'" aria-checked="'+(p.id===bgState)+'"><span class="dd-bg-swatch" style="background:'+p.sw+'" aria-hidden="true"></span><span>'+bgName(p)+'</span><span class="dd-bg-check" aria-hidden="true">✓</span></button>').join('')+'</div>';
  bgMenu.setAttribute('aria-label',L('Background color','Color de fondo'));
- bgMenu.querySelectorAll('[data-dd-bg-pick]').forEach(b=>{b.onclick=()=>{if(document.body.classList.contains('v11-light'))themeBtn?.click();applyBg(b.dataset.ddBgPick,true);closeBgMenu(false)}});
+ bgMenu.querySelectorAll('[data-dd-bg-pick]').forEach(b=>{b.onclick=()=>{applyBg(b.dataset.ddBgPick,true);closeBgMenu(false)}});
 }
 function labelBg(){
  const lbl=L('Background color','Color de fondo');

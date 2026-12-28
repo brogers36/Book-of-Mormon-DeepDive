@@ -67,7 +67,11 @@ Every study topic in `TOPICS` (in `index.html`) has references from the Bible, t
 ## Low-priority polish
 
 - First-run tips open only on Home. Each section has its own **Tutorial** button, so tutorials no longer pop up on every section change. The background colour menu closes after a pick.
-- Search snippets remove stray footnote letters, including `a` where an article cannot go (for example `charity b charity is c love` becomes `charity is love`, and `for the a Jew` becomes `for the Jew`).
+- Search snippets remove stray footnote letters, including `a` where an article cannot go (for example `charity b charity is c love` becomes `charity is love`, `for the a Jew` becomes `for the Jew`, and `of a Nephi` becomes `of Nephi`). Real phrases such as `a God`, `a Messiah`, `a Moses`, `a Jew` and `a hope in Christ` stay.
+- Spanish map reasons quote Spanish words (`fe`, `caridad`) instead of English topic words such as `faith`.
+- A map example chip, typed word, or reference keeps the topic dropdown in step with the web, and clears the old topic when the web is custom.
+- Picking a background color in the light theme saves the color but stays in the light theme. Theme buttons keep the dark or light look.
+- On small phones, the header buttons are at least 44 px tall.
 - The quiz cycles four question wordings. A typed reference such as `John 3:16` or `Juan 3:16` gets reference-aware study questions instead of the generic theme questions.
 - **Escape** leaves the map full screen. The **A− / A+** text size buttons scale Home text too, and the Home button is highlighted only when Home is active.
 - Home tagline: "Explore scripture and the Book of Mormon your way" (Spanish: "Explora las Escrituras y el Libro de Mormón a tu manera").
