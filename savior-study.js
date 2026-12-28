@@ -568,15 +568,15 @@ var REFS_HTML = [
     function bind() {
       if (state.view !== 'explore') return;
       var q = document.getElementById('ddSavQ');
-      if (q) q.addEventListener('input', function () { state.filters.q = q.value; fillRows(); });
+      if (q) q.addEventListener('input', function () { state.filters.q = q.value; fillRows(); if (window.ddReveal) window.ddReveal(document.getElementById('ddSavRows')); });
       var rEl = document.getElementById('ddSavRegion');
-      if (rEl) rEl.addEventListener('change', function () { state.filters.region = rEl.value; fillRows(); });
+      if (rEl) rEl.addEventListener('change', function () { state.filters.region = rEl.value; fillRows(); if (window.ddReveal) window.ddReveal(document.getElementById('ddSavRows'), true); });
       var sEl = document.getElementById('ddSavStrategy');
-      if (sEl) sEl.addEventListener('change', function () { state.filters.strategy = sEl.value; fillRows(); });
+      if (sEl) sEl.addEventListener('change', function () { state.filters.strategy = sEl.value; fillRows(); if (window.ddReveal) window.ddReveal(document.getElementById('ddSavRows'), true); });
       var cEl = document.getElementById('ddSavConf');
-      if (cEl) cEl.addEventListener('change', function () { state.filters.conf = cEl.value; fillRows(); });
+      if (cEl) cEl.addEventListener('change', function () { state.filters.conf = cEl.value; fillRows(); if (window.ddReveal) window.ddReveal(document.getElementById('ddSavRows'), true); });
       var cl = document.getElementById('ddSavClear');
-      if (cl) cl.addEventListener('click', function () { state.filters = { q: '', region: '', strategy: '', conf: '' }; render(false); });
+      if (cl) cl.addEventListener('click', function () { state.filters = { q: '', region: '', strategy: '', conf: '' }; render(false); if (window.ddReveal) window.ddReveal(document.getElementById('ddSavRows'), true); });
       fillRows();
     }
 

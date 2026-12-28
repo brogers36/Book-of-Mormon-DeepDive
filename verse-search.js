@@ -208,29 +208,138 @@
     return hits;
   }
 
+  function wordMap(s) {
+    var o = Object.create(null), a = s.split(' ');
+    for (var i = 0; i < a.length; i++) if (a[i]) o[a[i]] = 1;
+    return o;
+  }
+  /* Function words, prepositions, pronouns, and auxiliaries cannot follow an
+     article. These are the words that cause a marker "a" to be dropped. */
+  var DD_DET = wordMap('the a an my thy his her our their your its this these those no every any');
+  var DD_FUNC = wordMap('about above across after again against all almost alone along already also although always among amongst an and another any anything as away back because before behind below beneath beside besides between beyond both but by down during each either else enough even ever every except for forth from further hence here hereafter how however if in inside into is are was were be been am hath hast have has had doth do does did shall shalt wilt would should can canst could may might must let it its itself least less many me mine much must my near neither never no none nor not nothing now of off on once only onto or other our out outside over own past per rather same she should since so some something still such than that the their them then there these they this those though through throughout thus thy to together too toward towards under until unto up upon us was we were what when where whether which who whom whose why will with within without would ye yes yet you your');
+  var DD_UNCOUNT = wordMap('charity faith grace mercy love wisdom knowledge understanding repentance righteousness');
+  var DD_VERBS = wordMap('abide abound accept accomplish accuse add adhere administer afflict answer appeal appear appoint arise arm ascend ask assemble assist atone attack attain attempt avenge awake awaken baptize bear beat become befall begin behave behold believe beset bestow bind bless blind blot boast borrow bow break breathe bring build burn burst bury call canker carry cast catch cause cease chasten chain change choose clear cleave close clothe come comfort command commence commend commit compare compel complain comprehend conceive condemn conduct confer confess conquer consecrate consider console constrain consume contend continue convert convince covenant cover create cross crucify cry cure curse cut dance dash deal deceive declare defend deliver deny depart descend desire despise destroy detect devour die direct disannul disbelieve discover dispute distinguish divide divulge draw drink drive dwell dwindle ease eat employ enable encircle end endeavor endure engrave engraven enjoy enter err establish esteem exalt examine exchange excuse execute exercise exhort expect explain fail fall fast fear feast feed feel fellowship fight fill find flatter flee flock flow fly follow forbear forbid foresee forget forgive forsake fortify fret fulfil gain gather get give glorify glory glut go govern graft grant grasp grow guard hang harden harm hate heal hear hearken hedge help hew hide hiss hold hope howl humble hunger hurt impart increase inhabit inherit inquire insist interpret invent join judge justify keep kill kindle kneel know labor lament lay lead learn leave lengthen lick lie lift liken listen live look loose lop lose love magnify maintain make manifest mar march marry mean meet melt minister mock mount mourn murder murmur nourish number obey observe offend offer open operate overcome overflow overpower overrun overtake overthrow part partake pass pay perform perish persecute persist persuade pervert pierce pitch place plant play plead please pluck point poison possess pour praise pray preach prepare preserve press proceed proclaim profit prolong prophesy prosper protect prove publish pull punish pursue put quake quench question raise read reap rebel rebuke recall receive reclaim recover redeem reign reject rejoice release rely remain remember remove rend render repay repent resist rest retain retreat return reveal revile reward rid rise roar rob roll rule run sacrifice sanctify satisfy save say scatter scourge seal search secret secrete secure see seek sell send serve set shake shed shine shoot show shut sift sin sing sit slay slumber smite snatch soften sorrow sound sow spare speak spend spill spin spoil spread spring spurn stagger stain stand stay steer stiffen stir stop strengthen strive struggle subject submit subsist suffer suffice support suppose surround survive swallow swear sweep take tarry taste teach tell tend testify think thirst translate transpire travel tread treasure trim trust try tumble turn understand unfold unstop uphold use usurp utter vanish vary view visit wage wait walk wander war waste watch wax whisper win withdraw wither witness wonder work worship wrest write yield trade act anoint construct covet decoy delight deprive desolate discern doubt forswear lust ordain provide prune purify reach require sepa shock steal stumble succor tempt thank thrust tremble unite warn weary confirm');
+  var DD_AUX = wordMap('shall should may might can could will would must let shalt wilt canst didst dost did do does doth is are was were be been being am hath hast have has had');
+  var DD_BEHAVE = wordMap('is are was were be been being am hath hast have has had');
+  /* Irregular past forms and participles that do not end in -ed or -en. */
+  var DD_IRREG = wordMap('ate became began beheld bent beset bit blown bore born borne bought bound brought built burst came caught chose come dealt did done drank drawn drew driven eaten fed fell felt flew fought found gave given gone grew grown heard held hid hit hurt kept knew known laid led left lent lost made meant met paid put ran read risen rode rose said sang sat saw seen sent set shaken shed shone shot showed shown shut slain slept slid sold sought spake spoke spent spoke stood stole struck stuck swam swore sworn taken took taught thought threw told torn threw thrown understood went woke won worn wrote wrought');
+  var DD_SKEEP = wordMap('compass bellows carcass Moses wilderness witness means wine-press');
+  var DD_LY = wordMap('holy goodly lively highly supply');
+  var DD_LY_ALWAYS = wordMap('goodly lively highly supply');
+  var DD_EDKEEP = wordMap('blessed broken chosen fallen favored flaxen frenzied hard-hearted lost promised stiffnecked wicked written');
+  var DD_INGKEEP = wordMap('being blessing burning cursing flaming girding king living lying neighboring never-ending sling stumbling suckling thing tinkling trembling gainsaying');
+  var DD_ALWAYS = wordMap('token den seed');
+  var DD_EST = wordMap('believest desirest forgettest prayest manifest vilest lest');
+  var DD_ADJ = wordMap('great deep large certain mighty very speedy little second more warm true new wicked perfect round most good last spacious awful');
+  var DD_CAP = { God: 1, Messiah: 1, Savior: 1, Jew: 1, Moses: 1, Bible: 1, Man: 1, Nephite: 1, Lamanite: 1, Zoramite: 1, Son: 1, Supreme: 1, New: 1, Great: 1 };
+  /* Verbs that are not normally nouns after an article. An "a" before one
+     of these is always a footnote marker. Noun/verb words (hope, judge, rest,
+     work, witness, etc.) need the context checks below. */
+  var DD_NOUNVERB = wordMap('answer bow change charge covenant cry curse desire dream end fall fear gain glory hope judge labor love mock number part place promise rest reward rise sacrifice scourge secret sound stop treasure view war waste witness work');
+  var DD_PURE = Object.create(null);
+  (function () { for (var k in DD_VERBS) if (!DD_NOUNVERB[k]) DD_PURE[k] = 1; })();
+  var DD_PRON = wordMap('i me he she it we ye you they them us him her thou thee');
+  var DD_SUBJ = wordMap('i we ye they he she thou');
+  var DD_NESSKEEP = wordMap('consciousness firmness forgiveness lowliness willingness');
+  var DD_CONJ = wordMap('and or but');
+  var DD_MODAL = wordMap('shall should may might can could will would must let shalt wilt canst didst dost did do does doth');
+  var DD_DOOBJ = wordMap('good evil more less iniquity land lust otherwise again');
+  var DD_NUM = wordMap('one two three four five six seven eight nine ten eleven twelve hundred thousand');
+  var DD_NUMREM = wordMap('one two three four five six seven eight nine ten eleven twelve hundred');
+  function ddWord(tok) { var m = /[A-Za-z]+(?:['\u2019.-][A-Za-z]+)*/.exec(tok || ''); return m ? m[0] : ''; }
   function stripFootnotes(text) {
     var t = String(text == null ? '' : text);
     /* Footnote markers are single lowercase letters set apart by spaces.
        b-z are never English words. "a" is also the article, so remove it only
-       where an article cannot go, and before the uncountable word "charity". */
+       where an article cannot go. */
     t = t.replace(/\s+/g, ' ').replace(/(^|\s)[b-hj-z](?=\s)/g, '$1');
-    t = t.replace(/\b(the|a|an|my|thy|his|her|our|their|your|its|this|these|those|no|every|any)\s+a(?=\s)/g, '$1');
-    t = t.replace(/\ba\s+(?=(?:my|thy|his|her|our|their|your|its|the|this|these|those|an|all|every|no)\b)/g, '');
-    t = t.replace(/\ba\s+(?=(?:is|are|was|were|be|been|being|am|hath|hast|have|has|had|doth|do|did|does|shall|shalt|will|wilt|would|should|can|canst|could|may|might|must|saith|said|say|says|spake|speak|speaks|spoke|came|come|comes|went|go|goes|gone|saw|see|sees|seen|heard|hear|hears|gave|give|gives|given|made|make|makes|took|take|takes|taken|brought|bring|brings|found|find|finds|began|begin|begins|became|become|becomes|received|receive|receives|dwelleth|dwell|dwelt|suffereth|suffer|rejoiceth|rejoice|believeth|believe|hopeth|endureth|endure|seeketh|seek|thinketh|think)\b)/g, '');
-    t = t.replace(/\ba\s+(?=(?:charity|faith|grace|mercy|love|wisdom|knowledge|understanding|repentance|righteousness)\b)/g, '');
-    /* Footnote 'a' also stands before capitalised names: "of a Nephi",
-       "And a Laman", "city a Jerusalem". Keep real article phrases such as
-       "a God", "a Messiah", "a Moses", "a Jew", "a Nephite" and "a Son". */
-    t = t.replace(/(^|[\s\u2014\u2013(])([A-Za-z][A-Za-z.'\u2019-]*)([.,;:!?\u2014\u2013)"\u201d\u2019']*\s*)a\s+([A-Z][A-Za-z'\u2019]*)/g, function (m, lead, prev, gap, next) {
-      var keep = /^(?:God|Messiah|Savior|Jew|Moses|Christ|Bible|Man|Nephite|Lamanite|Son|Supreme|New)$/.test(next);
-      if (next === 'God' && /^(?:in|that|great)$/i.test(prev)) keep = false;
-      if (prev === 'A') keep = false;
-      return lead + prev + gap + (keep ? 'a ' : '') + next;
-    });
-    t = t.replace(/^a\s+([A-Z][A-Za-z'\u2019]*)/, function (m, next) {
-      return /^(?:God|Messiah|Savior|Jew|Moses|Christ|Bible|Man|Nephite|Lamanite|Son|Supreme|New)$/.test(next) ? m : next;
-    });
-    return t.replace(/\s{2,}/g, ' ').trim();
+    t = t.replace(/([\u2014\u2013])a\s+(?=[A-Z])/g, '$1');
+    var toks = t.split(' ').filter(function (x) { return x !== ''; });
+    var out = [];
+    function cleanTok(tk, w) { return tk.replace(/^[^A-Za-z]+/, '') === w; }
+    function nounish(j, upperAllowed) {
+      if (j < 0 || j >= toks.length) return false;
+      var w = ddWord(toks[j]);
+      if (!w || !/^[a-z]/.test(w)) return false;
+      if (w === 'and') return true;
+      if (!upperAllowed && DD_FUNC[w.toLowerCase()]) return false;
+      return true;
+    }
+    for (var i = 0; i < toks.length; i++) {
+      var tok = toks[i];
+      if (tok !== 'a') { out.push(tok); continue; }
+      var prev = ddWord(toks[i - 1] || ''), next = ddWord(toks[i + 1] || ''), nl = next.toLowerCase();
+      var nextTok = toks[i + 1] || '';
+      var keep = false;
+      if (next) {
+        var pl0 = prev.toLowerCase();
+        var prevClean = toks[i - 1] && toks[i - 1].replace(/^[^A-Za-z]+/, '') === prev;
+        if (next === 'a') keep = true;
+        else if (DD_DET[pl0] || (prevClean && DD_SUBJ[pl0])) keep = false;
+        else if (DD_NUM[pl0] && prevClean) keep = false;
+        else if (DD_FUNC[nl] && !/^[A-Z]/.test(next)) keep = false;
+        else if (/^[A-Z]/.test(next)) {
+          keep = !!DD_CAP[next];
+          if (next === 'Christ') keep = prev.toLowerCase() !== 'of';
+          if (next === 'God' && /^(?:in|that|great)$/i.test(prev)) keep = false;
+          if (prev === 'A') keep = false;
+        } else if (DD_NUMREM[nl]) keep = false;
+        else if (DD_UNCOUNT[nl]) keep = (nl === 'knowledge' && pl0 === 'to');
+        else if (/s$/i.test(next)) {
+          if (/ness$/i.test(next)) {
+            if (DD_NESSKEEP[nl]) keep = true;
+            else if (nl === 'steadfastness') keep = ddWord(toks[i + 2] || '') === 'in';
+            else if (nl === 'likeness') keep = pl0 !== 'own';
+            else keep = false;
+          } else {
+            keep = (/(?:less|ous)$/i.test(next) && nl !== 'bless') || /[\u2019']s$/i.test(next) || !!DD_SKEEP[nl];
+            if (nl === 'hiss') keep = ddWord(toks[i + 2] || '') === 'and';
+          }
+        } else if (DD_FUNC[nl]) keep = false;
+        else if ((pl0 === 'do' || pl0 === 'does' || pl0 === 'did' || pl0 === 'doth') && DD_DOOBJ[nl]) keep = false;
+        else if (DD_ALWAYS[nl]) keep = true;
+        else if (nl === 'false') { var nx2 = ddWord(toks[i + 2] || ''); keep = !(nx2 === 'and' || (/s$/i.test(nx2) && !/ss$/i.test(nx2))); }
+        else if (nl === 'fit') keep = false;
+        else if (DD_ADJ[prev.toLowerCase()]) keep = false;
+        else if (/ly$/i.test(next)) keep = !!DD_LY[nl] && (!!DD_LY_ALWAYS[nl] || nounish(i + 2));
+        else if (/eth$/i.test(next) || DD_EST[nl]) keep = false;
+        else if (/ed$/i.test(next) || /en$/i.test(next)) keep = !!DD_EDKEEP[nl] && cleanTok(nextTok, next) && nounish(i + 2);
+        else if (/ing$/i.test(next)) {
+          if (DD_INGKEEP[nl]) keep = true;
+          else if (nl === 'cunning') keep = nounish(i + 2);
+          else keep = false;
+        } else if (DD_EDKEEP[nl] && !DD_VERBS[nl]) keep = cleanTok(nextTok, next) && nounish(i + 2);
+        else if (DD_IRREG[nl] || DD_VERBS[nl]) {
+          var pl = prev.toLowerCase();
+          if (DD_EDKEEP[nl]) keep = cleanTok(nextTok, next) && nounish(i + 2);
+          else if (DD_NOUNVERB[nl]) {
+            var pl2 = ddWord(toks[i - 2] || '').toLowerCase();
+            var nx2 = ddWord(toks[i + 2] || '').toLowerCase();
+            if (DD_PRON[pl] || DD_MODAL[pl]) keep = false;
+            else if ((pl === 'not' || pl === 'never') && DD_AUX[pl2]) keep = false;
+            else if (nx2 === 'ye') keep = false;
+            else if (pl === 'to' && nl === 'war') keep = false;
+            else if (nl === 'labor') keep = pl !== 'and' && pl !== 'much';
+            else if (nl === 'judge') keep = pl !== 'to' && !(pl === 'lord' && nx2 === 'of');
+            else if (nl === 'fear') keep = pl !== 'and';
+            else if (nl === 'cry') keep = pl !== 'and' && pl !== 'yea';
+            else if (nl === 'gain') keep = pl !== 'get';
+            else if (nl === 'reward') keep = pl !== 'for';
+            else if (nl === 'rest') keep = pl !== 'at';
+            else if (nl === 'glory') keep = pl !== 'in' && pl !== 'have';
+            else if (nl === 'mock') keep = pl !== 'to';
+            else keep = true;
+          } else if (DD_IRREG[nl] || DD_PURE[nl]) keep = false;
+          else if (DD_AUX[pl] && pl !== 'have' && pl !== 'has' && pl !== 'had') keep = false;
+          else if (pl === 'to') keep = false;
+          else if (DD_PRON[pl] || DD_CONJ[pl]) keep = false;
+          else keep = true;
+        } else if (nl.indexOf('-') > 0 && DD_FUNC[nl.split('-')[0]]) keep = false;
+        else keep = true;
+      }
+      if (keep) out.push('a');
+    }
+    return out.join(' ').replace(/\s{2,}/g, ' ').trim();
   }
 
   function snippet(text, query, before, after) {

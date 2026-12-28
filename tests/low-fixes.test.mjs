@@ -37,6 +37,26 @@ test('search snippets drop stray footnote letters', () => {
   assert.equal(VS.stripFootnotes('for there is a God'), 'for there is a God');
 });
 
+test('search snippets remove leftover a markers before verbs and after of', () => {
+  assert.equal(VS.stripFootnotes('For should the mighty a miracles be wrought among other nations'), 'For should the mighty miracles be wrought among other nations');
+  const sn = VS.snippet('For should the mighty a miracles be wrought among other nations they would repent.', 'miracles', 30, 50);
+  assert.match(sn, /mighty miracles/);
+  assert.equal(VS.stripFootnotes('from the beginning of a Christ'), 'from the beginning of Christ');
+  assert.equal(VS.stripFootnotes('there should be a Christ'), 'there should be a Christ');
+  assert.equal(VS.stripFootnotes('such a being as a Christ shall come'), 'such a being as a Christ shall come');
+  assert.equal(VS.stripFootnotes('he shall be a born of Mary'), 'he shall be born of Mary');
+  assert.equal(VS.stripFootnotes('that it is a not reasonable'), 'that it is not reasonable');
+  assert.equal(VS.stripFootnotes('was a great a stumbling-block'), 'was a great stumbling-block');
+  assert.equal(VS.stripFootnotes('with a steadfastness for the signs'), 'with steadfastness for the signs');
+  assert.equal(VS.stripFootnotes('with a steadfastness in Christ'), 'with a steadfastness in Christ');
+  assert.equal(VS.stripFootnotes('bringeth a meekness'), 'bringeth meekness');
+  assert.equal(VS.stripFootnotes('brought to a lowliness of heart'), 'brought to a lowliness of heart');
+  assert.equal(VS.stripFootnotes('time—a b senine of gold'), 'time—a senine of gold');
+  assert.equal(VS.stripFootnotes('saying—a Repent ye'), 'saying—Repent ye');
+  assert.equal(VS.stripFootnotes('with a consciousness of his guilt'), 'with a consciousness of his guilt');
+  assert.equal(VS.stripFootnotes('make a mock of the great plan'), 'make a mock of the great plan');
+});
+
 test('section tutorials do not open on every tab change', () => {
   assert.ok(!/window\.tab\s*=\s*function/.test(tutorials), 'tab must not auto-open section tutorials');
   assert.match(tutorials, /if \(activeSection\(\) === 'home'\) autoShow\(\)/);
@@ -102,9 +122,13 @@ test('clicks that add content below the screen bring that content into view', ()
   assert.match(html, /window\.ddReveal&&window\.ddReveal\(document\.getElementById\('quizFeedback'\)\)/);
   assert.match(html, /const fn=document\.querySelector\('#notes \.verse'\);window\.ddReveal&&window\.ddReveal\(fn\)/);
   assert.match(html, /v9ShowRoute\(\);window\.ddReveal&&window\.ddReveal\(\$\('v9Route'\)\)/);
-  assert.match(html, /function v10Reveal\(id\)/);
-  assert.match(html, /v10Reveal\('v10VoiceDetail'\)/);
-  assert.match(html, /v10Reveal\('v10MotifDetail'\)/);
+  assert.match(html, /function v10Reveal\(id,force\)/);
+  assert.match(html, /v10Reveal\('v10VoiceDetail',true\)/);
+  assert.match(html, /v10Reveal\('v10MotifDetail',true\)/);
+  assert.match(layout, /window\.ddReveal=function\(el,force\)/);
+  const savior = readFileSync(new URL('../savior-study.js', import.meta.url), 'utf8');
+  assert.match(savior, /window\.ddReveal\(document\.getElementById\('ddSavRows'\)\)/);
+  assert.match(savior, /window\.ddReveal\(document\.getElementById\('ddSavRows'\), true\)/);
   assert.match(html, /v10Reveal\('v10ZionDetail'\)/);
   assert.match(html, /v10Reveal\('v10ImperfectionDetail'\)/);
   assert.match(html, /v10Reveal\('v10ResearchOutput'\)/);
