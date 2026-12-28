@@ -58,6 +58,12 @@ The Topics study page and Search show the first results and add **Show more vers
 
 Every study topic in `TOPICS` (in `index.html`) has references from the Bible, the Book of Mormon, the Doctrine and Covenants, and the Pearl of Great Price. `topic-web.js` reads citations from all four works, in English or Spanish (for example `John 3:16`, `D&C 19:16-19`, `Moses 4:2`, `Juan 3:16`, `DyC 19:16-19`, `Moisés 4:2`), and links each one to ChurchofJesusChrist.org in the app language. The full-text search scans only the extracted text of the Book of Mormon PDF that comes with the app (2013 English edition). In Spanish, the quiz is named **Prueba de conocimiento**.
 
+## Connection map, Spanish topics, and Spanish search
+
+- The connection map handles mouse clicks on stars, touch taps, and keyboard Enter or Space. Connected topics on the Topics study page stay visible; only the reflection questions sit inside the **Next: questions for deeper study** fold.
+- In Spanish, topic names and common words (for example `oración`, `fe`, `caridad`, `pobres`, `gracia`) find their study topics and Spanish study guides. `VerseSearch.translateQuery` maps common Spanish gospel words to English so the full-text search can find verses in the English text; the page shows the English words it used. `SearchContext.match` also matches Spanish trigger words for the context notes.
+- Topic connection reasons, map example chips, journal prefilled titles and prompts, the PDF page label, and the quiz heading follow the app language.
+
 ## Footer
 
 The footer links to the LDS scriptures online on ChurchofJesusChrist.org (English or Spanish, following the app language). It also shows **© 2026 Brandon M. A. Rogers. All rights reserved.** and says that no part of the work may be used to train artificial intelligence (AI) models.

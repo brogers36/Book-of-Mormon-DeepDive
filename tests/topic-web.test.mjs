@@ -162,13 +162,61 @@ test('blank input returns null', () => {
   assert.equal(TopicWeb.build('   ', data), null);
 });
 
+test('Spanish topic names and words build Spanish connection webs', () => {
+  const oracion = TopicWeb.build('oración', data, { spanish: true });
+  assert.equal(oracion.kind, 'builtin');
+  assert.equal(oracion.exact, 'Prayer');
+  assert.ok(oracion.matches.length >= 1, 'oración should return connections');
+  assert.equal(TopicWeb.build('oracion', data, { spanish: true }).exact, 'Prayer');
+  assert.equal(TopicWeb.build('fe', data, { spanish: true }).exact, 'Faith');
+  assert.equal(TopicWeb.build('oración', data).kind, 'custom', 'Spanish aliases are only used in Spanish mode');
+
+  const caridad = TopicWeb.build('caridad', data, { spanish: true });
+  assert.equal(caridad.kind, 'custom');
+  assert.equal(caridad.matches[0].topic, 'Charity and Love');
+  assert.match(caridad.matches[0].why, /caridad/i);
+  const through = caridad.matches.find(m => m.why.startsWith('Conectado por «'));
+  assert.ok(through, 'expected a Spanish connected-through reason');
+  assert.match(through.why, /«Caridad y amor»/, 'Spanish topic names should appear inside the reason');
+
+  const pobres = TopicWeb.build('pobres', data, { spanish: true });
+  const names = pobres.matches.map(m => m.topic);
+  assert.ok(names.includes('Caring for the Poor'));
+  assert.ok(names.includes('Neglecting the Poor'));
+});
+
+test('Spanish study guide words and full-text queries are used in Spanish mode', () => {
+  const esData = { ...data, guidesEs: { Revelation: ['La revelación incluye ayuno y oración.'] }, pages: [{ p: 9, t: 'And charity suffereth long.' }] };
+  const ayuno = TopicWeb.build('ayuno', esData, { spanish: true });
+  assert.equal(ayuno.kind, 'custom');
+  assert.ok(ayuno.matches.some(m => m.topic === 'Revelation' && /guía de estudio/i.test(m.why)), 'ayuno should match the Spanish guide for Revelation');
+  const charity = TopicWeb.build('caridad', esData, { spanish: true, fullTextQuery: 'charity' });
+  assert.equal(charity.fullText.count, 1);
+  assert.deepEqual(charity.fullText.first, [9]);
+});
+
+test('the page maps Spanish topic names and explains translated searches', () => {
+  assert.match(html, /function exactTopicKey\(q,spanish\)/);
+  assert.match(html, /VerseSearch\.translateQuery\(q\)/);
+  assert.match(html, /El texto completo está en inglés/);
+  assert.match(html, /dd-search-bridge/);
+  assert.ok(html.includes("'Topic challenge':'Prueba de conocimiento'"));
+  assert.ok(!html.includes("'Topic challenge':'Desafío de temas'"));
+  assert.ok(!html.includes('"Topic challenge":"Desafío de temas"'));
+  const app = readFileSync(new URL('../app-v19.js', import.meta.url), 'utf8');
+  assert.ok(!app.includes("'Topic challenge':'Desafío de temas'"));
+  assert.match(app, /pendingStar/);
+  assert.match(app, /fold\('explore','Next: questions for deeper study','Siguiente: preguntas para profundizar',\['questions'\]\)/);
+});
+
 test('the topic explorer builds any typed term from the connection web and the full text', () => {
   const start = html.indexOf('function study(q){');
   assert.notEqual(start, -1, 'study() not found in index.html');
   const end = html.indexOf('function overlap', start);
   const fn = html.slice(start, end);
   assert.match(fn, /TopicWeb\.build\(q,/);
-  assert.match(fn, /VerseSearch\.search\(vi,q\)/);
+  assert.match(fn, /VerseSearch\.translateQuery\(q\)/);
+  assert.match(fn, /VerseSearch\.search\(vi,lookupQ\)/);
   assert.doesNotMatch(fn, /This is a custom topic\. Search the full text/);
   const start2 = html.indexOf('function study(q){');
   assert.ok(start2 > 0);

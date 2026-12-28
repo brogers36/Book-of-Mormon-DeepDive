@@ -224,6 +224,120 @@
     return (from > 0 ? '\u2026' : '') + t.slice(from, to) + (to < t.length ? '\u2026' : '');
   }
 
+  /* Common Spanish gospel words mapped to the English words of the built-in
+     full text. The page uses this so a Spanish search can find English verses. */
+  var ES_EN = {
+    'fe': 'faith', 'creencia': 'belief', 'creencias': 'beliefs', 'testimonio': 'testimony',
+    'oracion': 'prayer', 'orar': 'pray', 'oren': 'pray', 'orando': 'praying',
+    'caridad': 'charity', 'amor': 'love', 'amar': 'love', 'amado': 'beloved',
+    'gracia': 'grace', 'arrepentimiento': 'repentance', 'arrepentirse': 'repent', 'arrepentir': 'repent',
+    'arrepentido': 'repentant', 'perdon': 'forgiveness', 'perdonar': 'forgive', 'perdona': 'forgive',
+    'misericordia': 'mercy', 'justicia': 'justice', 'juicio': 'judgment',
+    'esperanza': 'hope', 'dios': 'god', 'senor': 'lord', 'jesucristo': 'jesus christ',
+    'jesus': 'jesus', 'cristo': 'christ', 'espiritu santo': 'holy ghost', 'espiritu': 'spirit',
+    'santo': 'saint', 'santos': 'saints', 'salvacion': 'salvation', 'redencion': 'redemption',
+    'redentor': 'redeemer', 'resurreccion': 'resurrection', 'expiacion': 'atonement',
+    'sacrificio': 'sacrifice', 'obediencia': 'obedience', 'obedecer': 'obey',
+    'mandamiento': 'commandment', 'mandamientos': 'commandments', 'convenio': 'covenant',
+    'convenios': 'covenants', 'bautismo': 'baptism', 'bautizado': 'baptized', 'bautizar': 'baptize',
+    'profeta': 'prophet', 'profetas': 'prophets', 'revelacion': 'revelation',
+    'escritura': 'scripture', 'escrituras': 'scriptures', 'sagradas escrituras': 'holy scriptures',
+    'libro de mormon': 'book of mormon', 'plan de salvacion': 'plan of salvation',
+    'vida eterna': 'eternal life', 'vida': 'life', 'vidas': 'lives', 'muerte': 'death',
+    'resucitado': 'risen', 'angeles': 'angels', 'angel': 'angel', 'vision': 'vision',
+    'sueno': 'dream', 'promesa': 'promise', 'promesas': 'promises',
+    'bendicion': 'blessing', 'bendiciones': 'blessings', 'milagro': 'miracle', 'milagros': 'miracles',
+    'familia': 'family', 'familias': 'families', 'matrimonio': 'marriage', 'esposo': 'husband',
+    'esposa': 'wife', 'esposos': 'husbands', 'esposas': 'wives', 'marido': 'husband', 'mujer': 'woman',
+    'mujeres': 'women', 'hombre': 'man', 'hombres': 'men', 'hijo': 'son', 'hijos': 'children',
+    'hija': 'daughter', 'hijas': 'daughters', 'padre': 'father', 'padres': 'parents',
+    'madre': 'mother', 'madres': 'mothers', 'hermano': 'brother', 'hermanos': 'brethren',
+    'hermana': 'sister', 'hermanas': 'sisters', 'nino': 'child', 'ninos': 'children',
+    'pueblo': 'people', 'pueblos': 'peoples', 'nacion': 'nation', 'naciones': 'nations',
+    'rey': 'king', 'reyes': 'kings', 'reina': 'queen', 'juez': 'judge', 'jueces': 'judges',
+    'sacerdote': 'priest', 'sacerdocio': 'priesthood', 'iglesia': 'church', 'reino': 'kingdom',
+    'cielo': 'heaven', 'cielos': 'heavens', 'tierra': 'earth', 'mundo': 'world',
+    'corazon': 'heart', 'corazones': 'hearts', 'alma': 'soul', 'almas': 'souls', 'mente': 'mind',
+    'cuerpo': 'body', 'cuerpos': 'bodies', 'fuerza': 'strength', 'fortaleza': 'strength',
+    'debilidad': 'weakness', 'debil': 'weak', 'enfermedad': 'sickness', 'enfermo': 'sick',
+    'sanacion': 'healing', 'sanar': 'heal', 'sano': 'whole', 'consuelo': 'comfort', 'consolar': 'comfort',
+    'paz': 'peace', 'pacifico': 'peaceful', 'pazmakers': 'peacemakers', 'pacificadores': 'peacemakers',
+    'guerra': 'war', 'guerras': 'wars', 'conflicto': 'conflict', 'conflictos': 'conflicts',
+    'violencia': 'violence', 'espada': 'sword', 'espadas': 'swords', 'ejercito': 'army',
+    'soldado': 'soldier', 'soldados': 'soldiers', 'batalla': 'battle', 'batallas': 'battles',
+    'enemigo': 'enemy', 'enemigos': 'enemies', 'amigo': 'friend', 'amigos': 'friends',
+    'pecado': 'sin', 'pecados': 'sins', 'tentacion': 'temptation', 'tentaciones': 'temptations',
+    'malo': 'evil', 'mal': 'evil', 'malvado': 'wicked', 'malvados': 'wicked', 'iniquidad': 'iniquity',
+    'justo': 'righteous', 'justos': 'righteous', 'rectitud': 'righteousness', 'verdad': 'truth',
+    'verdadero': 'true', 'verdaderas': 'true', 'luz': 'light', 'tinieblas': 'darkness',
+    'oscuridad': 'darkness', 'humildad': 'humility', 'humilde': 'humble', 'orgullo': 'pride',
+    'orgulloso': 'proud', 'pobre': 'poor', 'pobres': 'poor', 'pobreza': 'poverty', 'rico': 'rich',
+    'ricos': 'rich', 'riqueza': 'riches', 'riquezas': 'riches', 'tesoro': 'treasure',
+    'tesoros': 'treasures', 'oro': 'gold', 'plata': 'silver', 'trabajo': 'work', 'obras': 'works',
+    'obra': 'work', 'servicio': 'service', 'servir': 'serve', 'servido': 'served', 'ayuda': 'help',
+    'ayudar': 'help', 'ayuda a los pobres': 'help the poor',
+    'diezmo': 'tithe', 'diezmos': 'tithes', 'ofrenda': 'offering', 'ofrendas': 'offerings',
+    'ayuno': 'fasting', 'ayunar': 'fast', 'ayuno y oracion': 'fasting and prayer',
+    'templo': 'temple', 'templos': 'temples', 'casa del senor': 'house of the lord',
+    'llamamiento': 'calling', 'llamamientos': 'callings', 'mision': 'mission', 'misiones': 'missions',
+    'misionero': 'missionary', 'misioneros': 'missionaries', 'escriba': 'scribe', 'escribas': 'scribes',
+    'ladron': 'thief', 'ladrones': 'thieves', 'asesino': 'murderer', 'asesinos': 'murderers',
+    'juicio final': 'final judgment', 'dia de reposo': 'sabbath', 'diezmo y ofrendas': 'tithes and offerings',
+    'historia': 'history', 'registro': 'record', 'registros': 'records', 'planchas': 'plates',
+    'planchas de oro': 'gold plates', 'profecia': 'prophecy', 'profetas': 'prophets',
+    'escogido': 'chosen', 'elegido': 'chosen', 'elegidos': 'chosen', 'cautivo': 'captive',
+    'cautivos': 'captives', 'libertad': 'liberty', 'libre': 'free', 'libres': 'free',
+    'salvo': 'saved', 'salvar': 'save', 'salvador': 'savior', 'redimir': 'redeem', 'redimido': 'redeemed',
+    'sangre': 'blood', 'sangre de cristo': 'blood of christ', 'cuerpo de cristo': 'body of christ',
+    'luz de cristo': 'light of christ', 'amor de dios': 'love of god', 'amor de cristo': 'love of christ',
+    'palabra de dios': 'word of god', 'hijo de dios': 'son of god', 'hijos de dios': 'sons of god',
+    'reino de dios': 'kingdom of god', 'pueblo de dios': 'people of god', 'siervo de dios': 'servant of god',
+    'espiritu de dios': 'spirit of god', 'poder de dios': 'power of god', 'mano de dios': 'hand of god',
+    'voluntad de dios': 'will of god', 'nombre de cristo': 'name of christ', 'nombre de jesus': 'name of jesus',
+    'ultimos dias': 'latter days', 'santos de los ultimos dias': 'latter-day saints',
+    'segunda venida': 'second coming', 'venida de cristo': 'coming of christ',
+    'inmigracion': 'immigration', 'inmigrante': 'immigrant', 'inmigrantes': 'immigrants',
+    'frontera': 'border', 'fronteras': 'borders', 'extranjero': 'stranger', 'extranjeros': 'strangers',
+    'refugiado': 'refugee', 'refugiados': 'refugees', 'paz y guerra': 'peace and war',
+    'racismo': 'racism', 'prejuicio': 'prejudice', 'prejuicios': 'prejudice',
+    'aborto': 'abortion', 'eleccion': 'election', 'elecciones': 'elections', 'voto': 'vote',
+    'votar': 'vote', 'gobierno': 'government', 'ley': 'law', 'leyes': 'laws', 'impuesto': 'tax',
+    'impuestos': 'taxes', 'armas': 'weapons', 'militar': 'military', 'politica': 'politics',
+    'justicia social': 'social justice', 'cuidado de los pobres': 'caring for the poor',
+    'cuidar a los pobres': 'care for the poor', 'los pobres': 'the poor',
+    'vida cristiana': 'christian life', 'discipulado': 'discipleship', 'discipulo': 'disciple',
+    'discipulos': 'disciples', 'testificar': 'testify', 'testimonio de jesus': 'testimony of jesus',
+    'nuevo testamento': 'new testament', 'antiguo testamento': 'old testament',
+    'libro de mormon': 'book of mormon', 'doctrina y convenios': 'doctrine and covenants',
+    'perla de gran precio': 'pearl of great price', 'articulos de fe': 'articles of faith'
+  };
+  var ES_SKIP = { de: 1, del: 1, la: 1, el: 1, los: 1, las: 1, un: 1, una: 1, unos: 1, unas: 1, y: 1, e: 1, o: 1, u: 1, a: 1, en: 1, al: 1, con: 1, por: 1, para: 1, sobre: 1, que: 1, se: 1, su: 1, sus: 1, mi: 1, mis: 1, tu: 1, tus: 1, lo: 1, le: 1, les: 1, es: 1, son: 1, era: 1, fue: 1, ser: 1, estar: 1, hay: 1, como: 1, mas: 1, pero: 1, muy: 1, ya: 1, cuando: 1, donde: 1, porque: 1, tambien: 1, todo: 1, toda: 1, todos: 1, todas: 1, este: 1, esta: 1, estos: 1, estas: 1, ese: 1, esa: 1, esos: 1, esas: 1, entre: 1, sin: 1, si: 1, no: 1, ni: 1, me: 1, te: 1, nos: 1, os: 1, eso: 1, esto: 1, aquel: 1, aquella: 1, cual: 1, cuales: 1, quien: 1, quienes: 1 };
+  var REF_LIKE = /^[1-4]?\s*[A-Za-z\u00c0-\u024f.]+\s+\d+/;
+  function esKey(text) {
+    return String(text == null ? '' : text).toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\u00bf\u00a1.,;:!?"'\u201c\u201d()]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function translateQuery(query) {
+    var original = String(query == null ? '' : query);
+    var trimmed = original.trim();
+    if (!trimmed) return original;
+    if (REF_LIKE.test(trimmed)) return original;
+    var key = esKey(trimmed);
+    if (!key) return original;
+    if (Object.prototype.hasOwnProperty.call(ES_EN, key)) return ES_EN[key];
+    var words = key.split(' '), out = [], changed = false;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (ES_SKIP[w]) continue;
+      if (Object.prototype.hasOwnProperty.call(ES_EN, w)) { out.push(ES_EN[w]); changed = true; }
+      else out.push(w);
+    }
+    if (!changed || !out.length) return original;
+    return out.join(' ');
+  }
+
   function verseUrl(ref, lang) {
     var m = String(ref || '').match(/^(.+?)\s+(\d+)(?::\s*(\d+))?/);
     if (!m) return '';
@@ -234,5 +348,5 @@
     return base + '&id=p' + m[3] + '#p' + m[3];
   }
 
-  return { build: build, search: search, snippet: snippet, verseUrl: verseUrl, searchKey: searchKey, BOOKS: SLUGS };
+  return { build: build, search: search, snippet: snippet, verseUrl: verseUrl, searchKey: searchKey, translateQuery: translateQuery, BOOKS: SLUGS };
 });

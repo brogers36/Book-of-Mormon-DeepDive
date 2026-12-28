@@ -41,6 +41,27 @@ test('every context topic has sourced scripture and modern leader points', () =>
   for (const key of ['Scripture context check', 'Whole chapter', 'Show 3 more quotes', 'Share this note', 'Copied']) assert.ok(SC.spanish[key], 'missing UI translation: ' + key);
 });
 
+test('Spanish searches trigger the right context note', () => {
+  const id = q => SC.match(q).map(t => t.id);
+  assert.deepEqual(id('inmigración'), ['immigration']);
+  assert.deepEqual(id('inmigracion'), ['immigration']);
+  assert.deepEqual(id('partido político'), ['parties']);
+  assert.deepEqual(id('fronteras abiertas'), ['openborders']);
+  assert.deepEqual(id('cambio climático'), ['creation']);
+  assert.deepEqual(id('ley de consagración'), ['sharing']);
+  assert.deepEqual(id('matrimonio gay'), ['neighbors']);
+  assert.deepEqual(id('segunda enmienda'), ['guns']);
+  assert.deepEqual(id('impuestos'), ['economy']);
+  assert.deepEqual(id('elecciones'), ['elections']);
+  assert.deepEqual(id('aborto'), ['abortion']);
+  assert.deepEqual(id('racismo'), ['race']);
+  assert.deepEqual(id('guerra'), ['war']);
+  assert.deepEqual(id('conspiración'), ['conspiracy']);
+  assert.deepEqual(id('oración'), []);
+  assert.deepEqual(id('caridad'), []);
+  for (const t of SC.TOPICS) assert.ok(Array.isArray(t.triggersEs) && t.triggersEs.length > 0, 'missing Spanish triggers for ' + t.id);
+});
+
 test('the notes carry the verified core counterpoints', () => {
   const all = SC.TOPICS.flatMap(t => t.points.map(p => p.text)).join('\n');
   assert.match(all, /all are alike unto God/);

@@ -9,7 +9,9 @@
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var STOP = { the: 1, a: 1, an: 1, and: 1, or: 1, of: 1, in: 1, to: 1, for: 1, with: 1, on: 1, about: 1, is: 1, are: 1, be: 1, by: 1, from: 1, as: 1, at: 1, it: 1, its: 1, that: 1, this: 1, into: 1, how: 1, what: 1, why: 1, who: 1, de: 1, la: 1, el: 1, los: 1, las: 1, y: 1, en: 1, del: 1, al: 1, que: 1, un: 1, una: 1, sobre: 1, con: 1, por: 1, para: 1 };
+  var STOP = { the: 1, a: 1, an: 1, and: 1, or: 1, of: 1, in: 1, to: 1, for: 1, with: 1, on: 1, about: 1, is: 1, are: 1, be: 1, by: 1, from: 1, as: 1, at: 1, it: 1, its: 1, that: 1, this: 1, into: 1, how: 1, what: 1, why: 1, who: 1, de: 1, la: 1, el: 1, los: 1, las: 1, y: 1, en: 1, del: 1, al: 1, que: 1, un: 1, una: 1, sobre: 1, con: 1, por: 1, para: 1, mi: 1, tu: 1, su: 1, sus: 1, mis: 1, tus: 1, lo: 1, le: 1, les: 1, se: 1, si: 1, no: 1, es: 1, son: 1, era: 1, fue: 1, ser: 1, hay: 1, como: 1, mas: 1, pero: 1, muy: 1, ya: 1, cuando: 1, donde: 1, porque: 1, tambien: 1, todo: 1, toda: 1, todos: 1, todas: 1, este: 1, esta: 1, estos: 1, estas: 1, ese: 1, esa: 1, eso: 1, entre: 1, sin: 1, ni: 1, cual: 1, cuales: 1, quien: 1, quienes: 1 };
+  /* Spanish display names for the 26 study topics, used for aliases and labels. */
+  var TOPIC_ES = { 'Spiritual Language & Idiolects': 'Lenguaje espiritual e idiolectos', 'The Divine Beauty of Imperfection': 'La belleza divina de la imperfecci\u00f3n', 'Caring for the Poor': 'Cuidar de los pobres', 'Neglecting the Poor': 'Desatender a los pobres', 'Racism and Prejudice': 'Racismo y prejuicios', 'Economic Equality': 'Igualdad econ\u00f3mica', 'Grace and Atonement': 'Gracia y Expiaci\u00f3n', 'Holy Ghost': 'Esp\u00edritu Santo', 'Faith': 'Fe', 'Revelation': 'Revelaci\u00f3n', 'Charity and Love': 'Caridad y amor', 'Covenants': 'Convenios', 'Pride and Humility': 'Orgullo y humildad', 'Repentance': 'Arrepentimiento', 'Justice and Mercy': 'Justicia y misericordia', 'Jesus Christ': 'Jesucristo', 'Baptism': 'Bautismo', 'Forgiveness': 'Perd\u00f3n', 'Women in the Book of Mormon': 'Las mujeres en el Libro de Morm\u00f3n', 'War and Peace': 'Guerra y paz', 'Leadership': 'Liderazgo', 'Prayer': 'Oraci\u00f3n', 'Family': 'Familia', 'Agency': 'Albedr\u00edo', 'Resurrection': 'Resurrecci\u00f3n', 'Identity and Divine Potential': 'Identidad y potencial divino' };
   function normalize(text) {
     return String(text == null ? '' : text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
@@ -230,11 +232,14 @@
     var nfocus = normalize(focus);
     var ft = tokensOf(focus);
     var ref = parseReference(focus);
-    var label = typeof options.label === 'function' ? options.label : function (t) { return t; };
-    var W = words(!!options.spanish);
+    var spanish = !!options.spanish;
+    var label = typeof options.label === 'function' ? options.label : function (t) { return spanish ? (TOPIC_ES[t] || t) : t; };
+    var W = words(spanish);
+    var guidesEs = data.guidesEs || {};
 
     var exact = null;
     for (var i = 0; i < names.length; i++) if (normalize(names[i]) === nfocus) { exact = names[i]; break; }
+    if (!exact && spanish) for (var i = 0; i < names.length; i++) if (TOPIC_ES[names[i]] && normalize(TOPIC_ES[names[i]]) === nfocus) { exact = names[i]; break; }
 
     var base = {};
     function add(topic, score, why, kind) {
@@ -306,11 +311,21 @@
         if (nfocus.length >= 3 && (tn.indexOf(nfocus) !== -1 || nfocus.indexOf(tn) !== -1)) {
           reasons.push({ score: 8, why: W.nameMatch(focus), kind: 'name' });
         }
+        var tnEs = spanish ? normalize(TOPIC_ES[t] || '') : '';
+        if (tnEs && nfocus.length >= 3 && (tnEs.indexOf(nfocus) !== -1 || nfocus.indexOf(tnEs) !== -1)) {
+          reasons.push({ score: 8, why: W.nameMatch(focus), kind: 'name' });
+        }
         var wordHit = null;
         ft.forEach(function (w) { if (!wordHit && hasWord(tn, w)) wordHit = w; });
         if (wordHit) reasons.push({ score: 5, why: W.sharesWord(wordHit), kind: 'name' });
+        if (spanish) {
+          var esWordHit = null;
+          ft.forEach(function (w) { if (!esWordHit && hasWord(tnEs, w)) esWordHit = w; });
+          if (esWordHit) reasons.push({ score: 5, why: W.sharesWord(esWordHit), kind: 'name' });
+        }
         var reverseHit = null;
         tokensOf(t).forEach(function (w) { if (!reverseHit && w.length >= 4 && hasWord(nfocus, w)) reverseHit = w; });
+        if (spanish) tokensOf(TOPIC_ES[t] || '').forEach(function (w) { if (!reverseHit && w.length >= 4 && hasWord(nfocus, w)) reverseHit = w; });
         if (reverseHit) reasons.push({ score: 3, why: W.sharesWord(reverseHit), kind: 'name' });
         var gn = normalize((guides[t] || []).join(' '));
         if (nfocus.length >= 4 && hasWord(gn, nfocus)) {
@@ -320,6 +335,17 @@
           ft.forEach(function (w) { if (!guideHit && w.length >= 3 && hasWord(gn, w)) guideHit = w; });
           if (guideHit) reasons.push({ score: 2, why: W.guideDiscusses(guideHit), kind: 'guide' });
           else if (roots.length && looseHit(gn)) reasons.push({ score: 1, why: W.guideRelated(focus), kind: 'guide' });
+        }
+        if (spanish && guidesEs[t] && guidesEs[t].length) {
+          var gnEs = normalize(guidesEs[t].join(' '));
+          if (nfocus.length >= 4 && hasWord(gnEs, nfocus)) {
+            reasons.push({ score: 4, why: W.guideMentions(focus), kind: 'guide' });
+          } else {
+            var guideEsHit = null;
+            ft.forEach(function (w) { if (!guideEsHit && w.length >= 3 && hasWord(gnEs, w)) guideEsHit = w; });
+            if (guideEsHit) reasons.push({ score: 2, why: W.guideDiscusses(guideEsHit), kind: 'guide' });
+            else if (roots.length && looseHit(gnEs)) reasons.push({ score: 1, why: W.guideRelated(focus), kind: 'guide' });
+          }
         }
         /* Passage summaries that go with this topic's references. */
         var chapterHit = null, chapterWord = null, looseChapter = null;
@@ -387,11 +413,11 @@
       kind: exact ? 'builtin' : 'custom',
       exact: exact,
       matches: matches,
-      fullText: matchPages(data.pages, focus)
+      fullText: matchPages(data.pages, options.fullTextQuery || focus)
     };
   }
 
-  return { build: build, parseReference: parseReference, referenceFromText: referenceFromText, verseUrl: verseUrl, matchPages: matchPages, normalize: normalize, tokensOf: tokensOf };
+  return { build: build, parseReference: parseReference, referenceFromText: referenceFromText, verseUrl: verseUrl, matchPages: matchPages, normalize: normalize, tokensOf: tokensOf, topicEs: TOPIC_ES };
 });
 
 /* ------------------------------------------------------------------ */
@@ -436,14 +462,17 @@
     /* Typed-topic controls for the map. */
     var builder = document.createElement('div');
     builder.className = 'v26-builder';
-    var EXAMPLE_TERMS = ['grace', 'charity', 'poor', 'Alma 32:21'];
+    function exampleTerms() { return es() ? ['gracia', 'caridad', 'pobres', 'Juan 3:16'] : ['grace', 'charity', 'poor', 'Alma 32:21']; }
     function exampleChips() {
-      return '<div class="v26-examples"><span class="v26-try">' + L('Try:', 'Prueba:') + '</span>' + EXAMPLE_TERMS.map(function (t) { return '<button type="button" data-v26-example="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+      return '<div class="v26-examples"><span class="v26-try">' + L('Try:', 'Prueba:') + '</span>' + exampleTerms().map(function (t) { return '<button type="button" data-v26-example="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
     }
-    builder.innerHTML = '<label for="v26TopicInput">' + L('Or type any topic, word, or reference', 'O escribe cualquier tema, palabra o referencia') + '</label><div class="flex"><input id="v26TopicInput" autocomplete="off" placeholder="' + L('For example: grace, Alma 32:21, poor', 'Por ejemplo: gracia, Alma 32:21, pobres') + '"><button type="button" class="primary" id="v26Build">' + L('Build the web \u2726', 'Crear la red \u2726') + '</button></div>' + exampleChips();
+    function bindExamples() {
+      builder.querySelectorAll('[data-v26-example]').forEach(function (b) { b.onclick = function () { openWeb(b.getAttribute('data-v26-example')); }; });
+    }
+    builder.innerHTML = '<label for="v26TopicInput">' + L('Or type any topic, word, or reference', 'O escribe cualquier tema, palabra o referencia') + '</label><div class="flex"><input id="v26TopicInput" autocomplete="off" placeholder="' + L('For example: grace, Alma 32:21, poor', 'Por ejemplo: gracia, Juan 3:16, pobres') + '"><button type="button" class="primary" id="v26Build">' + L('Build the web \u2726', 'Crear la red \u2726') + '</button></div>' + exampleChips();
     if (select.parentNode) select.parentNode.insertBefore(builder, select.nextSibling);
     var input = $('v26TopicInput'), buildBtn = $('v26Build');
-    builder.querySelectorAll('[data-v26-example]').forEach(function (b) { b.onclick = function () { openWeb(b.getAttribute('data-v26-example')); }; });
+    bindExamples();
 
     /* Button in the search tab: turn a full-text search into a web. */
     var searchBtn = $('searchBtn'), searchInput = $('searchInput');
@@ -468,7 +497,14 @@
       studyIntro.parentNode.insertBefore(studyWeb, studyIntro.nextSibling);
       $('v26StudyWeb').onclick = function () {
         var t = $('studyTitle') ? $('studyTitle').textContent.trim() : '';
-        if (t && t !== L('Choose a topic to begin', 'Elige un tema para comenzar')) openWeb(t);
+        if (!t || t === L('Choose a topic to begin', 'Elige un tema para comenzar')) return;
+        var key = null;
+        if (typeof TOPICS !== 'undefined') {
+          if (TOPICS[t]) key = t;
+          else if (api.topicEs) { for (var k in api.topicEs) if (api.topicEs[k] === t) { key = k; break; } }
+          if (!key) { var nt = api.normalize(t); for (var k2 in TOPICS) if (api.normalize(k2) === nt) { key = k2; break; } }
+        }
+        openWeb(key || t);
       };
     }
 
@@ -481,6 +517,7 @@
         guides: typeof STUDY_GUIDES !== 'undefined' ? STUDY_GUIDES : {},
         edges: typeof V9_EDGES !== 'undefined' ? V9_EDGES : [],
         chapters: typeof CHAPTER_SUMMARIES !== 'undefined' ? CHAPTER_SUMMARIES : {},
+        guidesEs: (typeof window.DEEP_ES !== 'undefined' && window.DEEP_ES.guides) ? window.DEEP_ES.guides : {},
         pages: typeof pages !== 'undefined' && Array.isArray(pages) ? pages : [],
         spanish: es(),
         label: display
@@ -488,7 +525,8 @@
     }
     function buildFor(term) {
       var data = getData();
-      return api.build(term, data, { spanish: data.spanish, label: display });
+      var fq = (data.spanish && window.VerseSearch && typeof VerseSearch.translateQuery === 'function') ? VerseSearch.translateQuery(term) : term;
+      return api.build(term, data, { spanish: data.spanish, label: display, fullTextQuery: fq });
     }
     function openWeb(q) {
       if (typeof tab === 'function') tab('map');
@@ -520,13 +558,14 @@
 
     function drawAtlas(web) {
       var direct = web.matches.slice(0, 6);
-      var points = [{ topic: web.focus, x: 500, y: 338, tier: 0, color: '#ffe7a2', why: '' }];
+      var centerTopic = web.exact || web.focus;
+      var points = [{ topic: centerTopic, x: 500, y: 338, tier: 0, color: '#ffe7a2', why: '' }];
       var taken = {};
-      taken[key(web.focus)] = true;
+      taken[key(centerTopic)] = true;
       direct.forEach(function (item, i) {
         var a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, direct.length);
         taken[key(item.topic)] = true;
-        points.push({ topic: item.topic, x: 500 + 240 * Math.cos(a), y: 338 + 212 * Math.sin(a), tier: 1, parent: web.focus, color: palette[i % palette.length], why: item.why });
+        points.push({ topic: item.topic, x: 500 + 240 * Math.cos(a), y: 338 + 212 * Math.sin(a), tier: 1, parent: centerTopic, color: palette[i % palette.length], why: item.why });
       });
       /* Place outer stars around their parent, pushing them apart so labels stay readable. */
       var outer = 0, outerPoints = [];
@@ -625,7 +664,7 @@
       var count = web.matches.length;
       var html = '';
       if (historyStack.length) html += '<button type="button" id="v26Back" class="v26-back">\u2190 ' + L('Back', 'Volver') + '</button>';
-      html += '<div class="v26-titlebar"><h3>' + esc(display(web.focus)) + '</h3><span class="v26-badge' + (builtin ? '' : ' custom') + '">' + (builtin ? L('Study topic', 'Tema de estudio') : L('Built from your term', 'Creado desde tu t\u00e9rmino')) + '</span></div>';
+      html += '<div class="v26-titlebar"><h3>' + esc(display(web.exact || web.focus)) + '</h3><span class="v26-badge' + (builtin ? '' : ' custom') + '">' + (builtin ? L('Study topic', 'Tema de estudio') : L('Built from your term', 'Creado desde tu t\u00e9rmino')) + '</span></div>';
       var chips = '<span class="v26-chip">\u2726 ' + (esOn ? (count + (count === 1 ? ' conexi\u00f3n' : ' conexiones')) : (count + (count === 1 ? ' connection' : ' connections'))) + '</span>';
       if (web.fullText && web.fullText.count > 0) {
         chips += '<span class="v26-chip">' + (esOn ? ('Texto completo: ' + web.fullText.count + (web.fullText.count === 1 ? ' p\u00e1gina' : ' p\u00e1ginas')) : ('Full text: ' + web.fullText.count + (web.fullText.count === 1 ? ' page' : ' pages'))) + '</span>';
@@ -711,7 +750,9 @@
       if (ms) ms.textContent = L('Build connection web', 'Crear red de conexiones');
       var sw = $('v26StudyWeb');
       if (sw) sw.textContent = L('Build the connection web \u2726', 'Crear la red de conexiones \u2726');
-      builder.querySelectorAll('.v26-try').forEach(function (el) { el.textContent = L('Try:', 'Prueba:'); });
+      var ex = builder.querySelector('.v26-examples');
+      if (ex) { ex.outerHTML = exampleChips(); bindExamples(); }
+      else builder.querySelectorAll('.v26-try').forEach(function (el) { el.textContent = L('Try:', 'Prueba:'); });
     }
 
     if (buildBtn) buildBtn.onclick = function () {

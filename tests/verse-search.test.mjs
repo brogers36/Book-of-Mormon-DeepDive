@@ -76,6 +76,25 @@ test('a multi-word query finds the verse that holds the words', () => {
   assert.ok(!common.includes('4 Nephi 1:1'), 'chapter summary text should not count as verse 1');
 });
 
+test('Spanish queries map to English words for the full-text search', () => {
+  assert.equal(VS.translateQuery('oración'), 'prayer');
+  assert.equal(VS.translateQuery('oracion'), 'prayer');
+  assert.equal(VS.translateQuery('caridad'), 'charity');
+  assert.equal(VS.translateQuery('fe'), 'faith');
+  assert.equal(VS.translateQuery('inmigración'), 'immigration');
+  assert.equal(VS.translateQuery('amor de Dios'), 'love of god');
+  assert.equal(VS.translateQuery('oración por los pobres'), 'prayer poor');
+  assert.equal(VS.translateQuery('Alma 32:21'), 'Alma 32:21');
+  assert.equal(VS.translateQuery('Juan 3:16'), 'Juan 3:16');
+  assert.equal(VS.translateQuery('charity'), 'charity');
+  assert.equal(VS.translateQuery(''), '');
+  const hits = VS.search(getVerses(), VS.translateQuery('caridad'));
+  assert.ok(hits.some(h => h.ref === 'Moroni 7:45'));
+  const fe = VS.search(getVerses(), VS.translateQuery('fe'));
+  assert.ok(fe.some(h => h.ref === 'Alma 32:21'));
+  assert.ok(fe.length > 0 && fe.every(h => /faith/i.test(h.text)));
+});
+
 test('no hits for a missing word and blank input returns nothing', () => {
   assert.equal(VS.search(getVerses(), 'zzzznotaword').length, 0);
   assert.equal(VS.search(getVerses(), '   ').length, 0);
