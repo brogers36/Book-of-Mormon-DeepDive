@@ -16,6 +16,9 @@
      English word such as "faith" when it explains a shared word or theme. */
   var ES_WORD = { faith: 'fe', jesus: 'jesucristo', christ: 'cristo', grace: 'gracia', atonement: 'expiación', prayer: 'oración', holy: 'santo', ghost: 'espíritu', covenants: 'convenios', repentance: 'arrepentimiento', forgiveness: 'perdón', charity: 'caridad', love: 'amor', agency: 'albedrío', justice: 'justicia', mercy: 'misericordia', revelation: 'revelación', identity: 'identidad', divine: 'divino', potential: 'potencial', women: 'mujeres', book: 'libro', mormon: 'mormón', leadership: 'liderazgo', war: 'guerra', peace: 'paz', pride: 'orgullo', humility: 'humildad', baptism: 'bautismo', resurrection: 'resurrección', family: 'familia', spiritual: 'espiritual', language: 'lenguaje', idiolects: 'idiolectos', beauty: 'belleza', imperfection: 'imperfección', caring: 'cuidado', poor: 'pobres', neglecting: 'desatender', racism: 'racismo', prejudice: 'prejuicios', economic: 'económica', equality: 'igualdad' };
   function esWord(w) { var k = String(w == null ? '' : w).toLowerCase(); return ES_WORD[k] || w; }
+  /* Spanish short names that the Topics page opens as built-in study topics.
+     A map term such as "gracia" opens the same guide, not a custom web. */
+  var ES_EXACT = { gracia: 'Grace and Atonement' };
   function normalize(text) {
     return String(text == null ? '' : text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
@@ -244,6 +247,7 @@
     var exact = null;
     for (var i = 0; i < names.length; i++) if (normalize(names[i]) === nfocus) { exact = names[i]; break; }
     if (!exact && spanish) for (var i = 0; i < names.length; i++) if (TOPIC_ES[names[i]] && normalize(TOPIC_ES[names[i]]) === nfocus) { exact = names[i]; break; }
+    if (!exact && spanish && ES_EXACT[nfocus] && topics[ES_EXACT[nfocus]]) exact = ES_EXACT[nfocus];
 
     var base = {};
     function add(topic, score, why, kind) {

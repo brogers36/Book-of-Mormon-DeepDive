@@ -171,6 +171,12 @@ test('Spanish topic names and words build Spanish connection webs', () => {
   assert.equal(TopicWeb.build('fe', data, { spanish: true }).exact, 'Faith');
   assert.equal(TopicWeb.build('oración', data).kind, 'custom', 'Spanish aliases are only used in Spanish mode');
 
+  const gracia = TopicWeb.build('gracia', data, { spanish: true });
+  assert.equal(gracia.kind, 'builtin');
+  assert.equal(gracia.exact, 'Grace and Atonement');
+  assert.ok(gracia.matches.length >= 1, 'gracia should return connections');
+  assert.equal(TopicWeb.build('gracia', data).kind, 'custom', 'the Spanish alias gracia is only used in Spanish mode');
+
   const caridad = TopicWeb.build('caridad', data, { spanish: true });
   assert.equal(caridad.kind, 'custom');
   assert.equal(caridad.matches[0].topic, 'Charity and Love');
