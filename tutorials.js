@@ -324,15 +324,7 @@
       if (T[id] && !seen()[id]) openTutorial(id, null);
     }
 
-    /* Open the tutorial on the first visit to each section. */
-    if (typeof window.tab === 'function') {
-      var prevTab = window.tab;
-      window.tab = function (id) {
-        var r = prevTab.apply(this, arguments);
-        setTimeout(autoShow, 300);
-        return r;
-      };
-    }
+    /* Open the Home tutorial only on the first visit. Section tutorials stay manual. */
     setTimeout(function () { if (activeSection() === 'home') autoShow(); }, 700);
   }
 

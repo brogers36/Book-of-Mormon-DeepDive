@@ -197,11 +197,14 @@
 
     function options(w) {
       var k = isEs() ? 1 : 0, out = '';
-      api.years.forEach(function (y) {
-        out += '<optgroup label="' + esc(y.name[k] + ' ' + y.year) + '">';
+      var years = api.years.slice().sort(function (a, b) {
+        return a.year === w.year ? -1 : b.year === w.year ? 1 : a.year - b.year;
+      });
+      years.forEach(function (y) {
+        out += '<optgroup label="' + esc(y.year + ' · ' + y.name[k]) + '">';
         y.list.forEach(function (x) {
           out += '<option value="' + x.id + '"' + (x.id === w.id ? ' selected' : '') + '>' +
-            L('Week ', 'Semana ') + x.n + ' · ' + esc(x.dates[k]) + ' · ' + esc(x.reading[k]) + '</option>';
+            esc(y.year + ' · ') + L('Week ', 'Semana ') + x.n + ' · ' + esc(x.dates[k]) + ' · ' + esc(x.reading[k]) + '</option>';
         });
         out += '</optgroup>';
       });
@@ -217,8 +220,9 @@
       var topicName = function (name) { return isEs() ? (api.topicEs[name] || name) : name; };
       var html = '<h2>' + L('Come Follow Me', 'Ven, sígueme') + '</h2>' +
         '<p class="muted dd-cfm-intro">' + L('Come Follow Me gives the Church’s lesson for the week. Pick a topic or a search word to study the same theme in the Book of Mormon.', 'Ven, sígueme da la lección de la Iglesia de la semana. Elige un tema o una palabra para estudiar el mismo tema en el Libro de Mormón.') + '</p>' +
+        '<p class="muted dd-cfm-yearnote">' + L('Courses: ', 'Cursos: ') + esc(api.years.map(function (y) { return y.year + ' ' + y.name[k]; }).join(' · ')) + L('. The week list is grouped by year and course.', '. La lista de semanas se agrupa por año y curso.') + '</p>' +
         '<div class="dd-cfm-card">' +
-          '<div class="dd-cfm-kicker">' + (cur && cur.id === w.id ? L('This week', 'Esta semana') : L('Come Follow Me', 'Ven, sígueme')) + ' · ' + esc(w.yearName[k] + ' ' + w.year) + '</div>' +
+          '<div class="dd-cfm-kicker">' + (cur && cur.id === w.id ? L('This week', 'Esta semana') : L('Come Follow Me', 'Ven, sígueme')) + ' · ' + esc(w.year + ' · ' + w.yearName[k]) + '</div>' +
           '<div class="dd-cfm-dates">' + L('Week ', 'Semana ') + w.n + L(' of 52', ' de 52') + ' · ' + esc(w.dates[k]) + '</div>' +
           '<h3 class="dd-cfm-title">' + esc(w.title[k]) + '</h3>' +
           (w.reading[k] && w.reading[k] !== w.title[k] ? '<p class="dd-cfm-reading"><span>' + L('Reading', 'Lectura') + '</span> ' + esc(w.reading[k]) + '</p>' : '') +
@@ -297,7 +301,7 @@
       var cur = api.currentWeek();
       var k = isEs() ? 1 : 0;
       cta.innerHTML = '<span class="dd-cfm-cta-ico" aria-hidden="true">✝</span> <strong>' + L('Come Follow Me', 'Ven, sígueme') + '</strong> · ' +
-        (cur ? L('this week', 'esta semana') : L('latest week', 'última semana')) + ': ' + esc(w.reading[k]) + ' →';
+        (cur ? L('this week', 'esta semana') : L('latest week', 'última semana')) + ' · ' + w.year + ': ' + esc(w.reading[k]) + ' →';
       cta.setAttribute('aria-label', L('Open Come Follow Me', 'Abrir Ven, sígueme'));
     }
 

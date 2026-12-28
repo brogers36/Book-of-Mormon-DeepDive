@@ -359,6 +359,14 @@ body.dd22[data-dd-text] .v19-section-guide p,body.dd22[data-dd-text] .panel>p.mu
 body.dd22[data-dd-text] .context-claim,body.dd22[data-dd-text] .context-reply{font-size:calc(13.5px * var(--dd-ts))}
 body.dd22[data-dd-text] .context-intro{font-size:calc(14px * var(--dd-ts))}
 body.dd22[data-dd-text] .context-point p{font-size:inherit}
+body.dd22[data-dd-text] #home .v12-landing h2{font-size:clamp(calc(29px * var(--dd-ts)),calc(5vw * var(--dd-ts)),calc(47px * var(--dd-ts)))}
+body.dd22[data-dd-text] #home .v12-landing>p{font-size:calc(16px * var(--dd-ts))}
+body.dd22[data-dd-text] #home .v12-kicker{font-size:calc(11px * var(--dd-ts))}
+body.dd22[data-dd-text] #home .v12-choice strong{font-size:calc(22px * var(--dd-ts))}
+body.dd22[data-dd-text] #home .v12-choice small{font-size:calc(13px * var(--dd-ts))}
+body.dd22[data-dd-text] #home .v12-group-title{font-size:calc(26px * var(--dd-ts))}
+body.dd22[data-dd-text] #home .v12-group-list button strong{font-size:calc(17px * var(--dd-ts))}
+body.dd22[data-dd-text] #home .v12-group-list button span{font-size:calc(12px * var(--dd-ts))}
 
 body.dd22 .verse .flex button.dd-listen[aria-pressed="true"]{background:#f0c878!important;border-color:#f0c878!important;color:#17233a!important}
 body.dd22.v11-light .verse .flex button.dd-listen[aria-pressed="true"]{background:#c9952f!important;border-color:#c9952f!important;color:#fff!important}

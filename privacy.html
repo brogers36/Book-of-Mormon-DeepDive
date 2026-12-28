@@ -14,13 +14,23 @@ h2{font-size:22px;color:#ffe7ac;margin:30px 0 6px}
 p{margin:8px 0}
 a{color:#9fcbff}
 .muted{color:#b4c2d7;font-size:14px}
-.home{display:inline-block;margin:0 0 18px;padding:8px 14px;border:1px solid #49607b;border-radius:10px;background:#182337;text-decoration:none;color:#f3f4fb}
+.home{display:inline-block;padding:8px 14px;border:1px solid #49607b;border-radius:10px;background:#182337;text-decoration:none;color:#f3f4fb}
+.langs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
+.langs button{padding:8px 14px;border:1px solid #49607b;border-radius:10px;background:#182337;color:#f3f4fb;font:inherit;cursor:pointer}
+.langs button.active{border-color:#ffd077;background:#2a3b57;color:#fff5db}
+.langs .home{margin-right:auto}
 hr{border:0;border-top:1px solid #34445e;margin:36px 0}
 </style>
 </head>
 <body>
 <main>
-<a class="home" href="./">← Back to Book of Mormon DeepDive</a>
+<nav class="langs" aria-label="Language / Idioma">
+<a class="home" id="backLink" href="./">← Back to Book of Mormon DeepDive</a>
+<button type="button" data-lang="es">Español</button>
+<button type="button" data-lang="en">English</button>
+</nav>
+<hr class="langsep">
+<div id="privacyEn" lang="en">
 <h1>Privacy policy</h1>
 <p class="muted">Book of Mormon DeepDive · Last updated: December 26, 2026</p>
 
@@ -46,13 +56,12 @@ hr{border:0;border-top:1px solid #34445e;margin:36px 0}
 
 <h2>Contact</h2>
 <p>Questions about this policy? Open an issue on the project page: <a href="https://github.com/brogers36/Book-of-Mormon-DeepDive/issues" target="_blank" rel="noopener">github.com/brogers36/Book-of-Mormon-DeepDive/issues ↗</a>.</p>
+</div>
 
-<hr>
+<div id="privacyEs" lang="es">
+<h1>Política de privacidad</h1>
+<p class="muted">Book of Mormon DeepDive · Última actualización: 26 de diciembre de 2026</p>
 
-<h1 lang="es">Política de privacidad</h1>
-<p class="muted" lang="es">Book of Mormon DeepDive · Última actualización: 26 de diciembre de 2026</p>
-
-<div lang="es">
 <p>Book of Mormon DeepDive («DeepDive», «la app») es una herramienta independiente de estudio personal. <strong>No</strong> es una app oficial de La Iglesia de Jesucristo de los Santos de los Últimos Días.</p>
 
 <h2>Datos que recopilamos</h2>
@@ -77,5 +86,36 @@ hr{border:0;border-top:1px solid #34445e;margin:36px 0}
 <p>¿Tienes preguntas sobre esta política? Abre un tema en la página del proyecto: <a href="https://github.com/brogers36/Book-of-Mormon-DeepDive/issues" target="_blank" rel="noopener">github.com/brogers36/Book-of-Mormon-DeepDive/issues ↗</a>.</p>
 </div>
 </main>
+<script>
+(function () {
+  var main = document.querySelector('main');
+  var en = document.getElementById('privacyEn');
+  var es = document.getElementById('privacyEs');
+  var sep = document.querySelector('.langsep');
+  var back = document.getElementById('backLink');
+  function pick(lang) {
+    var spanish = lang === 'es';
+    if (spanish) { main.insertBefore(es, en); main.insertBefore(sep, en); }
+    else { main.insertBefore(en, es); main.insertBefore(sep, es); }
+    document.documentElement.lang = spanish ? 'es' : 'en';
+    document.title = (spanish ? 'Política de privacidad' : 'Privacy policy') + ' · Book of Mormon DeepDive';
+    back.textContent = spanish ? '← Volver a Book of Mormon DeepDive' : '← Back to Book of Mormon DeepDive';
+    document.querySelectorAll('.langs button').forEach(function (b) {
+      var on = b.dataset.lang === lang;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  var lang = 'en';
+  try { if (localStorage.getItem('deepdive-language') === 'es') lang = 'es'; } catch (e) {}
+  pick(lang);
+  document.querySelectorAll('.langs button').forEach(function (b) {
+    b.onclick = function () {
+      try { localStorage.setItem('deepdive-language', b.dataset.lang); } catch (e) {}
+      pick(b.dataset.lang);
+    };
+  });
+})();
+</script>
 </body>
 </html>

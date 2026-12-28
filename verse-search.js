@@ -208,8 +208,15 @@
     return hits;
   }
 
+  function stripFootnotes(text) {
+    return String(text == null ? '' : text)
+      .replace(/(^|\s)[b-hj-z](?=\s)/g, '$1')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
   function snippet(text, query, before, after) {
-    var t = String(text || ''), low = lower(t), q = lower(query).replace(/\s+/g, ' ').trim();
+    var t = stripFootnotes(text), low = lower(t), q = lower(query).replace(/\s+/g, ' ').trim();
     before = before == null ? 70 : before; after = after == null ? 120 : after;
     var at = q ? low.indexOf(q) : -1;
     if (at < 0) {
@@ -221,7 +228,7 @@
     }
     if (at < 0) at = 0;
     var from = Math.max(0, at - before), to = Math.min(t.length, at + q.length + after);
-    return (from > 0 ? '\u2026' : '') + t.slice(from, to) + (to < t.length ? '\u2026' : '');
+    return (from > 0 ? '\u2026' : '') + stripFootnotes(t.slice(from, to)) + (to < t.length ? '\u2026' : '');
   }
 
   /* Common Spanish gospel words mapped to the English words of the built-in
@@ -348,5 +355,5 @@
     return base + '&id=p' + m[3] + '#p' + m[3];
   }
 
-  return { build: build, search: search, snippet: snippet, verseUrl: verseUrl, searchKey: searchKey, translateQuery: translateQuery, BOOKS: SLUGS };
+  return { build: build, search: search, snippet: snippet, stripFootnotes: stripFootnotes, verseUrl: verseUrl, searchKey: searchKey, translateQuery: translateQuery, BOOKS: SLUGS };
 });

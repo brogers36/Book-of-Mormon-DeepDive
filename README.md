@@ -64,13 +64,24 @@ Every study topic in `TOPICS` (in `index.html`) has references from the Bible, t
 - In Spanish, topic names and common words (for example `oración`, `fe`, `caridad`, `pobres`, `gracia`) find their study topics and Spanish study guides. `VerseSearch.translateQuery` maps common Spanish gospel words to English so the full-text search can find verses in the English text; the page shows the English words it used. `SearchContext.match` also matches Spanish trigger words for the context notes.
 - Topic connection reasons, map example chips, journal prefilled titles and prompts, the PDF page label, and the quiz heading follow the app language.
 
+## Low-priority polish
+
+- First-run tips open only on Home. Each section has its own **Tutorial** button, so tutorials no longer pop up on every section change. The background colour menu closes after a pick.
+- Search snippets remove stray footnote letters (for example `charity b charity is c love` becomes `charity is love`).
+- The quiz cycles four question wordings. A typed reference such as `John 3:16` or `Juan 3:16` gets reference-aware study questions instead of the generic theme questions.
+- **Escape** leaves the map full screen. The **A− / A+** text size buttons scale Home text too, and the Home button is highlighted only when Home is active.
+- Home tagline: "Explore scripture and the Book of Mormon your way" (Spanish: "Explora las Escrituras y el Libro de Mormón a tu manera").
+- `privacy.html` puts the language of the app first and has Español / English buttons.
+- Come Follow Me shows the course and year clearly (for example "Esta semana · 2027 · Nuevo Testamento") and groups weeks by year with the selected week year first.
+- Spanish **Voces proféticas** translates modern talk titles, labels, and dates. The Spanish journal export file is named `diario-bom-deepdive.json`.
+
 ## Footer
 
 The footer links to the LDS scriptures online on ChurchofJesusChrist.org (English or Spanish, following the app language). It also shows **© 2026 Brandon M. A. Rogers. All rights reserved.** and says that no part of the work may be used to train artificial intelligence (AI) models.
 
 ## Privacy and offline use
 
-`privacy.html` is the privacy policy (English and Spanish). The footer of the app links to it. The privacy policy URL for the store is `https://brogers36.github.io/Book-of-Mormon-DeepDive/privacy.html`.
+`privacy.html` is the privacy policy (English and Spanish). It shows the app language first and has language buttons. The footer of the app links to it. The privacy policy URL for the store is `https://brogers36.github.io/Book-of-Mormon-DeepDive/privacy.html`.
 
 The service worker caches the app shell (`CORE`) at install, then `book-of-mormon.pdf` (`EXTRA`). If the PDF download fails, the app still installs and tries again on the next online visit. Only full (200) responses are cached, so a partial PDF answer cannot replace the cached PDF.
 
