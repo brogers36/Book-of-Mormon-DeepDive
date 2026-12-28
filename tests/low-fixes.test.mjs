@@ -19,6 +19,10 @@ test('search snippets drop stray footnote letters', () => {
   const sn = VS.snippet('And the Lord God hath given a commandment that all men should have a charity, which b charity is c love.', 'charity', 20, 80);
   assert.ok(!/\s[b-hj-z]\s/.test(sn), 'snippet must not contain a single footnote letter: ' + sn);
   assert.match(sn, /charity is love/);
+  assert.equal(VS.stripFootnotes('I have charity for the a Jew and his a prayers'), 'I have charity for the Jew and his prayers');
+  assert.equal(VS.stripFootnotes('hath a heard and this a love'), 'hath heard and this love');
+  assert.equal(VS.stripFootnotes('And see that ye have a faith, hope, and charity'), 'And see that ye have faith, hope, and charity');
+  assert.equal(VS.stripFootnotes('after ye have obtained a hope in Christ'), 'after ye have obtained a hope in Christ');
   assert.ok(VS.stripFootnotes('a record of a goodly family').startsWith('a record of a goodly family'), 'real article a stays');
 });
 
@@ -30,6 +34,8 @@ test('section tutorials do not open on every tab change', () => {
 test('background menu closes after a pick and Home highlight follows the active section', () => {
   assert.match(layout, /applyBg\(b\.dataset\.ddBgPick,true\);closeBgMenu\(false\)/);
   assert.match(html, /body\.dd-home \.v12-nav #v12Home\{background:#23577d/);
+  assert.match(css, /body\.dd22\.v11-light\.dd-home \.v12-nav #v12Home\{/);
+  assert.match(css, /:not\(\[data-dd-bg=midnight\]\)\.dd-home \.v12-nav #v12Home\{/);
   assert.match(layout, /homeBtn\.setAttribute\('aria-current','page'\)/);
 });
 
@@ -68,6 +74,13 @@ test('come follow me labels courses by year and puts the selected week year firs
   assert.match(cfm, /esc\(w\.year \+ ' · ' \+ w\.yearName\[k\]\)/);
   assert.match(cfm, /dd-cfm-yearnote/);
   assert.match(cfm, /a\.year === w\.year \? -1/);
+});
+
+test('Spanish short topic names open the study guides and PDF links are safe', () => {
+  assert.match(html, /'caridad':'Charity and Love'/);
+  assert.match(html, /'pobres':'Caring for the Poor'/);
+  assert.match(html, /'gracia':'Grace and Atonement'/);
+  assert.match(html, /book-of-mormon\.pdf#page=\$\{p\.p\}" target="_blank" rel="noopener"/);
 });
 
 test('the privacy page shows Spanish first when the app language is Spanish', () => {

@@ -61,13 +61,13 @@ Every study topic in `TOPICS` (in `index.html`) has references from the Bible, t
 ## Connection map, Spanish topics, and Spanish search
 
 - The connection map handles mouse clicks on stars, touch taps, and keyboard Enter or Space. Connected topics on the Topics study page stay visible; only the reflection questions sit inside the **Next: questions for deeper study** fold.
-- In Spanish, topic names and common words (for example `oración`, `fe`, `caridad`, `pobres`, `gracia`) find their study topics and Spanish study guides. `VerseSearch.translateQuery` maps common Spanish gospel words to English so the full-text search can find verses in the English text; the page shows the English words it used. `SearchContext.match` also matches Spanish trigger words for the context notes.
+- In Spanish, topic names and common words (for example `oración`, `fe`, `caridad`, `pobres`, `gracia`) find their study topics and Spanish study guides. In Topics, `caridad`, `pobres`, and `gracia` open the Caridad y amor, Cuidar de los pobres, and Gracia y Expiación guides. `VerseSearch.translateQuery` maps common Spanish gospel words to English so the full-text search can find verses in the English text; the page shows the English words it used. `SearchContext.match` also matches Spanish trigger words for the context notes.
 - Topic connection reasons, map example chips, journal prefilled titles and prompts, the PDF page label, and the quiz heading follow the app language.
 
 ## Low-priority polish
 
 - First-run tips open only on Home. Each section has its own **Tutorial** button, so tutorials no longer pop up on every section change. The background colour menu closes after a pick.
-- Search snippets remove stray footnote letters (for example `charity b charity is c love` becomes `charity is love`).
+- Search snippets remove stray footnote letters, including `a` where an article cannot go (for example `charity b charity is c love` becomes `charity is love`, and `for the a Jew` becomes `for the Jew`).
 - The quiz cycles four question wordings. A typed reference such as `John 3:16` or `Juan 3:16` gets reference-aware study questions instead of the generic theme questions.
 - **Escape** leaves the map full screen. The **A− / A+** text size buttons scale Home text too, and the Home button is highlighted only when Home is active.
 - Home tagline: "Explore scripture and the Book of Mormon your way" (Spanish: "Explora las Escrituras y el Libro de Mormón a tu manera").

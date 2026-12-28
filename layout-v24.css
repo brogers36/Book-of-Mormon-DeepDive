@@ -118,7 +118,7 @@ body.dd22 #journal input#noteTitle{margin-bottom:10px}
 
 /* Light theme: keep top-bar buttons, topic chips and gold headings readable */
 body.dd22.v11-light .v12-nav button:not(.dd-brand):not([data-dd-go]){background:#fff!important;color:#21354b!important;border:1px solid #c4d0e4!important}
-body.dd22.v11-light .v12-nav #v12Home{background:#dff1f6!important;border-color:#8cc3d3!important}
+body.dd22.v11-light.dd-home .v12-nav #v12Home{background:#dff1f6!important;border-color:#8cc3d3!important}
 body.dd22.v11-light .chips button,body.dd22.v11-light .v10-voice-grid button,body.dd22.v11-light .v10-timeline button{background:#eef3fa!important;color:#22364f!important;border-color:#c4d0e4!important}
 body.dd22.v11-light .chips button:hover,body.dd22.v11-light .chips button.active{background:#dbe6f4!important}
 body.dd22.v11-light .panel h3,body.dd22.v11-light .panel h4,body.dd22.v11-light .verse strong{color:#7a4e0e!important}
@@ -260,8 +260,8 @@ body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]){background:radial-gr
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .v12-nav{background:var(--dd-nav-bg);border-bottom-color:var(--dd-nav-border)}
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .v12-nav button:where(:not(.dd-install-btn):not(.dd-brand)){background:var(--dd-btn-bg);border-color:var(--dd-btn-border);color:#f3f0ff}
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .v12-nav button:where(:not(.dd-install-btn):not(.dd-brand)):hover{background:var(--dd-hover);border-color:var(--dd-hover-border)}
-body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .v12-nav #v12Home{background:var(--dd-home-bg);border-color:var(--dd-home-border)}
-body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .v12-nav #v12Home:hover{background:var(--dd-home-bg);border-color:var(--dd-home-border);filter:brightness(1.12)}
+body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]).dd-home .v12-nav #v12Home{background:var(--dd-home-bg);border-color:var(--dd-home-border)}
+body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]).dd-home .v12-nav #v12Home:hover{background:var(--dd-home-bg);border-color:var(--dd-home-border);filter:brightness(1.12)}
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .v12-nav #v12Breadcrumb{color:var(--dd-muted)}
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .dd-group-label{color:var(--dd-kicker)}
 body:not(.v11-light)[data-dd-bg]:not([data-dd-bg=midnight]) .dd-sections button{color:#f2edff;border-color:transparent}

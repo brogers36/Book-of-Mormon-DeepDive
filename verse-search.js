@@ -209,10 +209,16 @@
   }
 
   function stripFootnotes(text) {
-    return String(text == null ? '' : text)
-      .replace(/(^|\s)[b-hj-z](?=\s)/g, '$1')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
+    var t = String(text == null ? '' : text);
+    /* Footnote markers are single lowercase letters set apart by spaces.
+       b-z are never English words. "a" is also the article, so remove it only
+       where an article cannot go, and before the uncountable word "charity". */
+    t = t.replace(/\s+/g, ' ').replace(/(^|\s)[b-hj-z](?=\s)/g, '$1');
+    t = t.replace(/\b(the|a|an|my|thy|his|her|our|their|your|its|this|these|those|no|every|any)\s+a(?=\s)/g, '$1');
+    t = t.replace(/\ba\s+(?=(?:my|thy|his|her|our|their|your|its|the|this|these|those|an|all|every|no)\b)/g, '');
+    t = t.replace(/\ba\s+(?=(?:is|are|was|were|be|been|being|am|hath|hast|have|has|had|doth|do|did|does|shall|shalt|will|wilt|would|should|can|canst|could|may|might|must|saith|said|say|says|spake|speak|speaks|spoke|came|come|comes|went|go|goes|gone|saw|see|sees|seen|heard|hear|hears|gave|give|gives|given|made|make|makes|took|take|takes|taken|brought|bring|brings|found|find|finds|began|begin|begins|became|become|becomes|received|receive|receives|dwelleth|dwell|dwelt|suffereth|suffer|rejoiceth|rejoice|believeth|believe|hopeth|endureth|endure|seeketh|seek|thinketh|think)\b)/g, '');
+    t = t.replace(/\ba\s+(?=(?:charity|faith|grace|mercy|love|wisdom|knowledge|understanding|repentance|righteousness)\b)/g, '');
+    return t.replace(/\s{2,}/g, ' ').trim();
   }
 
   function snippet(text, query, before, after) {
