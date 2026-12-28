@@ -136,6 +136,72 @@ test('the page loads the verse search script and each result has a web button', 
   assert.match(readFileSync(join(root, 'topic-web.js'), 'utf8'), /window\.v26OpenWeb = openWeb;/);
 });
 
+test('chapter summaries do not bleed into the verses around them', () => {
+  const r = byRef();
+  assert.ok(r['1 Nephi 12:23'].text.endsWith('all manner of abominations.'), '1 Nephi 12:23: ' + r['1 Nephi 12:23'].text);
+  assert.doesNotMatch(r['1 Nephi 12:23'].text, /Chapter 13|About 600/);
+  assert.ok(r['2 Nephi 22:6'].text.endsWith('in the midst of thee.'), '2 Nephi 22:6: ' + r['2 Nephi 22:6'].text);
+  assert.doesNotMatch(r['2 Nephi 22:6'].text, /Chapter 23|destruction of Babylon/);
+  assert.ok(r['2 Nephi 25:1'].text.startsWith('Now I, Nephi, do speak'), '2 Nephi 25:1: ' + r['2 Nephi 25:1'].text);
+  assert.doesNotMatch(r['2 Nephi 25:1'].text, /About 559|Messiah—He will first come/);
+  assert.ok(r['Jacob 4:18'].text.endsWith('over anxiety for you.'), 'Jacob 4:18: ' + r['Jacob 4:18'].text);
+  assert.doesNotMatch(r['Jacob 4:18'].text, /Chapter 5|allegory of the tame/);
+  assert.ok(r['Mosiah 8:21'].text.endsWith('beasts of the forest.'), 'Mosiah 8:21: ' + r['Mosiah 8:21'].text);
+  assert.doesNotMatch(r['Mosiah 8:21'].text, /Record of Zeniff|Comprising chapters/);
+  assert.ok(r['Alma 35:16'].text.endsWith('according to his own record.'), 'Alma 35:16: ' + r['Alma 35:16'].text);
+  assert.doesNotMatch(r['Alma 35:16'].text, /commandments of Alma|Comprising chapters/);
+  assert.ok(r['Alma 42:31'].text.endsWith('according to my words. Amen.'), 'Alma 42:31: ' + r['Alma 42:31'].text);
+  assert.doesNotMatch(r['Alma 42:31'].text, /Chapter 43|Zoramites/);
+  assert.ok(r['3 Nephi 1:1'].text.startsWith('Now it came to pass'), '3 Nephi 1:1: ' + r['3 Nephi 1:1'].text);
+  assert.doesNotMatch(r['3 Nephi 1:1'].text, /About a\.d\.|new star arises/);
+  assert.ok(r['Ether 1:1'].text.startsWith('And now I, Moroni, proceed'), 'Ether 1:1: ' + r['Ether 1:1'].text);
+  assert.doesNotMatch(r['Ether 1:1'].text, /Moroni abridges/);
+  assert.ok(r['Ether 6:1'].text.startsWith('And now I, Moroni, proceed'), 'Ether 6:1: ' + r['Ether 6:1'].text);
+  assert.doesNotMatch(r['Ether 6:1'].text, /Jaredite barges/);
+});
+
+test('footnote blocks do not bleed into verse text', () => {
+  const r = byRef();
+  assert.ok(r['1 Nephi 3:5'].text.endsWith('a commandment of the Lord.'), '1 Nephi 3:5: ' + r['1 Nephi 3:5'].text);
+  assert.doesNotMatch(r['1 Nephi 3:5'].text, /Ps\. 8:4|tg Guidance/);
+  assert.match(r['2 Nephi 5:24'].text, /full of mischief and subtlety/);
+  assert.doesNotMatch(r['2 Nephi 5:24'].text, /Jarom 1:8/);
+  assert.ok(r['2 Nephi 9:54'].text.endsWith('remainder of my words. Amen.'), '2 Nephi 9:54: ' + r['2 Nephi 9:54'].text);
+  assert.doesNotMatch(r['2 Nephi 9:54'].text, /Jacob 2:10/);
+  assert.match(r['Mosiah 11:17'].text, /to keep them off; but he did not send/);
+  assert.doesNotMatch(r['Mosiah 11:17'].text, /heb related words|Prov\. 29:3/);
+  assert.ok(r['Mosiah 11:29'].text.endsWith('not repent of his evil doings.'), 'Mosiah 11:29: ' + r['Mosiah 11:29'].text);
+  assert.doesNotMatch(r['Mosiah 11:29'].text, /Amos 6:13|See accounts of Abinadi/);
+  assert.match(r['Alma 5:60'].text, /bring you into his fold, and ye are his sheep/);
+  assert.doesNotMatch(r['Alma 5:60'].text, /Ps\. 74:12/);
+  /* An inline footnote block: the verse continues after the block. */
+  assert.match(r['Alma 12:37'].text, /harden not our hearts/);
+  assert.doesNotMatch(r['Alma 12:37'].text, /Job 7:1|Heb\. 9:27/);
+  assert.match(r['Alma 55:17'].text, /weapon of war, when Moroni had armed/);
+  assert.doesNotMatch(r['Alma 55:17'].text, /Neh\. 6:8|Alma 47:30/);
+  assert.ok(r['Alma 6:8'].text.endsWith('And thus it is written. Amen.'), 'Alma 6:8: ' + r['Alma 6:8'].text);
+  assert.doesNotMatch(r['Alma 6:8'].text, /Comprising chapter 7/);
+});
+
+test('no verse carries a chapter summary, date line, section intro, or footnote entry', () => {
+  const bad = {
+    chapter: /Chapter\s+\d+/,
+    about: /\bAbout\s+(?:(?:a\.d\.|b\.c\.)\s*)?\d/,
+    comprising: /Comprising chapters?/i,
+    definition: /\btg\b|\bheb\b/,
+    citation: /\b\d{1,3}[a-z]\s+(?:See\b|Ps\.|Prov\.|Ne\.|Alma\b|Hel\.|Mosiah\b|Job\b|Heb\.|D&C\b|tg\b|Matt\.|Luke\b|Gen\.|Ex\.)/,
+    zeniff: /The Record of Zeniff|See accounts of/
+  };
+  const hits = [];
+  for (const v of getVerses()) {
+    for (const [name, re] of Object.entries(bad)) {
+      const m = re.exec(v.text);
+      if (m) hits.push(v.ref + ' [' + name + ']: ' + m[0]);
+    }
+  }
+  assert.deepEqual(hits, []);
+});
+
 test('search keeps every hit and offers a Show more button for verses and PDF pages', () => {
   assert.match(html, /id="ddMoreVerses"/);
   assert.match(html, /Show more verses/);
