@@ -127,18 +127,20 @@ Every new web change must go into the Android APK in the same task. Do not
 leave the APK behind the website. The phone app has no service worker, so it
 only gets new files when it is rebuilt.
 
-1. Run the tests: `node --test tests/*.test.mjs`.
-2. Build the web files for the app: `node tools/build-www.mjs mobile/www`.
-3. Copy them into the Android project: `cd mobile && npx cap sync android`.
-4. Bump `versionCode` by 1 and set a new `versionName` in
-   `mobile/android/app/build.gradle`.
-5. Build the signed release APK: `cd mobile/android && ./gradlew assembleRelease --no-daemon`.
-   Use JDK 21 and Android SDK platform 37.
-6. Check the APK with `apksigner verify` and `aapt2 dump badging`. Check that
-   `assets/public/` holds the new web files.
-7. Copy the APK to `release/deepdive-android-beta-N.apk`, create the SHA-256
-   hash, and publish a new pre-release on GitHub with tag `android-beta-N`.
+1. Commit and push the tests and web changes: `node --test tests/*.test.mjs`.
+2. Run the release tool with JDK 21 and Android SDK platform 37:
+   ```
+   node tools/release-android.mjs
+   ```
+   The tool bumps `versionCode` and `versionName` in
+   `mobile/android/app/build.gradle`, builds `mobile/www`, copies the web files
+   into the Android assets folder, builds and signs the release APK, checks it
+   with `apksigner` and `aapt2`, copies it to
+   `release/deepdive-android-beta-N.apk`, creates the GitHub pre-release
+   `android-beta-N`, uploads the APK, and checks the published SHA-256.
    Keep the old releases for testers who have not updated yet.
+3. Check on an Android emulator or phone: launch, English and Spanish search,
+   backup export and restore, and offline use.
 
 Keep `mobile/android/deepdive-beta.jks` and
 `mobile/android/keystore.properties` safe and out of git. Every update must be

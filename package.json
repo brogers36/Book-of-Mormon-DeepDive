@@ -1,0 +1,13 @@
+{
+  "name": "book-of-mormon-deepdive-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser smoke test tools for Book of Mormon DeepDive",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:smoke": "node tests-e2e/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

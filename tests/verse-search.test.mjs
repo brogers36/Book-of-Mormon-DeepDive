@@ -265,6 +265,43 @@ test('search finds common word forms such as say/said/saith, come/came, and spea
   assert.equal(VS.search(all, 'zzzznotaword').length, 0);
 });
 
+test('English search finds more irregular verb forms and plural nouns', () => {
+  const all = getVerses();
+  assert.ok(VS.variants('believe').includes('believed'));
+  assert.ok(VS.variants('believed').includes('believe'));
+  assert.ok(VS.variants('children').includes('child'));
+  assert.ok(VS.variants('wept').includes('weep'));
+  assert.ok(VS.variants('shown').includes('show'));
+  assert.ok(VS.search(all, 'believe').some(h => h.ref === 'Alma 3:11'));
+  assert.ok(VS.search(all, 'weep').some(h => h.ref === 'Jacob 5:41'));
+  assert.ok(VS.search(all, 'show').some(h => h.ref === 'Ether 3:26'));
+  assert.ok(VS.search(all, 'know').some(h => h.ref === 'Alma 19:17'));
+  assert.ok(VS.search(all, 'child').some(h => h.ref === '2 Nephi 25:6'));
+  assert.ok(VS.search(all, 'man').some(h => h.ref === 'Alma 30:17'));
+  const snip = VS.snippet(byRef()['Jacob 5:41'].text, 'weep');
+  assert.match(snip, /wept/i, 'the snippet must center on the matched word form');
+  assert.equal(VS.search(all, 'zzzznotaword').length, 0);
+});
+
+test('Spanish search matches plural, gender, and verb forms', () => {
+  const es = getEsVerses();
+  assert.ok(VS.variantsEs('oraciones').includes('oracion'));
+  assert.ok(VS.variantsEs('oracion').includes('oraciones'));
+  const singular = VS.searchEs(es, 'oracion').map(h => h.ref);
+  const plural = VS.searchEs(es, 'oraciones').map(h => h.ref);
+  assert.ok(singular.includes('Mosiah 27:14'), 'oracion must find a verse with oraciones');
+  assert.ok(plural.includes('2 Nephi 4:24'), 'oraciones must find a verse with oracion');
+  assert.ok(VS.variantsEs('hija').includes('hijo') && VS.variantsEs('hija').includes('hijos'));
+  assert.ok(VS.searchEs(es, 'arrepentimiento').some(h => h.ref === 'Mosiah 26:35'), 'arrepentimiento must find arrepintieron');
+  assert.ok(VS.variantsEs('ciudades').includes('ciudad'));
+  assert.deepEqual(VS.variantsEs('fe'), ['fe']);
+  const fe = VS.searchEs(es, 'fe');
+  assert.ok(fe.length > 0 && fe.every(h => /\bfe\b/i.test(h.text)), 'fe must still match the whole word only');
+  const sn = VS.snippet(es.find(v => v.ref === '2 Nephi 4:24').text, 'oraciones', 40, 80, true, 'es');
+  assert.match(sn, /oraci[oó]n/i, 'the Spanish snippet must center on the matched form');
+  assert.equal(VS.searchEs(es, 'zzzznotaword').length, 0);
+});
+
 test('Spanish search reads the Spanish verse text and ignores accents', () => {
   const es = getEsVerses();
   const caridad = VS.searchEs(es, 'caridad');

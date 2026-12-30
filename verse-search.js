@@ -239,7 +239,7 @@
   /* Common forms of the same verb in the 2013 text, modern and archaic.
      Searching "say" also finds "said" and "saith", and "come" finds
      "came", so a natural query does not miss the older wording. */
-  var FORM_TABLE = 'say says said saith sayest sayeth saying|speak speaks spake spoke spoken speaketh speaking|come comes came cometh coming|go goes went gone goeth going|give gives gave given giveth giving|take takes took taken taketh taking|make makes made maketh making|know knows knew known knoweth knowing knowest|see sees saw seen seeth seeing|hear hears heard heareth hearing|do does did done doth doeth doing dost didst|have has had hath hast having|eat eats ate eaten eating|fall falls fell fallen falling|find finds found finding|think thinks thought thinking|bring brings brought bringing|buy buys bought buying|teach teaches taught teaching|keep keeps kept keeping|send sends sent sending|build builds built building|write writes wrote written writing|rise rises rose risen rising|arise arises arose arisen arising|run runs ran running|sit sits sat sitting|stand stands stood standing|understand understands understood understanding|lay lays laid laying|lead leads led leading|flee flees fled fleeing|bear bears bore born borne bare bearing|beat beats beaten beating|become becomes became becoming|begin begins began begun beginning|bind binds bound binding|break breaks broke broken breaking|choose chooses chose chosen choosing|draw draws drew drawn drawing|drive drives drove driven driving|forget forgets forgot forgotten forgetting|forsake forsakes forsook forsaken forsaking|grow grows grew grown growing|hide hides hid hidden hiding|hold holds held holding|lose loses lost losing|meet meets met meeting|pay pays paid paying|seek seeks sought seeking|sell sells sold selling|shake shakes shook shaken shaking|slay slays slew slain slaying|sleep sleeps slept sleeping|steal steals stole stolen stealing|strike strikes struck stricken striking|swear swears sware sworn swearing|throw throws threw thrown throwing|wake wakes woke woken waking|wear wears wore worn wearing|win wins won winning|smite smites smote smitten smiting|partake partakes partook partaken partaking|work works worked wrought working worketh|cleave cleaves clave cleft cloven cleaving|shall shalt|will wilt|can canst';
+  var FORM_TABLE = 'say says said saith sayest sayeth saying|speak speaks spake spoke spoken speaketh speaking|come comes came cometh coming|go goes went gone goeth going|give gives gave given giveth giving|take takes took taken taketh taking|make makes made maketh making|know knows knew known knoweth knowing knowest|see sees saw seen seeth seeing|hear hears heard heareth hearing|do does did done doth doeth doing dost didst|have has had hath hast having|eat eats ate eaten eating|fall falls fell fallen falling|find finds found finding|think thinks thought thinking|bring brings brought bringing|buy buys bought buying|teach teaches taught teaching|keep keeps kept keeping|send sends sent sending|build builds built building|write writes wrote written writing|rise rises rose risen rising|arise arises arose arisen arising|run runs ran running|sit sits sat sitting|stand stands stood standing|understand understands understood understanding|lay lays laid laying|lead leads led leading|flee flees fled fleeing|bear bears bore born borne bare bearing|beat beats beaten beating|become becomes became becoming|begin begins began begun beginning|bind binds bound binding|break breaks broke broken breaking|choose chooses chose chosen choosing|draw draws drew drawn drawing|drive drives drove driven driving|forget forgets forgot forgotten forgetting|forsake forsakes forsook forsaken forsaking|grow grows grew grown growing|hide hides hid hidden hiding|hold holds held holding|lose loses lost losing|meet meets met meeting|pay pays paid paying|seek seeks sought seeking|sell sells sold selling|shake shakes shook shaken shaking|slay slays slew slain slaying|sleep sleeps slept sleeping|steal steals stole stolen stealing|strike strikes struck stricken striking|swear swears sware sworn swearing|throw throws threw thrown throwing|wake wakes woke woken waking|wear wears wore worn wearing|win wins won winning|smite smites smote smitten smiting|partake partakes partook partaken partaking|work works worked wrought working worketh|cleave cleaves clave cleft cloven cleaving|shall shalt should|will wilt would|can canst could|abide abode abideth abiding|answer answers answered answerest answereth answering|appear appears appeared appeareth appearing|ask asks asked askest asketh asking|baptize baptizes baptized baptizest baptizeth baptizing|believe believes believed believest believeth believing|bless blesses blessed blessest blesseth blessing|call calls called callest calleth calling|carry carries carried carrying|cast casts casteth casting|command commands commanded commandest commandeth commanding|confess confesses confessed confessest confesseth confessing|cry cries cried criest crieth crying|deliver delivers delivered deliverest delivereth delivering|deny denies denied denying|depart departs departed departing|descend descends descended descendedst descending|destroy destroys destroyed destroyeth destroying|die dies died diest dieth dying|dwell dwells dwelt dwellest dwelleth dwelling|endure endures endured endurest endureth enduring|enter enters entered entereth entering|establish establishes established establishest establisheth establishing|fear fears feared fearest feareth fearing|feel feels felt feelest feeling|fight fights fought fighting|fill fills filled fillest filleth filling|follow follows followed followest followeth following|forgive forgives forgave forgiven forgivest forgiveth forgiving|gather gathers gathered gatherest gathereth gathering|grant grants granted grantest granteth granting|heal heals healed healest healeth healing|help helps helped helpest helpeth helping|hope hopes hoped hopest hopeth hoping|humble humbles humbled humblest humbleth humbling|inherit inherits inherited inheriteth inheriting|judge judges judged judgest judgeth judging|kill kills killed killest killeth killing|learn learns learned learnt learning|lift lifts lifted liftest lifteth lifting|live lives lived livest liveth living|look looks looked lookest looketh looking|love loves loved lovest loveth loving|obey obeys obeyed obeyest obeyeth obeying|offer offers offered offerest offereth offering|open opens opened openeth opening|overcome overcomes overcame overcome overcoming|pray prays prayed prayest prayeth praying|preach preaches preached preachest preacheth preaching|promise promises promised promisest promiseth promising|prophesy prophesies prophesied prophesieth prophesying|put puts putting|read reads read reading|receive receives received receivest receiveth receiving|redeem redeems redeemed redeemest redeemeth redeeming|rejoice rejoices rejoiced rejoicest rejoiceth rejoicing|remember remembers remembered rememberest remembereth remembering|repent repents repented repentest repenteth repenting|save saves saved savest saveth saving|search searches searched searchest searcheth searching|serve serves served servest serveth serving|show shows showed shown showest showeth showing|sing sings sang sung singing|sow sows sowed sown sowing|spare spares spared sparing|suffer suffers suffered sufferest suffereth suffering|testify testifies testified testifieth testifying|thank thanks thanked thankest thanketh thanking|trust trusts trusted trusting|turn turns turned turneth turning|walk walks walked walketh walking|weep weeps wept weeping|worship worships worshipped worshiped worshippeth worshipping worshiping|man men|woman women|child children|thief thieves|wife wives|foot feet';
   var FORM_INDEX = Object.create(null);
   (function () {
     var rows = FORM_TABLE.split('|');
@@ -286,6 +286,41 @@
     return hits;
   }
 
+  /* Spanish word forms. Keys are accent-free and lowercase, like esKey().
+     A query in any form finds the other forms of the same word. */
+  var FORM_TABLE_ES = 'orar orando oraba oraban orare orara|oracion oraciones|arrepentir arrepiente arrepienten arrepentia arrepentian arrepintio arrepintieron arrepienta arrepientan arrepentido arrepentida arrepentidos arrepentidas arrepentimiento arrepentimientos|bautizar bautiza bautizan bautizo bautizaron bautizaba bautizaban bautizado bautizada bautizados bautizadas bautizando bautismo bautismos|bendecir bendice bendicen bendijo bendijeron bendecia bendecido bendecida bendecidos bendecidas bendiciendo bendicion bendiciones bendito bendita benditos benditas|mandar manda mandan mando mandaron mandaba mandado mandada mandados mandadas mandando mandamiento mandamientos|guardar guarda guardan guardo guardaron guardaba guardado guardada guardados guardadas guardando|salvar salva salvan salvo salvaron salvaba salvado salvada salvados salvadas salvando salvacion salvador|redimir redime redimen redimio redimieron redimido redimida redimidos redimidas redimiendo redentor redencion|predicar predica predican predico predicaron predicaba predicado predicada predicados predicadas predicando predicacion|ensenar ensena ensenan enseno ensenaron ensenaba ensenado ensenada ensenados ensenadas ensenando ensenanza ensenanzas|testificar testifica testifican testifico testificaron testificado testificando testimonio testimonios|sanar sana sanan sano sanaron sanado sanada sanados sanadas sanando sanacion|pecar peca pecan peco pecaron pecado pecados pecador pecadores pecadora pecadoras pecando|amar ama aman amo amaron amaba amado amada amados amadas amando amor amores|temer teme temen temio temieron temido temiendo temor temores|obedecer obedece obedecen obedecio obedecieron obedecia obedecido obediencia obediente obedientes obedeciendo|alabar alaba alaban alabo alabaron alabado alabando alabanza alabanzas|servir sirve sirven sirvio sirvieron servia servian servido sirviendo servicio servicios|seguir sigue siguen siguio siguieron seguia seguian seguido siguiendo|pedir pide piden pidio pidieron pedia pedian pedido pedida pedidos pedidas pidiendo peticion peticiones|morir muere mueren murio murieron muerto muerta muertos muertas muriendo muerte muertes|nacer nace nacen nacio nacieron nacido nacida nacidos nacidas naciendo nacimiento|caer cae caen cayo cayeron caido caida caidos caidas cayendo|traer trae traen trajo trajeron trayendo traido traida traidos traidas|poner pone ponen puso pusieron pondra pondran poniendo puesto puesta puestos puestas|conocer conoce conocen conocio conocieron conocia conocido conocida conocidos conocidas conociendo conocimiento conocimientos|escoger escoge escogen escogio escogieron escogido escogida escogidos escogidas escogiendo elegir elige eligen eligio eligieron elegido elegida elegidos elegidas eligiendo|levantar levanta levantan levanto levantaron levantado levantada levantados levantadas levantando|juzgar juzga juzgan juzgo juzgaron juzgado juzgando juicio juicios juez jueces|creer cree creen creia creian creyo creyeron creera creeran creyendo creido creida creidos|venir viene vienen venia venian vinieron vendra vendran viniendo|ir va van iba iban yendo vaya vayan|tener tiene tienen tenia tenian tuvo tuvieron tendra tendran teniendo|hacer hace hacen hacia hacian hizo hicieron hara haran haciendo hecho hecha hechos hechas|decir dice dicen decia decian dijo dijeron dira diran diciendo dicho dicha dichos dichas|ver ve ven veia veian vio vieron vera veran viendo visto vista vistos vistas|dar da dan daba daban dio dieron dara daran dando dado dada dados dadas|recibir recibe reciben recibio recibieron recibiendo recibido recibida recibidos recibidas|huir huye huyen huyo huyeron huyendo|oir oye oyen oyo oyeron oyendo oido|trabajar trabaja trabajan trabajo trabajaron trabajado trabajando trabajos|reinar reina reinan reino reinaron reinado reinando rey reyes reinas|profetizar profetiza profetizan profetizo profetizaron profetizado profetizando profeta profetas profecia profecias|discipulo discipulos discipula discipulas|angel angeles|hombre hombres|mujer mujeres|hijo hija hijos hijas|hermano hermana hermanos hermanas|padre padres madre madres|senor senora senores|santo santa santos santas|justo justa justos justas|malo mala malos malas|bueno buena buenos buenas|perfecto perfecta perfectos perfectas|siervo sierva siervos siervas|vivo viva vivos vivas|ley leyes';
+  var ES_INDEX = Object.create(null);
+  (function () {
+    var rows = FORM_TABLE_ES.split('|');
+    for (var i = 0; i < rows.length; i++) {
+      var forms = rows[i].split(' ');
+      for (var j = 0; j < forms.length; j++) if (forms[j] && !ES_INDEX[forms[j]]) ES_INDEX[forms[j]] = forms;
+    }
+  })();
+  /* All forms of a Spanish word, or simple plural/singular pairs for words
+     outside the table (oracion/oraciones, palabra/palabras, luz/luces). */
+  function variantsEs(term) {
+    var k = esKey(term);
+    if (!k) return [];
+    var out = [], seen = Object.create(null);
+    function add(x) { if (x && !seen[x]) { seen[x] = 1; out.push(x); } }
+    add(k);
+    if (Object.prototype.hasOwnProperty.call(ES_INDEX, k)) {
+      var forms = ES_INDEX[k];
+      for (var i = 0; i < forms.length; i++) add(forms[i]);
+    }
+    if (k.length >= 4) {
+      if (/[aeiou]$/.test(k)) add(k + 's');
+      else if (!/s$/.test(k)) add(k + 'es');
+      if (/[aeiou]s$/.test(k)) add(k.slice(0, -1));
+      if (/[^aeiou]es$/.test(k) && k.length >= 6) add(k.slice(0, -2));
+      if (/ces$/.test(k)) add(k.slice(0, -3) + 'z');
+      if (/z$/.test(k)) add(k.slice(0, -1) + 'ces');
+    }
+    if (!out.length) add(k);
+    return out;
+  }
+
   /* Spanish search: lowercase, drop accents, and match whole words. */
   function esKey(text) {
     return String(text == null ? '' : text).toLowerCase()
@@ -295,14 +330,25 @@
   function searchEs(verses, query) {
     var q = esKey(query);
     if (!q || !verses || !verses.length) return [];
-    var terms = q.split(' ').filter(Boolean), hits = [];
+    var terms = q.split(' ').filter(Boolean), groups = terms.map(variantsEs), hits = [];
     for (var i = 0; i < verses.length; i++) {
       var v = verses[i], padded = ' ' + esKey(v.text) + ' ';
       var all = true;
-      for (var k = 0; k < terms.length; k++) if (padded.indexOf(' ' + terms[k] + ' ') < 0) { all = false; break; }
+      for (var k = 0; k < groups.length; k++) {
+        var g = groups[k], found = false;
+        for (var a = 0; a < g.length; a++) if (padded.indexOf(' ' + g[a] + ' ') >= 0) { found = true; break; }
+        if (!found) { all = false; break; }
+      }
       if (!all) continue;
       var n = countOccurrences(padded, ' ' + q + ' ') * 4;
-      for (var j = 0; j < terms.length; j++) n += countOccurrences(padded, ' ' + terms[j] + ' ');
+      for (var j = 0; j < groups.length; j++) {
+        var best = 0;
+        for (var b = 0; b < groups[j].length; b++) {
+          var c = countOccurrences(padded, ' ' + groups[j][b] + ' ');
+          if (c > best) best = c;
+        }
+        n += best;
+      }
       hits.push({ ref: v.ref, book: v.book, ch: v.ch, v: v.v, text: v.text, page: v.page, order: v.order, n: n });
     }
     hits.sort(function (a, b) { return b.n - a.n || a.order - b.order; });
@@ -494,11 +540,35 @@
     return out.join(' ').replace(/\s{2,}/g, ' ').trim();
   }
 
-  function snippet(text, query, before, after, noStrip) {
+  var ES_ACC = { a: 'a\u00e1\u00e0', e: 'e\u00e9\u00e8', i: 'i\u00ed\u00ec', o: 'o\u00f3\u00f2', u: 'u\u00fa\u00f9\u00fc', n: 'n\u00f1' };
+  function esPattern(term) {
+    return String(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[aeioun]/g, function (c) { return '[' + ES_ACC[c] + ']'; });
+  }
+  function esPhrasePattern(phrase) {
+    return esKey(phrase).split(' ').filter(Boolean).map(esPattern).join('\\s+');
+  }
+
+  function snippet(text, query, before, after, noStrip, lang) {
     var t = noStrip ? String(text == null ? '' : text).replace(/\s+/g, ' ').trim() : stripFootnotes(text);
     var low = lower(t), q = lower(query).replace(/\s+/g, ' ').trim();
     before = before == null ? 70 : before; after = after == null ? 120 : after;
     var at = q ? low.indexOf(q) : -1;
+    if (at < 0 && lang === 'es') {
+      try {
+        var pm = q ? new RegExp(esPhrasePattern(q), 'i').exec(low) : null;
+        if (pm) at = pm.index;
+        else {
+          var sterms = esKey(query).split(' ').filter(Boolean);
+          for (var si = 0; si < sterms.length; si++) {
+            var sv = variantsEs(sterms[si]);
+            for (var sa = 0; sa < sv.length; sa++) {
+              var sm = new RegExp('\\b' + esPattern(sv[sa]) + '\\b', 'i').exec(low);
+              if (sm && (at < 0 || sm.index < at)) at = sm.index;
+            }
+          }
+        }
+      } catch (e) {}
+    }
     if (at < 0) {
       var terms = q.split(' ');
       for (var i = 0; i < terms.length; i++) {
@@ -639,5 +709,5 @@
     return base + '&id=p' + m[3] + '#p' + m[3];
   }
 
-  return { build: build, search: search, searchEs: searchEs, esKey: esKey, variants: variants, snippet: snippet, stripFootnotes: stripFootnotes, verseUrl: verseUrl, searchKey: searchKey, translateQuery: translateQuery, BOOKS: SLUGS };
+  return { build: build, search: search, searchEs: searchEs, esKey: esKey, variants: variants, variantsEs: variantsEs, snippet: snippet, stripFootnotes: stripFootnotes, verseUrl: verseUrl, searchKey: searchKey, translateQuery: translateQuery, BOOKS: SLUGS };
 });

@@ -27,6 +27,8 @@ node tools/check-verses.mjs
 
 It reads every verse from the built-in PDF text and every verse from `verse-search-es.js`, then compares all 6,604 verses with the official Church page in each language. Usage: `--lang=eng`, `--lang=spa`, or `--lang=both` (the default). The English check compares words and ignores space around dashes and hyphens; the Spanish check compares the exact text. It exits with code 1 on any mismatch. The weekly GitHub Action runs it too.
 
+When a weekly check fails, the action opens an issue titled "Weekly source check failed". Later failures add a comment to that issue. When both checks pass again, the action adds a comment and closes the issue. The same result appears in the run's job summary.
+
 `tests/verse-search.test.mjs` holds a SHA-256 snapshot of both checked texts. When a text fix is on purpose, run `check-verses.mjs` first, then update the two hashes in that test. The Spanish text file `verse-search-es.js` is built from the official pages; do not edit it by hand.
 
 `tests/cache-version.test.mjs` fails when a web asset changes without a new cache name in `sw.js` or a new `?v=` number in `index.html`. Bump one of them before you commit. On GitHub, `.github/workflows/test.yml` runs the whole test suite on every push and pull request, so the same test also checks commits. The workflow actions are pinned to full commit hashes.
@@ -62,9 +64,44 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 `daily-drop.js` holds 30 short items (quick lessons, Book of Mormon facts, scriptures, and ideas to try) with English and Spanish text. Home shows one item each day in a pop-up, once per local calendar day (saved in `localStorage` as `deepdive-daily-seen`). The button **Today’s spiritual drop** on Home opens the same item again. The pop-up waits while a tutorial or another dialog is open.
 
+## Release an Android beta
+
+Run this script with JDK 21, Android SDK 37, the Android project (`mobile/`), and the signing key in place:
+
+```
+node tools/release-android.mjs
+```
+
+It does the whole release in one step:
+
+1. Raises `versionCode` by 1 and sets `versionName` to `1.0.0-beta-<versionCode>` in `mobile/android/app/build.gradle`.
+2. Builds `mobile/www` with `tools/build-www.mjs`, copies the web files into the Android assets folder, and compares every copied file.
+3. Builds the signed release APK with `./gradlew assembleRelease --no-daemon`.
+4. Checks the APK with `apksigner` and `aapt2`: package name, version, and a signing certificate that matches the previous beta.
+5. Copies the APK to `release/deepdive-android-beta-<N>.apk` and writes `release/deepdive-android-beta-<N>.json` with the APK hash, signer, and web file hashes.
+6. Creates the GitHub pre-release `android-beta-<N>`, uploads the APK, downloads it again, and checks that the SHA-256 matches the local file.
+
+Options: `--skip-upload` builds and checks the APK only. `--no-bump` keeps the current version. `--allow-dirty` allows uncommitted tracked changes.
+
+`tests/android-release.test.mjs` fails when a web file changes without a new version and a built APK (when `mobile/` and `release/` are present). It also checks that each release APK matches its recorded SHA-256.
+
+## Browser smoke test
+
+`tests-e2e/smoke.mjs` starts a local server, opens the real app in headless Chromium, and checks that the page loads with no errors, English phrase search finds Moroni 7:45, word forms highlight related words, backup export and restore work, the service worker caches the app for offline use, and Spanish search works.
+
+Run it locally:
+
+```
+npm ci
+npx playwright install chromium
+node tests-e2e/smoke.mjs
+```
+
+The Tests workflow also runs it in a `smoke` job on every push and pull request.
+
 ## More results
 
-The Topics study page and Search show the first results and add **Show more verses**, **Show more topics**, or **Show more PDF pages** buttons when more matches exist. English verse search also finds common forms of the same verb: `say` finds `said` and `saith`, `come` finds `came`, and `speak` finds `spake`. The groups are in `FORM_TABLE` in `verse-search.js`. `TopicWeb.build` returns every matching topic; the page shows six at first.
+The Topics study page and Search show the first results and add **Show more verses**, **Show more topics**, or **Show more PDF pages** buttons when more matches exist. English verse search also finds common forms of the same verb and noun: `say` finds `said` and `saith`, `come` finds `came`, `speak` finds `spake`, `believe` finds `believed`, `weep` finds `wept`, and `child` finds `children`. The groups are in `FORM_TABLE` in `verse-search.js`. Spanish search finds plural and singular pairs (`oraciones` finds `oración`), gender pairs (`hija` finds `hijo`), and common verb forms (`arrepentimiento` finds `arrepintieron`); the groups are in `FORM_TABLE_ES`, and simple plural pairs such as `ciudad`/`ciudades` and `luz`/`luces` work without a group. Spanish search still matches whole words only, so `fe` does not match `perfecto`. `TopicWeb.build` returns every matching topic; the page shows six at first.
 
 ## Backup and restore
 
