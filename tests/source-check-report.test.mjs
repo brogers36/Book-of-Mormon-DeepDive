@@ -80,3 +80,14 @@ test('applyIssueAction creates an issue when none is open and closes it after a 
   assert.equal(calls[1].method, 'PATCH');
   assert.equal(calls[1].body.state, 'closed');
 });
+
+test('the weekly source workflow reports failures in an issue and stays red', () => {
+  const yaml = readFileSync(join(root, '.github/workflows/source-check.yml'), 'utf8');
+  assert.match(yaml, /permissions:\s*\n\s*contents:\s*read\s*\n\s*issues:\s*write/);
+  assert.match(yaml, /continue-on-error:\s*true/);
+  assert.match(yaml, /node tools\/report-source-check\.mjs/);
+  assert.match(yaml, /SOURCES_OUTCOME:\s*\$\{\{\s*steps\.sources\.outcome\s*\}\}/);
+  assert.match(yaml, /VERSES_OUTCOME:\s*\$\{\{\s*steps\.verses\.outcome\s*\}\}/);
+  assert.match(yaml, /if:\s*always\(\)/);
+  assert.match(yaml, /GITHUB_TOKEN:\s*\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}/);
+});

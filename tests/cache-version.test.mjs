@@ -86,6 +86,8 @@ test('the GitHub workflows run the tests and pin every action to a full commit h
   assert.match(tests, /fetch-depth:\s*0/, 'the cache test needs history to compare commits');
   assert.match(tests, /pull_request:/);
   assert.match(tests, /push:/);
+  assert.match(tests, /npm ci/);
+  assert.match(tests, /node tests-e2e\/smoke\.mjs/);
   const sources = readFileSync(join(dir, 'source-check.yml'), 'utf8');
   assert.match(sources, /node tools\/check-sources\.mjs/);
   assert.match(sources, /node tools\/check-verses\.mjs/, 'the weekly source check must check every verse');
