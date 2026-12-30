@@ -66,7 +66,7 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 ## Release an Android beta
 
-Run this script with JDK 21, Android SDK 37, the Android project (`mobile/`), and the signing key in place. Install the Capacitor plugin packages once first:
+Run this script with JDK 21, Android SDK 37, the Android project (`mobile/`), and the signing key in place. The Android Java source is tracked at `tools/android/MainActivity.java`. The rest of `mobile/` (Gradle files, keystore, local paths) stays out of git. A fresh clone must create the Android project first (Capacitor `add android`), then install the Capacitor plugin packages once:
 
 ```
 cd mobile && npm ci && cd ..
@@ -77,14 +77,15 @@ It does the whole release in one step:
 
 1. Raises `versionCode` by 1 and sets `versionName` to `1.0.0-beta-<versionCode>` in `mobile/android/app/build.gradle`.
 2. Builds `mobile/www` with `tools/build-www.mjs`, copies the web files into the Android assets folder, and compares every copied file.
-3. Builds the signed release APK with `./gradlew assembleRelease --no-daemon`.
-4. Checks the APK with `apksigner` and `aapt2`: package name, version, and a signing certificate that matches the previous beta.
-5. Copies the APK to `release/deepdive-android-beta-<N>.apk` and writes `release/deepdive-android-beta-<N>.json` with the APK hash, signer, and web file hashes.
-6. Creates the GitHub pre-release `android-beta-<N>`, uploads the APK, downloads it again, and checks that the SHA-256 matches the local file.
+3. Copies the tracked `tools/android/MainActivity.java` to `mobile/android/app/src/main/java/com/brogers36/deepdive/MainActivity.java` and fails if the `DeepDiveNative.saveBackup` bridge is missing.
+4. Builds the signed release APK with `./gradlew assembleRelease --no-daemon`.
+5. Checks the APK with `apksigner` and `aapt2`: package name, version, and a signing certificate that matches the previous beta.
+6. Copies the APK to `release/deepdive-android-beta-<N>.apk` and writes `release/deepdive-android-beta-<N>.json` with the APK hash, signer, and web file hashes.
+7. Creates the GitHub pre-release `android-beta-<N>`, uploads the APK, downloads it again, and checks that the SHA-256 matches the local file.
 
 Options: `--skip-upload` builds and checks the APK only. `--no-bump` keeps the current version. `--allow-dirty` allows uncommitted tracked changes.
 
-`tests/android-release.test.mjs` fails when a web file changes without a new version and a built APK (when `mobile/` and `release/` are present). It also checks that each release APK matches its recorded SHA-256.
+`tests/android-release.test.mjs` fails when a web file changes without a new version and a built APK (when `mobile/` and `release/` are present). It also checks that each release APK matches its recorded SHA-256, that `tools/android/MainActivity.java` keeps the `DeepDiveNative.saveBackup` bridge, and that the `mobile/` copy matches the tracked file when it is present.
 
 ## Browser smoke test
 
@@ -106,7 +107,7 @@ The Topics study page and Search show the first results and add **Show more vers
 
 ## Backup and restore
 
-The Journal section has **Export all data** and **Restore all data**. The backup file holds every key that starts with `bom-` or `deepdive-`: journal notes, saved verses, study paths and progress, and settings. Restore replaces those keys and reloads the page. On the website, **Export all data** downloads the file. In the Android app, it opens the system Save dialog through the `DeepDiveNative.saveBackup` bridge in `MainActivity.java`, because Android WebView ignores blob downloads; **Restore all data** uses the system file picker. The smaller **Export journal** and **Import journal** buttons still work on notes only.
+The Journal section has **Export all data** and **Restore all data**. The backup file holds every key that starts with `bom-` or `deepdive-`: journal notes, saved verses, study paths and progress, and settings. Restore replaces those keys and reloads the page. On the website, **Export all data** downloads the file. In the Android app, it opens the system Save dialog through the `DeepDiveNative.saveBackup` bridge in `MainActivity.java` (tracked at `tools/android/MainActivity.java`), because Android WebView ignores blob downloads; **Restore all data** uses the system file picker. The smaller **Export journal** and **Import journal** buttons still work on notes only.
 
 ## Standard works in topics
 

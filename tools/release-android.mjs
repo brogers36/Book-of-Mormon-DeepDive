@@ -7,12 +7,14 @@
       in mobile/android/app/build.gradle (unless --no-bump is given).
    2. Build the web files into mobile/www with tools/build-www.mjs, copy them
       into the Android assets folder, and check every copied file.
-   3. Build the signed release APK with Gradle (JDK 21 and Android SDK 37).
-   4. Verify the APK signature with apksigner, and the package, versionCode,
+   3. Copy the tracked tools/android/MainActivity.java into the Android
+      project and fail if the DeepDiveNative.saveBackup bridge is missing.
+   4. Build the signed release APK with Gradle (JDK 21 and Android SDK 37).
+   5. Verify the APK signature with apksigner, and the package, versionCode,
       and versionName with aapt2. The signer must match the previous beta.
-   5. Copy the APK to release/deepdive-android-beta-<N>.apk and save a small
+   6. Copy the APK to release/deepdive-android-beta-<N>.apk and save a small
       release metadata file with the APK hash and web file hashes.
-   6. Create the GitHub pre-release android-beta-<N>, upload the APK, download
+   7. Create the GitHub pre-release android-beta-<N>, upload the APK, download
       it again, and compare its SHA-256 with the local file.
 
    Environment:
@@ -32,6 +34,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GRADLE_FILE = join(root, 'mobile/android/app/build.gradle');
+const NATIVE_JAVA = 'tools/android/MainActivity.java';
+const MAIN_ACTIVITY = 'mobile/android/app/src/main/java/com/brogers36/deepdive/MainActivity.java';
 const WWW_DIR = join(root, 'mobile/www');
 const ASSETS_DIR = join(root, 'mobile/android/app/src/main/assets/public');
 const APK_BUILT = join(root, 'mobile/android/app/build/outputs/apk/release/app-release.apk');
@@ -73,6 +77,38 @@ export function parseCertSha256(text) {
   const m = text.match(/(?:Signer #\d+\s+|V\d+ Signer:\s+)certificate SHA-256 digest:\s*([0-9a-f]{64})/i);
   if (!m) throw new Error('apksigner output has no certificate SHA-256 digest');
   return m[1].toLowerCase();
+}
+
+/* Android WebView ignores blob downloads, so export needs the native bridge.
+   Keep the JS interface method, its registration, and the Save dialog check. */
+export function hasSaveBackupBridge(javaText) {
+  const method = /@JavascriptInterface\s*(?:@\w+(?:\([^)]*\))?\s*)*public\s+void\s+saveBackup\s*\(\s*String\s+\w+\s*,\s*String\s+\w+\s*\)/.test(javaText);
+  const bridgeClass = /class\s+BackupBridge\b/.test(javaText);
+  const registered = /addJavascriptInterface\s*\(\s*new\s+BackupBridge\s*\(\s*\)\s*,\s*"DeepDiveNative"\s*\)/.test(javaText);
+  const saveDialog = /new\s+ActivityResultContracts\.CreateDocument\s*\(\s*"application\/json"\s*\)/.test(javaText);
+  return method && bridgeClass && registered && saveDialog;
+}
+
+export function assertSaveBackupBridge(javaText, label = NATIVE_JAVA) {
+  if (!hasSaveBackupBridge(javaText)) {
+    throw new Error(label + ' is missing the DeepDiveNative.saveBackup bridge. Keep the @JavascriptInterface saveBackup method, the addJavascriptInterface registration, and the CreateDocument JSON Save dialog.');
+  }
+}
+
+export function installNativeSource(rootDir) {
+  const src = join(rootDir, NATIVE_JAVA);
+  const dst = join(rootDir, MAIN_ACTIVITY);
+  if (!existsSync(src)) throw new Error('Missing ' + NATIVE_JAVA + ' (the tracked Android MainActivity source)');
+  const java = readFileSync(src, 'utf8');
+  assertSaveBackupBridge(java, NATIVE_JAVA);
+  if (!existsSync(join(rootDir, 'mobile/android'))) {
+    throw new Error('Missing mobile/android. Create the Android project first (see README), then run this tool again.');
+  }
+  mkdirSync(dirname(dst), { recursive: true });
+  copyFileSync(src, dst);
+  if (readFileSync(dst, 'utf8') !== java) throw new Error('Copied ' + MAIN_ACTIVITY + ' differs from ' + NATIVE_JAVA);
+  assertSaveBackupBridge(readFileSync(dst, 'utf8'), MAIN_ACTIVITY);
+  return { from: NATIVE_JAVA, to: MAIN_ACTIVITY };
 }
 
 export function listCoreFiles(rootDir) {
@@ -175,6 +211,12 @@ async function main() {
   }
   const signing = join(root, 'mobile/android/keystore.properties');
   if (!existsSync(signing)) throw new Error('Missing mobile/android/keystore.properties (the signing key stays out of git)');
+  if (!existsSync(join(root, 'mobile/android'))) {
+    throw new Error('Missing mobile/android. Create the Android project first (see README), then run this tool again.');
+  }
+  const nativeSource = join(root, NATIVE_JAVA);
+  if (!existsSync(nativeSource)) throw new Error('Missing ' + NATIVE_JAVA + ' (the tracked Android MainActivity source)');
+  assertSaveBackupBridge(readFileSync(nativeSource, 'utf8'), NATIVE_JAVA);
 
   /* Refuse to release uncommitted web files: the release tag points at main. */
   if (!allowDirty && existsSync(join(root, '.git'))) {
@@ -219,6 +261,10 @@ async function main() {
     if (sha256(readFileSync(src)) !== sha256(readFileSync(dst))) throw new Error('Copied asset differs: ' + rel);
   }
   console.log('Web files copied and checked in ' + relative(root, ASSETS_DIR));
+
+  step('Install Android native source');
+  installNativeSource(root);
+  console.log('Copied ' + NATIVE_JAVA + ' to ' + MAIN_ACTIVITY + ' (saveBackup bridge present)');
 
   step('Build signed release APK');
   const env = gradleEnv();

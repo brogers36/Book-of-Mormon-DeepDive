@@ -146,6 +146,11 @@ Keep `mobile/android/deepdive-beta.jks` and
 `mobile/android/keystore.properties` safe and out of git. Every update must be
 signed with the same key.
 
+The Android Java source is tracked at `tools/android/MainActivity.java`. It
+holds the `DeepDiveNative.saveBackup` bridge for backup export. The release
+tool copies it into `mobile/android/app/src/main/java/com/brogers36/deepdive/MainActivity.java`
+before each build and fails if the bridge is missing.
+
 ## Known risks
 
 - The app name and topic text quote the Book of Mormon and Church leaders.

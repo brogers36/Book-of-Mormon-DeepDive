@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import {
   readVersion, bumpGradleVersion, parseBadging, parseCertSha256,
-  listCoreFiles, webFileHashes, sha256
+  listCoreFiles, webFileHashes, sha256,
+  hasSaveBackupBridge, assertSaveBackupBridge, installNativeSource
 } from '../tools/release-android.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +50,56 @@ test('the release tool hashes every web file listed in CORE', () => {
   const hashes = webFileHashes(root);
   assert.deepEqual(Object.keys(hashes).sort(), core.slice().sort());
   assert.equal(hashes['index.html'], sha256(readFileSync(join(root, 'index.html'))));
+});
+
+test('the tracked Android activity keeps the DeepDiveNative.saveBackup bridge', () => {
+  const stored = join(root, 'tools/android/MainActivity.java');
+  assert.ok(existsSync(stored), 'the Android MainActivity source must be tracked in tools/android/');
+  const java = readFileSync(stored, 'utf8');
+  assert.ok(hasSaveBackupBridge(java), 'tools/android/MainActivity.java needs the DeepDiveNative.saveBackup bridge');
+  assert.doesNotThrow(() => assertSaveBackupBridge(java));
+  const noAnnotation = java.replace(/@JavascriptInterface\s*\n\s*public void saveBackup/, 'public void saveBackup');
+  assert.equal(hasSaveBackupBridge(noAnnotation), false, 'saveBackup must stay a @JavascriptInterface method');
+  assert.throws(() => assertSaveBackupBridge(noAnnotation, 'MainActivity.java'), /saveBackup bridge/);
+  assert.equal(hasSaveBackupBridge(java.replace('"DeepDiveNative"', '"OtherBridge"')), false, 'the JS bridge name must stay DeepDiveNative');
+  assert.equal(hasSaveBackupBridge(java.replace(/new ActivityResultContracts\.CreateDocument\("application\/json"\)/, 'null')), false, 'saveBackup must use the system CreateDocument JSON Save dialog');
+  assert.equal(hasSaveBackupBridge('class MainActivity {}'), false);
+
+  /* When the local Android project exists, its copy must match the tracked file. */
+  const local = join(root, 'mobile/android/app/src/main/java/com/brogers36/deepdive/MainActivity.java');
+  if (existsSync(local)) {
+    const localJava = readFileSync(local, 'utf8');
+    assert.ok(hasSaveBackupBridge(localJava), 'mobile/ MainActivity.java is missing the saveBackup bridge; run tools/release-android.mjs or copy tools/android/MainActivity.java');
+    assert.equal(localJava, java, 'mobile/ MainActivity.java must match the tracked copy in tools/android/MainActivity.java');
+  }
+});
+
+test('release install copies the tracked MainActivity into the Android project and fails without the bridge', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'deepdive-native-'));
+  try {
+    const stored = join(root, 'tools/android/MainActivity.java');
+    const tmpStored = join(tmp, 'tools/android/MainActivity.java');
+    const targetDir = join(tmp, 'mobile/android/app/src/main/java/com/brogers36/deepdive');
+    const target = join(targetDir, 'MainActivity.java');
+    mkdirSync(dirname(tmpStored), { recursive: true });
+    mkdirSync(targetDir, { recursive: true });
+    copyFileSync(stored, tmpStored);
+    writeFileSync(target, 'package com.brogers36.deepdive;\npublic class MainActivity {}\n');
+
+    installNativeSource(tmp);
+    assert.equal(readFileSync(target, 'utf8'), readFileSync(stored, 'utf8'), 'the project copy must match the tracked source');
+
+    writeFileSync(tmpStored, 'package com.brogers36.deepdive;\npublic class MainActivity {}\n');
+    writeFileSync(target, 'keep');
+    assert.throws(() => installNativeSource(tmp), /saveBackup bridge/);
+    assert.equal(readFileSync(target, 'utf8'), 'keep', 'broken source must not overwrite the project copy');
+
+    copyFileSync(stored, tmpStored);
+    rmSync(join(tmp, 'mobile/android'), { recursive: true, force: true });
+    assert.throws(() => installNativeSource(tmp), /Missing mobile\/android/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('a web file change needs a new version and a matching built APK', () => {
