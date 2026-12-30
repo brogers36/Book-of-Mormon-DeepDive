@@ -9,12 +9,26 @@ on:
 jobs:
   check-sources:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Check every context note quote and link
+        id: sources
+        continue-on-error: true
         run: node tools/check-sources.mjs
       - name: Check every verse against the official text
+        id: verses
+        continue-on-error: true
         run: node tools/check-verses.mjs
+      - name: Report the result in a GitHub issue and job summary
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCES_OUTCOME: ${{ steps.sources.outcome }}
+          VERSES_OUTCOME: ${{ steps.verses.outcome }}
+        run: node tools/report-source-check.mjs
