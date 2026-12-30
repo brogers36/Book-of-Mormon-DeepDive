@@ -17,3 +17,16 @@ jobs:
           node-version: 22
       - name: Run the tests
         run: node --test tests/*.test.mjs
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Install the browser test tool
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run the browser smoke test
+        run: node tests-e2e/smoke.mjs
