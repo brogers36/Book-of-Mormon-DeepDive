@@ -66,9 +66,10 @@ The script exits with code 1 when an English quote or its link fails. Lines that
 
 ## Release an Android beta
 
-Run this script with JDK 21, Android SDK 37, the Android project (`mobile/`), and the signing key in place:
+Run this script with JDK 21, Android SDK 37, the Android project (`mobile/`), and the signing key in place. Install the Capacitor plugin packages once first:
 
 ```
+cd mobile && npm ci && cd ..
 node tools/release-android.mjs
 ```
 

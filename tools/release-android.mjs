@@ -170,6 +170,9 @@ async function main() {
   const allowDirty = args.has('--allow-dirty');
 
   if (!existsSync(GRADLE_FILE)) throw new Error('Missing ' + relative(root, GRADLE_FILE));
+  if (!existsSync(join(root, 'mobile/node_modules'))) {
+    throw new Error('Missing mobile/node_modules. Run "cd mobile && npm ci" first: Gradle needs the Capacitor plugin packages.');
+  }
   const signing = join(root, 'mobile/android/keystore.properties');
   if (!existsSync(signing)) throw new Error('Missing mobile/android/keystore.properties (the signing key stays out of git)');
 
