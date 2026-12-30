@@ -1,5 +1,5 @@
 /* DeepDive offline cache: pre-cache the app shell so the first load can work offline. */
-const CACHE = 'deepdive-v71';
+const CACHE = 'deepdive-v72';
 const CACHE_PREFIX = 'deepdive-';
 const CORE = [
   './',

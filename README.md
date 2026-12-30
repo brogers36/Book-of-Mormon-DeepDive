@@ -106,7 +106,7 @@ The Topics study page and Search show the first results and add **Show more vers
 
 ## Backup and restore
 
-The Journal section has **Export all data** and **Restore all data**. The backup file holds every key that starts with `bom-` or `deepdive-`: journal notes, saved verses, study paths and progress, and settings. Restore replaces those keys and reloads the page. The smaller **Export journal** and **Import journal** buttons still work on notes only.
+The Journal section has **Export all data** and **Restore all data**. The backup file holds every key that starts with `bom-` or `deepdive-`: journal notes, saved verses, study paths and progress, and settings. Restore replaces those keys and reloads the page. On the website, **Export all data** downloads the file. In the Android app, it opens the system Save dialog through the `DeepDiveNative.saveBackup` bridge in `MainActivity.java`, because Android WebView ignores blob downloads; **Restore all data** uses the system file picker. The smaller **Export journal** and **Import journal** buttons still work on notes only.
 
 ## Standard works in topics
 

@@ -385,9 +385,16 @@
     if (exp) exp.onclick = () => {
       let b;
       try { b = collectBackup(); } catch (e) { alert(L('Could not read the saved data.', 'No se pudieron leer los datos guardados.')); return; }
+      const text = JSON.stringify(b, null, 2);
+      const filename = L('bom-deepdive-backup.json', 'respaldo-bom-deepdive.json');
+      /* Android WebView ignores blob downloads, so the Android app hands the
+         file to the system Save dialog through its small native bridge. */
+      if (window.DeepDiveNative && typeof window.DeepDiveNative.saveBackup === 'function') {
+        try { window.DeepDiveNative.saveBackup(filename, text); return; } catch (e) {}
+      }
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' }));
-      a.download = L('bom-deepdive-backup.json', 'respaldo-bom-deepdive.json');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      a.download = filename;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };

@@ -259,6 +259,8 @@ test('a full backup saves and restores every app key', () => {
   assert.match(tools, /bom-deepdive-backup\.json/);
   assert.match(tools, /respaldo-bom-deepdive\.json/);
   assert.match(tools, /location\.reload\(\)/);
+  assert.match(tools, /window\.DeepDiveNative\.saveBackup\(filename, text\)/, 'Android export needs the native Save dialog bridge');
+  assert.ok(tools.indexOf('DeepDiveNative.saveBackup') < tools.indexOf('URL.createObjectURL(new Blob([text]'), 'the native bridge must run before the browser download fallback');
   assert.match(locale, /"Export all data":"Exportar todos los datos"/);
   assert.match(locale, /"Restore all data":"Restaurar todos los datos"/);
   assert.match(locale, /"Back up all app data":"Copia de seguridad de todos los datos de la app"/);
