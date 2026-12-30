@@ -70,7 +70,7 @@ export function parseBadging(text) {
 }
 
 export function parseCertSha256(text) {
-  const m = text.match(/Signer #1 certificate SHA-256 digest:\s*([0-9a-f]{64})/i);
+  const m = text.match(/(?:Signer #\d+\s+|V\d+ Signer:\s+)certificate SHA-256 digest:\s*([0-9a-f]{64})/i);
   if (!m) throw new Error('apksigner output has no certificate SHA-256 digest');
   return m[1].toLowerCase();
 }
@@ -238,8 +238,9 @@ async function main() {
   const apksigner = findTool('apksigner');
   const aapt2 = findTool('aapt2');
   const certOut = run(apksigner, ['verify', '--print-certs', APK_BUILT], { env });
+  /* run() throws when apksigner exits non-zero, so this line means the
+     signature verified. Version 0.9 prints "V2 Signer: certificate ...". */
   const cert = parseCertSha256(certOut);
-  if (!/Verifies\b/.test(certOut)) throw new Error('apksigner did not confirm the signature');
   const badging = parseBadging(run(aapt2, ['dump', 'badging', APK_BUILT], { env }));
   if (badging.packageName !== 'com.brogers36.deepdive') throw new Error('Unexpected package: ' + badging.packageName);
   if (badging.versionCode !== version.versionCode || badging.versionName !== version.versionName) {

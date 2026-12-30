@@ -34,6 +34,8 @@ test('build tool output gives the package version and the signing certificate', 
   assert.deepEqual(parseBadging(badging), { packageName: 'com.brogers36.deepdive', versionCode: 24, versionName: '1.0.0-beta-24' });
   const cert = 'Signer #1 certificate SHA-256 digest: ' + 'ab'.repeat(32) + '\n';
   assert.equal(parseCertSha256(cert), 'ab'.repeat(32));
+  const v2 = 'V2 Signer: certificate DN: CN=Book of Mormon DeepDive\nV2 Signer: certificate SHA-256 digest: ' + 'CD'.repeat(32) + '\n';
+  assert.equal(parseCertSha256(v2), 'cd'.repeat(32));
   assert.throws(() => parseCertSha256('no digest here'), /certificate SHA-256/);
 });
 
