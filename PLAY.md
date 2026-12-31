@@ -35,19 +35,20 @@ The steps below use Capacitor.
 
 ## Phase 1: Store listing items (can be done before the build)
 
-- [ ] App name: `Book of Mormon DeepDive` (60 characters max).
-- [ ] Short description (80 characters max), for example:
-      `Book of Mormon study with topics, search, journal and source notes.`
-- [ ] Full description: say it is an independent study tool, not an official
-      Church app. Say journal and study paths stay on the device. Say search
-      works offline.
-- [ ] App icon: use `icon-512.png` (512x512) as the store icon.
-- [ ] Feature graphic: 1024x1280, made from the existing icon and colours.
-- [ ] Phone screenshots: at least 2. Use the home screen, search with the
-      context note, a study path, and the journal. Take English and Spanish
-      shots.
-- [ ] Category: Education or Books & Reference.
-- [ ] Statements: no ads, no in-app purchases, no data collection.
+- [x] App name: `Book of Mormon DeepDive` (23 characters; Play allows 30).
+- [x] Short description (75 of 80 characters), Spanish and English, in `store/listing.md`.
+- [x] Full description, Spanish and English, in `store/listing.md`.
+- [x] App icon: `icon-512.png` (512x512, no alpha).
+- [ ] Feature graphic: 1024x500, made from the existing icon and colours.
+      (Not made yet.)
+- [x] Phone screenshots: 5 English and 5 Spanish shots in
+      `store/screenshots/en/` and `store/screenshots/es/` (1215x2160).
+- [x] Category: Books & Reference (Education is the other choice).
+- [x] Statements: no ads, no in-app purchases, no data collection.
+- [ ] Developer contact email for the listing (not in this repo yet).
+
+Draft description text and the content rating and data safety answers are in
+`store/listing.md`.
 
 ## Phase 2: Android build (Capacitor)
 
@@ -100,7 +101,7 @@ of the repo.
 - [ ] Upload the `.aab` to Internal testing first.
 - [ ] App content forms:
   - Data safety: no data collected, no data shared. Data stored only on the
-    device. No ads, no analytics.
+    device. No ads, no analytics. (Draft answers: `store/listing.md`.)
   - Ads: no ads.
   - Content rating: complete the questionnaire (no user content, no violence).
   - Target audience: not designed for children.
